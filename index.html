@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cajas Aleatorias</title>
-<meta name="claude:search" content="Juego de acción top-down para PC: sobrevivís a oleadas de zombies en un barrio visto desde arriba mientras recogés cajas sorpresa con objetos al azar, como una katana, piedras de teletransporte, zanahorias y un auto que atropella zombies. Se juega con WASD, mouse, E, F, P y una barra de 10 espacios. Estilo arcade de supervivencia por oleadas con humor absurdo.">
+<meta name="claude:search" content="Juego de acción top-down para PC: sobrevivís a oleadas de zombies en tres mapas (un barrio, una fábrica con cintas transportadoras y una trinchera con helicóptero) mientras recogés cajas sorpresa con objetos al azar: katana, piedras de teletransporte, doble teleport, telequinesis, un traje de superhéroe, zanahorias y un auto que atropella zombies. Se juega con WASD, mouse, E, F, P y una barra de 10 espacios. Estilo arcade de supervivencia por oleadas con humor absurdo.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
@@ -16,6 +16,7 @@
   <h1>Cajas <span>Aleatorias</span></h1>
   <div class="hud">
     <span>Vida <span class="hp" style="display:inline-block;vertical-align:middle"><i id="hpb" style="width:100%"></i></span></span>
+    <span>Mapa <b id="mp">El Barrio</b></span>
     <span>Oleada <b id="wv">0</b></span>
     <span>Zombies <b id="zc">0</b></span>
     <span>Puntos <b id="sc">0</b></span>
@@ -25,28 +26,14 @@
   <canvas id="cv"></canvas>
   <div id="msg" style="opacity:0"></div>
   <div id="banner" style="opacity:0"></div>
-  <div id="ov">
-    <div id="ovc">
-      <h2>Cajas Aleatorias</h2>
-      <p>Los zombies invadieron El Barrio. Agarrá las cajas sorpresa y sobreviví con lo que te toque. ¡Ojo, no podés saltar!</p>
-      <div class="keys">
-        <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> moverse</span>
-        <span><kbd>Mouse</kbd> apuntar</span>
-        <span><kbd>Clic</kbd> golpear / usar</span>
-        <span><kbd>E</kbd> recoger caja</span>
-        <span><kbd>F</kbd> lanzar objeto</span>
-        <span><kbd>P</kbd> pausa</span>
-        <span><kbd>1</kbd>…<kbd>0</kbd> elegir espacio</span>
-      </div>
-      <button id="go">Jugar</button>
-    </div>
-  </div>
+  <div id="ov"><div id="ovc"><h2>Cajas Aleatorias</h2><p>Cargando…</p></div></div>
 </div>
 <div class="bar" id="bar"></div>
 <div id="name"></div>
-<p class="help">Katana: clic para cortar · Piedra: clic o F y te teletransportás donde cae · Zanahoria: clic para comer (+vida), F para tirarla · Auto Fiat: clic o F y sale a toda velocidad</p>
+<p class="help">Katana: clic para cortar · Piedra: clic o F, te teletransportás donde cae · Doble Teleport: clic, saltás al instante hacia el mouse (2 usos) · Telequinesis: mantené el clic sobre un zombie o caja, arrastralo y soltalo (3 usos) · Traje de Saitama: tus piñas eliminan de un golpe · Zanahoria: clic para comer, F para tirarla · Auto Fiat: clic o F</p>
 </main>
 <script src="js/config.js"></script>
+<script src="js/mapas.js"></script>
 <script src="js/juego.js"></script>
 </body>
 </html>
