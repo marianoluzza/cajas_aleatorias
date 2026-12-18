@@ -1,0 +1,32 @@
+:root{color-scheme:light dark;--bg:light-dark(#c99a5b,#1b1d22);--ink:light-dark(#2a1a08,#f2efe8);--panel:light-dark(#a87a40,#262a31);--slot:light-dark(#e6c99a,#323741);--acc:#ff6a1a;--hp:#e63946}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
+main{max-width:1240px;margin:0 auto;padding:14px 16px 24px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;margin-bottom:10px}
+h1{font:400 clamp(26px,5vw,42px)/1.05 Bungee,Rubik,sans-serif;margin:0;letter-spacing:.5px}
+h1 span{color:var(--acc)}
+.hud{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin-left:auto;font-weight:600}
+.hp{width:180px;height:16px;border-radius:9px;background:#0005;overflow:hidden;border:2px solid #0006}
+.hp i{display:block;height:100%;background:var(--hp);transition:width .15s}
+.hud b{font:400 18px Bungee,Rubik,sans-serif}
+.stage{position:relative;border-radius:14px;overflow:hidden;border:4px solid #0007;box-shadow:0 10px 30px #0006;background:#3b3f45}
+canvas#cv{display:block;width:100%;height:min(68vh,640px);min-height:340px;cursor:none;touch-action:none}
+#ov{position:absolute;inset:0;display:grid;place-items:center;background:#0b0c10c4;color:#f2efe8;text-align:center;padding:20px}
+#ov[hidden]{display:none}
+#ov h2{font:400 clamp(28px,6vw,52px)/1.05 Bungee,Rubik,sans-serif;margin:0 0 10px;color:var(--acc)}
+#ov p{margin:6px auto;max-width:52ch}
+#ov .keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px 18px;max-width:620px;margin:14px auto;text-align:left;font-size:15px}
+kbd{display:inline-block;min-width:26px;padding:1px 7px;border-radius:6px;background:#f2efe8;color:#1b1d22;font:600 14px Rubik,sans-serif;text-align:center;border-bottom:3px solid #999}
+button{font:400 20px Bungee,Rubik,sans-serif;background:var(--acc);color:#1b1d22;border:0;border-radius:12px;padding:12px 28px;min-height:48px;cursor:pointer;margin-top:8px;box-shadow:0 5px 0 #a33c00}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+button:active{transform:translateY(3px);box-shadow:0 2px 0 #a33c00}
+#msg{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:#000b;color:#fff;padding:6px 16px;border-radius:20px;font-weight:600;pointer-events:none;white-space:nowrap;transition:opacity .3s}
+#banner{position:absolute;left:0;right:0;top:38%;text-align:center;font:400 clamp(28px,7vw,60px) Bungee,Rubik,sans-serif;color:#fff;text-shadow:0 4px 0 #000a;pointer-events:none;transition:opacity .4s}
+.bar{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px;margin-top:12px;max-width:720px;margin-inline:auto}
+.slot{position:relative;aspect-ratio:1;background:var(--slot);border:3px solid #0004;border-radius:10px;cursor:pointer;display:grid;place-items:center}
+.slot.on{border-color:var(--acc);box-shadow:0 0 0 3px #ff6a1a55}
+.slot canvas{width:78%;height:78%}
+.slot b{position:absolute;left:5px;top:1px;font-size:13px;opacity:.75}
+#name{text-align:center;font-weight:600;min-height:24px;margin-top:6px}
+.help{text-align:center;font-size:14px;opacity:.85;margin-top:4px}
