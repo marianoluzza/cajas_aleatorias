@@ -1,6 +1,6 @@
 # Cajas Aleatorias
 
-Juego de acción top-down: sobreviví a oleadas de zombies en El Barrio usando lo que te toque en las cajas sorpresa.
+Juego de acción top-down: sobreviví a oleadas de zombies en tres mapas usando lo que te toque en las cajas sorpresa.
 La idea completa está en [gdd_juego_de_cajas_aleatorias.md](gdd_juego_de_cajas_aleatorias.md).
 
 ## Cómo jugar
