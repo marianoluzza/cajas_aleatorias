@@ -22,7 +22,7 @@ function explode(x,y,rad,dmg,o={}){
   g.fx.push({k:'boom',x,y,r:rad,t:.45});splat(x,y,'#ff9f1c',18);splat(x,y,'#555',10);
   for(let i=0;i<6;i++)g.fx.push({k:'smoke',x:x+R(-rad*.4,rad*.4),y:y+R(-rad*.4,rad*.4),r:R(12,24),t:R(1.2,2.2),m:2.2});
   decal('crater',x,y,rad*.5,AJUSTES.marcasSegundos);
-  g.shake=Math.max(g.shake,.35);sonar('explosion',55,.5,'sawtooth',.12,.3);
+  g.shake=Math.max(g.shake,.35);sonar(o.sonido||'explosion',55,.5,'sawtooth',.12,.3);
   if(o.zombies!==false)for(const z of [...g.zs]){
     const dx=z.x-x,dy=z.y-y,d=Math.hypot(dx,dy);
     if(d<rad+z.r){const f=1-Math.min(1,d/rad)*.5;hurtZ(z,dmg*f,dx/(d||1)*600*f,dy/(d||1)*600*f)}
@@ -75,7 +75,7 @@ function airStrike(){
   const sp=760,ux=Math.cos(a),uy=Math.sin(a);
   g.strikes.push({x,y,a,t:1.5,n:0,next:0});
   g.planes.push({x:x-ux*sp*1.75,y:y-uy*sp*1.75,vx:ux*sp,vy:uy*sp,a,t:3.6});
-  say('¡Ataque aéreo en camino!');sonar('avion',900,1.2,'sine',.04,.3);p.cd=.4;consume();
+  say('¡Ataque aéreo en camino!');sonar('avion',900,1.2,'sine',.04,.3);sonar('bomba_cae');p.cd=.4;consume();
 }
 
 function use(){
@@ -224,7 +224,7 @@ function updateArmas(dt){
   for(const s of [...g.strikes]){
     s.t-=dt;if(s.t>0)continue;
     s.next-=dt;
-    if(s.next<=0){s.next=.12;const off=(s.n-2.5)*70;explode(s.x+Math.cos(s.a)*off+R(-25,25),s.y+Math.sin(s.a)*off+R(-25,25),95,AJUSTES.ataqueDanio);s.n++;if(s.n>=6)g.strikes.splice(g.strikes.indexOf(s),1)}
+    if(s.next<=0){s.next=.12;const off=(s.n-2.5)*70;explode(s.x+Math.cos(s.a)*off+R(-25,25),s.y+Math.sin(s.a)*off+R(-25,25),95,AJUSTES.ataqueDanio,{sonido:'bomba'});s.n++;if(s.n>=6)g.strikes.splice(g.strikes.indexOf(s),1)}
   }
   for(const pl of [...g.planes]){pl.x+=pl.vx*dt;pl.y+=pl.vy*dt;pl.t-=dt;if(pl.t<=0)g.planes.splice(g.planes.indexOf(pl),1)}
 

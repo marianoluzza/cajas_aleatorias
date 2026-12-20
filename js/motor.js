@@ -213,12 +213,26 @@ function updateHeli(dt){
   }
   const h=g.heli;if(!h)return;
   h.x+=h.vx*dt;h.y+=h.vy*dt;h.rot+=dt*30;h.snd-=dt;
-  if(h.snd<=0){h.snd=.13;const d=Math.hypot(h.x-p.x,h.y-p.y);if(d<1000)snd(55,.06,'square',.05*(1-d/1000))}
+  if(h.snd<=0&&!heliConArchivo()){h.snd=.13;const d=Math.hypot(h.x-p.x,h.y-p.y);if(d<1000)snd(55,.06,'square',.05*(1-d/1000))}
   if(!h.dropped&&Math.abs(h.x-h.dropX)<20){
     h.dropped=true;const pos=spotNear(h.x,h.y,260);
     if(pos){g.boxes.push(newBox(pos,{fall:.7}));say('¡El helicóptero tiró una caja!')}
   }
   if(h.x<-400||h.x>W+400){g.heli=null;g.heliT=R(12,20)}
+}
+
+// Ruido del helicóptero: un archivo en bucle mientras cruza, más fuerte cuanto más cerca pasa.
+// Se llama en cada cuadro (también en pausa o al terminar la partida, para callarlo).
+let heliSonido=null;
+function heliConArchivo(){return !!(ASSETS.sonidos.helicoptero&&typeof escena!=='undefined'&&escena&&escena.cache.audio.exists('helicoptero_0'))}
+function sonidoHeli(){
+  const h=g&&g.state==='play'&&!g.paused?g.heli:null;
+  if(!h||!heliConArchivo()){if(heliSonido){heliSonido.stop();heliSonido.destroy();heliSonido=null}return}
+  const s=ASSETS.sonidos.helicoptero,d=Math.hypot(h.x-g.p.x,h.y-g.p.y),v=(s.vol??.5)*Math.max(0,1-d/(s.alcance||1400))**1.5;
+  try{
+    if(!heliSonido){heliSonido=escena.sound.add('helicoptero_0',{loop:true,volume:0});heliSonido.play()}
+    heliSonido.setVolume(v);
+  }catch(e){}
 }
 
 function updateFx(dt){

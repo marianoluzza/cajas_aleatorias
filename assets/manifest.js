@@ -17,13 +17,16 @@ const ASSETS={
     fuego:{archivos:['assets/sonidos/thrusterFire_000.ogg','assets/sonidos/thrusterFire_001.ogg'],vol:.35,cada:.3,max:.45},
     laser:{archivos:['assets/sonidos/laserSmall_000.ogg','assets/sonidos/laserSmall_001.ogg','assets/sonidos/laserSmall_002.ogg'],vol:0.45},
     termico:{archivos:['assets/sonidos/laserLarge_000.ogg','assets/sonidos/laserLarge_002.ogg'],vol:0.3,cada:0.25},
-    avion:{archivos:['assets/sonidos/spaceEngineLarge_000.ogg'],vol:0.5},
+    avion:{archivos:['assets/sonidos/bombardero.ogg'],vol:0.6},
+    bomba_cae:{archivos:['assets/sonidos/bomba_silbido_1.ogg','assets/sonidos/bomba_silbido_3.ogg'],vol:0.35}, // silbido de las bombas del ataque aéreo, termina justo al caer
+    bomba:{archivos:['assets/sonidos/bomba_explosion_1.ogg','assets/sonidos/bomba_explosion_2.ogg','assets/sonidos/bomba_explosion_3.ogg','assets/sonidos/bomba_explosion_4.ogg'],vol:0.55}, // cada bomba del ataque aéreo
     katana:{archivos:['assets/sonidos/knifeSlice.ogg','assets/sonidos/knifeSlice2.ogg'],vol:0.6},
     pina:{archivos:['assets/sonidos/impactPunch_medium_000.ogg','assets/sonidos/impactPunch_medium_001.ogg','assets/sonidos/impactPunch_medium_002.ogg'],vol:0.6},
     saitama:{archivos:['assets/sonidos/impactPunch_heavy_000.ogg','assets/sonidos/impactPunch_heavy_001.ogg','assets/sonidos/impactPunch_heavy_002.ogg'],vol:0.8},
     traje:{archivos:['assets/sonidos/forceField_000.ogg'],vol:0.6},
     lanzar:{archivos:['assets/sonidos/cloth2.ogg','assets/sonidos/cloth3.ogg','assets/sonidos/cloth4.ogg'],vol:0.6},
     mina:{archivos:['assets/sonidos/impactTin_medium_000.ogg'],vol:0.5},
+    helicoptero:{archivos:['assets/sonidos/helicoptero.ogg'],vol:.6,alcance:1400}, // suena en bucle mientras cruza; alcance = distancia a la que deja de oírse
     fiat:{archivos:['assets/sonidos/engineCircular_001.ogg'],vol:.5,max:1.6},
     teleport:{archivos:['assets/sonidos/laserRetro_003.ogg','assets/sonidos/laserRetro_004.ogg'],vol:0.45},
     tk_agarrar:{archivos:['assets/sonidos/forceField_002.ogg'],vol:0.5},
