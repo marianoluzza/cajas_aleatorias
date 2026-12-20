@@ -76,7 +76,12 @@ const ZT={
   swat:{name:'Zombie SWAT',hp:70,sp:55,r:17,dps:16,pts:30,skin:'#7fb069',shirt:'#1d2b44',desde:3,peso:3,blindado:.5,
     desc:'Casco, escudo y chaleco: balas, rayos y explosiones le hacen la mitad. Los golpes cuerpo a cuerpo le hacen todo.'},
   evolucionado:{name:'Zombie evolucionado',hp:60,sp:75,r:16,dps:12,pts:50,skin:'#9b7fd1',shirt:'#3b2a5c',desde:4,peso:2,
-    desc:'Roba cajas y usa de verdad lo que le toca: pistola, escopeta, láser, lanzallamas, katana, minas, Fiat, telequinesis... Cuando lo gasta, va por otra caja. Si lo eliminás, suelta la caja.'}
+    desc:'Roba cajas y usa de verdad lo que le toca: pistola, escopeta, láser, lanzallamas, katana, minas, Fiat, telequinesis... Cuando lo gasta, va por otra caja. Si lo eliminás, suelta la caja.'},
+  // refuerzo = no salen en las oleadas: los pone El Gusano Gigante
+  gusanito:{name:'Gusano mutante',hp:18,sp:105,r:11,dps:8,pts:10,skin:'#d98c95',shirt:'#a8505e',desde:25,peso:0,refuerzo:true,
+    desc:'Sale de los huevos del Gusano Gigante. Chiquito y rápido, viene en grupo. Si rompés los huevos antes, no nacen.'},
+  huevo:{name:'Huevo de gusano',hp:20,sp:0,r:13,dps:0,pts:5,skin:'#efe3c2',shirt:'#c9b98a',desde:25,peso:0,refuerzo:true,oculto:true,
+    desc:'Lo pone El Gusano Gigante. Al rato se abre y salen dos gusanos mutantes.'}
 };
 
 // ---------- Jefes (uno cada 5 oleadas, van rotando) ----------
@@ -91,7 +96,9 @@ const JEFES=[
   {id:'helicoptero',name:'El Helicóptero SWAT',hp:1100,sp:170,r:34,dps:0,pts:350,skin:'#1d2b44',shirt:'#2c4270',vuela:true,enojo:'¡en llamas!',chispas:'#ffd23f',
     desc:'Vuela por encima de las paredes dando vueltas a tu alrededor. Antes de disparar se queda quieto y te apunta con una mira láser roja: ¡corré para un costado o escondete! También tira cohetes que dejan fuego y baja zombies SWAT con una soga.'},
   {id:'super',name:'El Súper Evolucionado',hp:1200,sp:72,r:28,dps:25,pts:400,skin:'#9b7fd1',shirt:'#3b2a5c',enojo:'¡cerebro a full!',
-    desc:'Un evolucionado con un cerebro gigante y gafas. Arranca con dos armas y con la mente se trae las cajas de lejos: junta hasta cuatro y las va usando una tras otra. Con media vida piensa más rápido. Si lo derrotás, suelta todo lo que juntó.'}
+    desc:'Un evolucionado con un cerebro gigante y gafas. Arranca con dos armas y con la mente se trae las cajas de lejos: junta hasta cuatro y las va usando una tras otra. Con media vida piensa más rápido. Si lo derrotás, suelta todo lo que juntó.'},
+  {id:'gusano',name:'El Gusano Gigante',hp:1700,sp:150,r:34,dps:30,pts:400,skin:'#c97b84',shirt:'#8e4a56',enojo:'¡furioso!',
+    desc:'Anda bajo tierra removiendo el piso, y ahí no le podés pegar. Saca brazos del suelo (el piso se agrieta antes) que se estiran para agarrarte, y si te alejás te tiran terrones: cuando se echan para atrás, esquivá y pegales. Cada tanto asoma la cabeza y escupe ácido, y pone huevos de donde salen gusanos mutantes.'}
 ];
 
 const AJUSTES={

@@ -17,6 +17,7 @@ function crearTexturas(sc){
   for(const k of [...Object.keys(ITEMS),...Object.keys(POWERUPS),'caja'])texturaProvisoria(sc,'it_'+k,48,48,c=>icon(c,k,44));
   for(const [t,d] of Object.entries(ZT))texturaProvisoria(sc,'z_'+t,d.r*5,d.r*5,c=>zombieSprite(c,{t,d,r:d.r},0,0,0,{preview:true}));
   for(const d of JEFES)texturaProvisoria(sc,'jefe_'+d.id,d.r*5,d.r*5,c=>zombieSprite(c,{t:'jefe',boss:true,d,r:d.r},0,0,0,{preview:true}));
+  texturaProvisoria(sc,'z_brazo',110,110,c=>brazoGusano(c,BRAZO_GUSANO.r));
   for(const d of JEFES)if(d.vuela)texturaProvisoria(sc,'rotor_jefe',d.r*4.4,d.r*4.4,c=>rotorJefe(c,d.r*2.2));
   for(const m of ['normal','chaleco','saitama'])texturaProvisoria(sc,'jugador_'+m,70,70,c=>jugadorSprite(c,m,14));
   texturaProvisoria(sc,'katana_mano',100,16,c=>{c.fillStyle='#dfe7ee';c.fillRect(14,-2,34,4);c.fillStyle='#c9a227';c.fillRect(12,-5,3,10);c.fillStyle='#2a2a2a';c.fillRect(4,-2,8,4)});
@@ -155,6 +156,7 @@ function render(sc,dt){
       GD.fillStyle(0x24100a,a*.8).fillCircle(d.x,d.y,d.r);
       GD.fillStyle(fresh>0?Phaser.Display.Color.GetColor(255,Math.round(60+120*fresh),30):0x5a1d08,a).fillCircle(d.x,d.y,d.r*.5);
     }else if(d.k==='hollin')GD.fillStyle(0x1a1a1a,a*.35).fillCircle(d.x,d.y,d.r);
+    else if(d.k==='tierra'){GD.fillStyle(0x6b4a2b,a*.6);for(let i=0;i<3;i++)GD.fillCircle(d.x+(d.s[i]-.5)*d.r,d.y+(d.s[i+3]-.5)*d.r,d.r*(.45+d.s[i]*.35));GD.fillStyle(0x4a321c,a*.6).fillCircle(d.x+(d.s[1]-.5)*d.r*.6,d.y+(d.s[4]-.5)*d.r*.6,d.r*.18)}
     else if(d.k==='mancha'){GD.fillStyle(0x3f6b23,a*.6);for(let i=0;i<3;i++)GD.fillCircle(d.x+(d.s[i]-.5)*d.r,d.y+(d.s[i+3]-.5)*d.r,d.r*(.4+d.s[i]*.4))}
     else if(d.k==='acido'){
       GD.fillStyle(0x7fc23a,a*(.5+Math.sin(now*6+d.a)*.12)).fillEllipse(d.x,d.y,d.r*2,d.r*1.6);
@@ -218,9 +220,26 @@ function render(sc,dt){
     s.setPosition(z.x,z.y-lift).setRotation(z.held?z.ang+Math.sin(now*11)*.6:z.ang);
     tam(s,key,1+(lift?.08:0)+Math.sin(z.ph||0)*.03);
     tinte(s,z.flash>0?0xffffff:(z.boss&&z.rage?0xff9090:null),z.flash>0);
+    if(z.boss&&z.d.id==='gusano'){
+      s.setVisible(z.sale>0);tam(s,key,.3+.7*z.sale);
+      if(z.bajo&&!(z.sale>0)){ // montículo de tierra que se mueve
+        const w=Math.sin(now*14)*2;
+        GS.fillStyle(0,.2).fillEllipse(z.x+4,z.y+6,z.r*2.2,z.r*1.6);
+        GL.fillStyle(0x7a5534,1).fillCircle(z.x,z.y,z.r*.85+w);
+        GL.fillStyle(0x8d6540,1);for(let i=0;i<6;i++){const a=i/6*Math.PI*2+now*2;GL.fillCircle(z.x+Math.cos(a)*z.r*.7,z.y+Math.sin(a)*z.r*.7,z.r*.28+Math.sin(now*9+i)*2)}
+        GL.fillStyle(0x5a3d22,1).fillCircle(z.x+w,z.y-w,z.r*.35);
+      }
+      for(const a of z.avisos||[]){ // grietas donde va a salir un brazo
+        const k=1-Math.max(0,a.t)/.9,pul=.5+Math.sin(now*20)*.5;
+        GM.lineStyle(3,0xff9f1c,.4+pul*.5).strokeCircle(a.x,a.y,40);
+        GT.lineStyle(3,0x2b1d10,.9);for(let i=0;i<7;i++){const an=i/7*Math.PI*2+a.x;GT.lineBetween(a.x,a.y,a.x+Math.cos(an)*36*Math.min(1,k*1.3),a.y+Math.sin(an)*36*Math.min(1,k*1.3))}
+      }
+    }
+    if(z.parte){s.setVisible(false);dibujarBrazo(z,now)} // brazo del gusano: se dibuja estirándose
+    if(z.t==='huevo'&&z.incuba<1.5)tam(s,key,1+Math.abs(Math.sin(now*14))*.12); // tiembla antes de abrirse
     if(z.boss&&z.d.id==='brujo'&&z.rage)GL.fillStyle(0xff3b3b,.2).fillCircle(z.x,z.y,z.r*1.7);
     if(z.boss&&z.d.id==='carnicero'&&z.state==='carga'){GT.lineStyle(4,0xff3b3b,1).strokeCircle(z.x,z.y,z.r+10+Math.sin(now*25)*4)}
-    if(!z.boss&&(z.t==='grandote'||z.hp<z.max)){const y=z.y-z.r-12-lift;GT.fillStyle(0,.55).fillRect(z.x-z.r,y,z.r*2,4);GT.fillStyle(0xe63946,1).fillRect(z.x-z.r,y,z.r*2*Math.max(0,z.hp/z.max),4)}
+    if(!z.boss&&!z.parte&&(z.t==='grandote'||z.hp<z.max)){const y=z.y-z.r-12-lift;GT.fillStyle(0,.55).fillRect(z.x-z.r,y,z.r*2,4);GT.fillStyle(0xe63946,1).fillRect(z.x-z.r,y,z.r*2*Math.max(0,z.hp/z.max),4)}
     if(z.burn>0)for(let i=0;i<3;i++)GT.fillStyle(i%2?0xff9f1c:0xffd23f,.8).fillCircle(z.x+R(-z.r*.6,z.r*.6),z.y+R(-z.r*.6,z.r*.6)-4,R(3,7));
     // zombie evolucionado usando lo que robó
     if(z.item==='laserrojo')visor(z.x,z.y-lift,z.ang,z.r,!!z.rayo);
@@ -263,6 +282,7 @@ function render(sc,dt){
     if(q.k==='acido'){GT.fillStyle(0x9fd356,1).fillCircle(q.x,q.y,q.r);GT.fillStyle(0xd4ff8a,1).fillCircle(q.x-2,q.y-2,q.r*.4)}
     else if(q.k==='rayito')rayito(q,0x5ce1e6);
     else if(q.k==='cohete')cohetito(q);
+    else if(q.k==='terron'){const l=Math.hypot(q.vx,q.vy)||1;for(let i=1;i<4;i++)GL.fillStyle(0xe0b97a,.35-i*.08).fillCircle(q.x-q.vx/l*i*9,q.y-q.vy/l*i*9,q.r*(1-i*.2));GS.fillStyle(0,.25).fillEllipse(q.x+3,q.y+6,14,7);GT.lineStyle(2,0xe0b97a,1).strokeCircle(q.x,q.y,q.r+1);GT.fillStyle(0x7a5534,1).fillCircle(q.x,q.y,q.r);GT.fillStyle(0x5a3d22,1).fillCircle(q.x+2,q.y+1,q.r*.45);GT.fillStyle(0x9a7550,1).fillCircle(q.x-2,q.y-2,q.r*.3)}
     else GT.lineStyle(3,hex(q.c),1).lineBetween(q.x,q.y,q.x-q.vx*.02,q.y-q.vy*.02);
   }
   for(const n of g.nades){
@@ -329,6 +349,30 @@ function render(sc,dt){
   if(g.boss)dibujarJefe(GU,vw);
   limpiarPools();
   for(let i=ti;i<textos.length;i++)textos[i].setVisible(false);
+}
+
+// Brazo del gusano: pozo, segmentos desde la base hasta la garra (se estira con z.ext) y la línea de aviso antes del golpe
+function dibujarBrazo(z,now){
+  const {gLow:GL,gTop:GT,gMira:GM}=escena,k=.4+.6*z.sale,r=z.r*k,c=Math.cos(z.aa??z.ang),s=Math.sin(z.aa??z.ang);
+  const tiembla=z.fase==='carga'||z.fase==='tira'?Math.sin(now*70)*3:0,L=(z.r*1.6+(z.ext||0))*k,blanco=z.flash>0;
+  GL.fillStyle(0x7a5534,1);for(let i=0;i<7;i++){const a=i/7*Math.PI*2;GL.fillCircle(z.x+Math.cos(a)*r*1.05,z.y+Math.sin(a)*r*.95,r*.22)}
+  GL.fillStyle(0x2b1d10,1).fillEllipse(z.x,z.y,r*2.1,r*1.9);
+  if(z.fase==='tira'){GM.lineStyle(3,0xff9f1c,.65+Math.sin(now*30)*.3);for(let i=0;i<6;i++){const d0=z.r*1.6+i*40;GM.lineBetween(z.x+c*d0,z.y+s*d0,z.x+c*(d0+20),z.y+s*(d0+20))}}
+  if(z.fase==='carga'){const A=z.r*1.6+BRAZO_GUSANO.alcance;GM.lineStyle(4,0xff9f1c,.35+Math.sin(now*30)*.25).lineBetween(z.x,z.y,z.x+c*A,z.y+s*A)}
+  const n=Math.max(5,Math.round(L/9));
+  for(let i=0;i<=n;i++){
+    const t=i/n,ond=Math.sin(t*3+now*6)*r*.25*(1-t),px=z.x+c*L*t-s*(ond+tiembla),py=z.y+s*L*t+c*(ond+tiembla);
+    GT.fillStyle(blanco?0xffffff:i%2?0xa8606b:0xc97b84,1).fillCircle(px,py,r*(.72-t*.36));
+  }
+  const tx=z.x+c*L-s*tiembla,ty=z.y+s*L+c*tiembla,abre=z.fase==='carga'?.9:z.fase==='golpe'?.2:.5,R0=r*.9;
+  // garra: dos colmillos curvos que se abren antes del golpe y se cierran al agarrar
+  GT.fillStyle(0xf2efe8,1);
+  for(const sg of [-1,1]){
+    const a1=Math.atan2(s,c)+sg*abre,mx=tx+Math.cos(a1)*R0,my=ty+Math.sin(a1)*R0,a2=a1-sg*1.1,px=mx+Math.cos(a2)*R0*.9,py=my+Math.sin(a2)*R0*.9;
+    const nx=-Math.sin(a1)*r*.2,ny=Math.cos(a1)*r*.2;
+    GT.fillTriangle(tx+nx,ty+ny,tx-nx,ty-ny,mx,my);GT.fillTriangle(mx+nx*.6,my+ny*.6,mx-nx*.6,my-ny*.6,px,py);
+  }
+  GT.fillStyle(0xffd23f,1).fillCircle(tx-c*r*.35,ty-s*r*.35,2.5);
 }
 
 // Powerups y efectos activos, arriba a la izquierda, con su barrita de tiempo

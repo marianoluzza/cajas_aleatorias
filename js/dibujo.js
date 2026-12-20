@@ -107,6 +107,9 @@ function zombieSprite(c,z,x,y,ang,o={}){
     c.restore();return;
   }
   if(z.boss&&d.id==='helicoptero'){heliSWAT(c,z,x,y,ang,o);return}
+  if(z.boss&&d.id==='gusano'){gusanoCabeza(c,r,fl,x,y,ang);return}
+  if(z.t==='gusanito'){gusanito(c,z,x,y,ang,fl);return}
+  if(z.t==='huevo'){huevoGusano(c,r,x,y,fl);return}
   if(z.boss&&d.id==='brujo'&&z.rage){c.fillStyle='#ff3b3b33';circ(c,x,y-lift,r*1.7)}
   if(z.boss&&d.id==='carnicero'&&z.state==='carga'){c.strokeStyle='#ff3b3b';c.lineWidth=4;c.beginPath();c.arc(x,y,r+10+Math.sin(performance.now()/40)*4,0,7);c.stroke()}
   person(c,x,y,ang,shirt,skin,r,ph,'zombie',null,lift);
@@ -184,6 +187,53 @@ function rotorJefe(c,R0){
   c.fillStyle='#ffffff10';circ(c,0,0,R0);
   c.fillStyle='#0b0f18aa';for(let i=0;i<4;i++){c.save();c.rotate(i*Math.PI/2);c.fillRect(0,-R0*.045,R0,R0*.09);c.restore()}
   c.fillStyle='#e8e8e8';for(let i=0;i<4;i++){c.save();c.rotate(i*Math.PI/2);c.fillRect(R0*.86,-R0*.045,R0*.14,R0*.09);c.restore()}
+}
+
+// El Gusano Gigante asomando del piso, mirando a la derecha: pozo de tierra, cuerpo en anillos y la boca con dientes
+function gusanoCabeza(c,r,fl,x=0,y=0,ang=0){
+  const piel=fl?'#fff':'#c97b84',anillo=fl?'#fff':'#a8606b';
+  c.save();c.translate(x,y);c.rotate(ang);
+  c.fillStyle='#5a3d22';c.beginPath();c.ellipse(-r*.35,0,r*1.25,r*1.15,0,0,7);c.fill(); // pozo
+  c.fillStyle='#7a5534';for(let i=0;i<9;i++){const a=i/9*Math.PI*2;circ(c,-r*.35+Math.cos(a)*r*1.2,Math.sin(a)*r*1.1,r*.2)} // terrones
+  c.fillStyle='#2b1d10';c.beginPath();c.ellipse(-r*.35,0,r*.95,r*.9,0,0,7);c.fill();
+  for(const [ox,rr] of [[-r*.5,.8],[-r*.2,.84],[r*.1,.86]]){c.fillStyle=anillo;circ(c,ox,0,r*rr);c.fillStyle=piel;circ(c,ox+r*.05,0,r*rr*.9)}
+  c.fillStyle=piel;circ(c,r*.35,0,r*.82);
+  c.strokeStyle=anillo;c.lineWidth=2;c.beginPath();c.arc(r*.35,0,r*.7,0,7);c.stroke();
+  c.fillStyle='#3a0f18';circ(c,r*.45,0,r*.45); // boca
+  c.fillStyle='#f2efe8';for(let i=0;i<10;i++){const a=i/10*Math.PI*2,cx=r*.45,ca=Math.cos(a),sa=Math.sin(a);
+    c.beginPath();c.moveTo(cx+ca*r*.45-sa*r*.08,sa*r*.45+ca*r*.08);c.lineTo(cx+ca*r*.45+sa*r*.08,sa*r*.45-ca*r*.08);c.lineTo(cx+ca*r*.25,sa*r*.25);c.fill()}
+  c.fillStyle='#9fd356';circ(c,r*.45,0,r*.12); // el ácido adentro
+  c.fillStyle='#ffd23f';for(const sy of [-1,1]){circ(c,-r*.1,sy*r*.55,r*.1);circ(c,r*.05,sy*r*.7,r*.07)} // ojitos
+  c.restore();
+}
+// Brazo del gusano saliendo del piso, la garra apunta a la derecha
+function brazoGusano(c,r){
+  c.fillStyle='#2b1d10';c.beginPath();c.ellipse(0,0,r*1.05,r*.95,0,0,7);c.fill();
+  c.fillStyle='#7a5534';for(let i=0;i<7;i++){const a=i/7*Math.PI*2;circ(c,Math.cos(a)*r*1.05,Math.sin(a)*r*.95,r*.2)}
+  for(let i=0;i<5;i++){const t=i/4,px=t*r*1.5,py=Math.sin(t*2.4)*r*.35,rr=r*(.75-t*.38);c.fillStyle=i%2?'#a8606b':'#c97b84';circ(c,px,py,rr)}
+  c.strokeStyle='#f2efe8';c.lineWidth=3;c.lineCap='round';c.beginPath();
+  const tx=r*1.6,ty=Math.sin(2.4)*r*.35;
+  c.moveTo(tx,ty-3);c.quadraticCurveTo(tx+r*.6,ty-r*.5,tx+r*.9,ty-r*.1);
+  c.moveTo(tx,ty+3);c.quadraticCurveTo(tx+r*.6,ty+r*.5,tx+r*.9,ty+r*.1);c.stroke();c.lineCap='butt';
+  c.fillStyle='#ffd23f';circ(c,r*1.25,ty,2.5);
+}
+// Gusano mutante chiquito: segmentos que se menean
+function gusanito(c,z,x,y,ang,fl){
+  const r=z.r,ph=z.ph||0;
+  c.save();c.translate(x,y);c.rotate(ang);
+  c.fillStyle='#0003';c.beginPath();c.ellipse(-r*.8+3,4,r*2,r*.8,0,0,7);c.fill();
+  for(let i=4;i>=0;i--){const px=r*.9-i*r*.6,py=Math.sin(ph*1.5-i*1.1)*r*.35;c.fillStyle=fl?'#fff':i%2?'#a8505e':'#d98c95';circ(c,px,py,r*(.8-i*.08))}
+  c.fillStyle='#3a0f18';circ(c,r*1.35,Math.sin(ph*1.5)*r*.35,r*.25);
+  c.fillStyle='#ffd23f';circ(c,r*1.05,Math.sin(ph*1.5)*r*.35-r*.4,2);circ(c,r*1.05,Math.sin(ph*1.5)*r*.35+r*.4,2);
+  c.restore();
+}
+// Huevo de gusano: blanco con manchas verdes
+function huevoGusano(c,r,x,y,fl){
+  c.save();c.translate(x,y);
+  c.fillStyle='#0003';c.beginPath();c.ellipse(3,5,r*.9,r*.6,0,0,7);c.fill();
+  c.fillStyle=fl?'#fff':'#efe3c2';c.strokeStyle='#c9b98a';c.lineWidth=2;c.beginPath();c.ellipse(0,0,r*.85,r,0,0,7);c.fill();c.stroke();
+  c.fillStyle='#9fd35699';for(const [px,py,rr] of [[-.3,-.4,.22],[.3,-.1,.18],[-.1,.35,.25],[.35,.5,.12]])circ(c,px*r,py*r,rr*r);
+  c.restore();
 }
 
 // Jugador visto desde arriba, mirando a la derecha (normal, con chaleco o con el Traje de Saitama)

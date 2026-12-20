@@ -6,7 +6,7 @@ function makeZombie(t,pos,extra){
   return{...pos,t,d,hp,max:hp,r:d.r,sp:d.sp*(1+g.wave*.03),kx:0,ky:0,ang:0,flash:0,ph:Math.random()*6,fly:0,held:false,burn:0,cd:R(1,2.5),cd2:0,...extra};
 }
 function spawnZombie(){
-  const ts=Object.keys(ZT).filter(t=>ZT[t].desde<=g.wave);
+  const ts=Object.keys(ZT).filter(t=>ZT[t].desde<=g.wave&&!ZT[t].refuerzo);
   let tot=0;for(const t of ts)tot+=ZT[t].peso;
   let r=Math.random()*tot,t=ts[0];for(const k of ts){r-=ZT[k].peso;if(r<=0){t=k;break}}
   g.zs.push(makeZombie(t,freeSpot(560,1400,ZT[t].r+4)));
@@ -37,15 +37,21 @@ function updateOleadas(dt){
 
 /* ---------- daño ---------- */
 // melee=true para golpes cuerpo a cuerpo (el SWAT solo resiste lo que no es cuerpo a cuerpo)
-function hurtZ(z,amt,kx,ky,melee=false){
+function hurtZ(z,amt,kx,ky,melee=false,porBrazo=false){
   if(!g.zs.includes(z))return;
+  if(z.parte){z.flash=.12;splat(z.x,z.y,'#8e4a56',3);sonar('zombie_herido',140,.06,'square',.04,.5);hurtZ(z.parte,amt*z.d.pasa,0,0,melee,true);return} // brazo del gusano
+  if(z.bajo&&!porBrazo){ // el gusano bajo tierra: no le hace nada
+    splat(z.x,z.y,'#7a5534',2);
+    if(!(z.avisoT>0)){z.avisoT=1;g.fx.push({k:'txt',x:z.x,y:z.y-30,t:.8,s:'¡está bajo tierra!',c:'#e0b97a'})}
+    return;
+  }
   if(z.d.blindado&&!melee){amt*=z.d.blindado;kx*=.3;ky*=.3}
   if(z.boss){amt=Math.min(amt,150);kx*=.15;ky*=.15}
   z.hp-=amt;z.kx+=kx;z.ky+=ky;z.flash=.12;splat(z.x,z.y,z.d.chispas||'#4e7a2c',4);
   if(z.d.vuela)sonar('golpe_metal',600,.04,'square',.03,.6);else sonar('zombie_herido',140,.06,'square',.04,.5);
   if(z.hp<=0)killZ(z);
 }
-function quietHurt(z,amt){if(!g.zs.includes(z))return;if(z.d.blindado)amt*=z.d.blindado;z.hp-=amt;if(z.hp<=0)killZ(z)}
+function quietHurt(z,amt){if(!g.zs.includes(z)||z.parte||z.bajo)return;if(z.d.blindado)amt*=z.d.blindado;z.hp-=amt;if(z.hp<=0)killZ(z)}
 function killZ(z){
   g.zs.splice(g.zs.indexOf(z),1);
   g.score+=z.d.pts;splat(z.x,z.y,z.d.chispas||'#4e7a2c',14);
@@ -57,6 +63,7 @@ function killZ(z){
   if(z.item){const pos=hitsObs(z.x,z.y,18)?spotNear(z.x,z.y,120):{x:z.x,y:z.y};if(pos){g.boxes.push(newBox(pos,{item:z.item}));say('¡Soltó la caja que había robado!')}}
   if(z.mochila)for(const it of z.mochila){const pos=spotNear(z.x,z.y,140,40);if(pos)g.boxes.push(newBox(pos,{item:it}))}
   if(z.boss){
+    for(const o of [...g.zs])if(o.parte===z)g.zs.splice(g.zs.indexOf(o),1);
     g.boss=null;banner('¡Derrotaste a '+z.d.name+'!');g.shake=.6;
     for(let i=0;i<8;i++)g.fx.push({k:'boom',x:z.x+R(-40,40),y:z.y+R(-40,40),r:R(40,80),t:R(.3,.6)});
     sonar('jefe_derrotado',60,1,'sawtooth',.1,.2);
@@ -233,6 +240,10 @@ const ARMAS_ZOMBIE={
   }
 };
 
+// Los brazos del Gusano Gigante: el daño que reciben va al gusano
+// alcance = cuánto se estira para agarrarte, golpe = daño del manotazo, pasa = parte del daño que le llega al gusano
+const BRAZO_GUSANO={name:'Brazo del gusano',hp:1,sp:0,r:20,dps:0,pts:0,skin:'#c97b84',shirt:'#8e4a56',alcance:130,golpe:10,pasa:.7,terronVel:380,terronDanio:8}; // terrón = lo que tira si estás lejos
+
 // Con qué armas puede arrancar el Súper Evolucionado
 const ARMAS_SUPER=['pistola','escopeta','laser','laserrojo','lanzallamas','granada','minigun','lanzacohetes','telequinesis','fiat','ataque','katana'];
 
@@ -305,6 +316,111 @@ const HABILIDADES={
     const arma=z.item&&ARMAS_ZOMBIE[z.item];
     if(z.item&&!arma)z.item=null;
     return arma?arma(z,dt,d,p,ve):null;
+  },
+  gusano(z,dt,d){ // bajo tierra → brazos, asomar la cabeza (ácido) o poner huevos
+    const p=g.p;
+    if(z.estado===undefined){z.estado='bajo';z.st=2.5;z.sale=0;z.cdBrazos=1;z.cdAsoma=5;z.cdHuevos=10;z.avisos=[];z.rastro=0}
+    if(!z.rage&&z.hp<z.max/3){z.rage=true;banner('¡El Gusano se puso furioso!');sonar('carga',90,.6,'sawtooth',.08,.4)}
+    const ap=z.rage?1.4:1;
+    z.cdBrazos-=dt*ap;z.cdAsoma-=dt*ap;z.cdHuevos-=dt;z.avisoT=(z.avisoT||0)-dt;
+    // grietas en el piso: cuando se terminan, sale un brazo ahí
+    for(const a of [...z.avisos]){
+      a.t-=dt;if(a.t>0)continue;
+      z.avisos.splice(z.avisos.indexOf(a),1);
+      g.zs.push({x:a.x,y:a.y,t:'brazo',d:BRAZO_GUSANO,parte:z,hp:1,max:1,r:BRAZO_GUSANO.r,sp:0,kx:0,ky:0,ang:Math.atan2(p.y-a.y,p.x-a.x),flash:0,ph:0,fly:0,held:false,burn:0,cd:0,cd2:0,vida:z.rage?4.5:5,sale:0});
+      decal('tierra',a.x,a.y,30,25);splat(a.x,a.y,'#7a5534',8);sonar('pisoton',45,.3,'sawtooth',.08,.4);g.shake=Math.max(g.shake,.15);
+      if(Math.hypot(p.x-a.x,p.y-a.y)<40+p.r){damagePlayer(15);knockPlayer(a.x,a.y,60)}
+    }
+    const haciaVos=Math.atan2(p.y-z.y,p.x-z.x);
+    if(z.estado==='bajo'||z.estado==='brazos'){
+      z.bajo=true;
+      if(z.estado==='brazos'){z.st-=dt;if(z.st<=0&&!z.avisos.length&&!g.zs.some(o=>o.parte===z)){z.estado='bajo';z.st=R(1.5,2.5)}return{stop:true}}
+      // va hacia vos por debajo de la tierra, removiendo el piso
+      const dx=p.x-z.x,dy=p.y-z.y,l=Math.hypot(dx,dy)||1,v=l>110?z.sp*(z.rage?1.3:1):0;
+      z.rastro+=v*dt;if(z.rastro>22){z.rastro=0;decal('tierra',z.x+R(-6,6),z.y+R(-6,6),R(18,26),20)}
+      z.st-=dt;
+      if(z.st<=0){
+        const libre=!hitsObs(z.x,z.y,z.r+4),bichos=g.zs.filter(o=>o.t==='gusanito'||o.t==='huevo').length;
+        // va alternando: no repite los brazos si puede asomar la cabeza
+        const puedeAsomar=libre&&z.cdAsoma<=0&&d<650,puedeHuevos=libre&&z.cdHuevos<=0&&bichos<8;
+        if(z.cdBrazos<=0&&d<450&&!(z.ultimo==='brazos'&&(puedeAsomar||puedeHuevos))){
+          z.estado='brazos';z.ultimo='brazos';z.st=1.2;z.cdBrazos=8;
+          const n=z.rage?3:2; // salen a un costado tuyo, no encima
+          const a0=Math.random()*Math.PI*2;
+          for(let i=0;i<n;i++){ // repartidos alrededor tuyo
+            let pos=null;
+            for(let k=0;k<8&&!pos;k++){const a=a0+i*Math.PI*2/n+R(-.4,.4),dd=R(80,135),x=p.x+Math.cos(a)*dd,y=p.y+Math.sin(a)*dd;if(x>30&&y>30&&x<W-30&&y<H-30&&!hitsObs(x,y,22))pos={x,y}}
+            pos=pos||spotNear(p.x,p.y,140,70);if(pos)z.avisos.push({x:pos.x,y:pos.y,t:.9+i*.3});
+          }
+          say('¡El piso se agrieta! ¡Correte!');
+          return{stop:true};
+        }
+        if(puedeHuevos){z.estado='sale';z.sig='huevos';z.cdHuevos=16;z.ultimo='huevos'}
+        else if(puedeAsomar){z.estado='sale';z.sig='asoma';z.cdAsoma=8;z.ultimo='asoma'}
+        else z.st=.4;
+        if(z.estado==='sale'){sonar('pisoton',45,.5,'sawtooth',.1,.4);g.shake=Math.max(g.shake,.3);decal('tierra',z.x,z.y,z.r*1.5,25);splat(z.x,z.y,'#7a5534',14)}
+      }
+      return{vx:dx/l*v,vy:dy/l*v,ang:Math.atan2(dy,dx)};
+    }
+    // afuera: se le puede pegar
+    z.bajo=false;
+    if(z.estado==='sale'){z.sale=Math.min(1,z.sale+dt*2.5);if(z.sale>=1){z.estado=z.sig;z.st=z.sig==='asoma'?3.2:1.8;z.cd=.5;z.puso=false}}
+    else if(z.estado==='asoma'){
+      z.st-=dt;z.cd-=dt;
+      if(z.cd<=0&&lineFree(z.x,z.y,p.x,p.y)){enemyShot(z,'acido',400,10,'#9fd356',8);z.cd=z.rage?.6:.9;sonar('acido',250,.2,'sine',.05,.5)}
+      if(z.st<=0)z.estado='entra';
+    }else if(z.estado==='huevos'){
+      z.st-=dt;
+      if(!z.puso&&z.st<1.1){
+        z.puso=true;say('¡El Gusano puso huevos! Rompelos antes de que se abran');sonar('refuerzos',150,.4,'sawtooth',.05,2);
+        for(let i=0;i<3;i++){const pos=spotNear(z.x,z.y,110,z.r+15);if(pos){g.zs.push(makeZombie('huevo',pos,{incuba:R(4,5.5),sp:0,hp:ZT.huevo.hp,max:ZT.huevo.hp}));g.fx.push({k:'poof',x:pos.x,y:pos.y,t:.4,c:'#efe3c2'})}}
+      }
+      if(z.st<=0)z.estado='entra';
+    }else if(z.estado==='entra'){z.sale-=dt*2.5;if(z.sale<=0){z.sale=0;z.estado='bajo';z.bajo=true;z.st=R(2,3)}}
+    return{stop:true,ang:haciaVos};
+  },
+  brazo(z,dt,d){ // brazo del gusano: te sigue, se echa para atrás temblando y se estira de golpe para agarrarte
+    const p=g.p,B=BRAZO_GUSANO;
+    z.kx=z.ky=0;z.sale=Math.min(1,z.sale+dt*6);z.vida-=dt;
+    if(z.vida<=0&&!z.fase||!g.zs.includes(z.parte)){g.zs.splice(g.zs.indexOf(z),1);splat(z.x,z.y,'#7a5534',6);return{stop:true}}
+    const haciaVos=Math.atan2(p.y-z.y,p.x-z.x);
+    if(z.aa===undefined){z.aa=haciaVos;z.ext=0;z.cd=R(.5,.9)}
+    if(!z.fase){ // te sigue con la garra
+      z.aa=girar(z.aa,haciaVos,2.2*dt);z.ext+=(0-z.ext)*Math.min(1,dt*8);z.cd-=dt;
+      if(z.cd<=0&&z.sale>=1){
+        if(d<B.alcance+z.r+p.r+60){z.fase='carga';z.ft=z.parte.rage?.4:.55}
+        else if(d<620&&lineFree(z.x,z.y,p.x,p.y)){z.fase='tira';z.ft=.5} // estás lejos: te tira un terrón
+      }
+    }else if(z.fase==='carga'){ // se echa para atrás y tiembla: ¡ahí viene!
+      z.ft-=dt;z.ext=-10;if(z.ft>.15)z.aa=girar(z.aa,haciaVos,1.5*dt);
+      if(z.ft<=0){z.fase='golpe';z.ft=.18;z.pego=false;sonar('lobo_salto',300,.15,'sawtooth',.04,1.8)}
+    }else if(z.fase==='tira'){ // se echa para atrás y tira un terrón de tierra
+      z.ft-=dt;z.ext=-8;if(z.ft>.15)z.aa=girar(z.aa,haciaVos,2*dt);
+      if(z.ft<=0){
+        const c=Math.cos(z.aa),sn=Math.sin(z.aa),L=z.r*1.6;
+        g.eproj.push({k:'terron',x:z.x+c*L,y:z.y+sn*L,vx:c*B.terronVel,vy:sn*B.terronVel,dmg:B.terronDanio,go:0,max:700,c:'#7a5534',r:7,libre:z.r});
+        sonar('lanzar',300,.1,'square',.04,.5);z.fase='vuelve';z.ft=.3;
+      }
+    }else if(z.fase==='golpe'){ // se estira de golpe
+      z.ft-=dt;z.ext=B.alcance*(1-Math.max(0,z.ft)/.18);
+      if(!z.pego){
+        const c=Math.cos(z.aa),sn=Math.sin(z.aa),L=z.r*1.6+z.ext,t=Math.max(0,Math.min(L,(p.x-z.x)*c+(p.y-z.y)*sn));
+        if(Math.hypot(z.x+c*t-p.x,z.y+sn*t-p.y)<p.r+12){z.pego=true;damagePlayer(B.golpe);knockPlayer(z.x,z.y,70);g.shake=Math.max(g.shake,.25);sonar('golpe_jugador',90,.08,'square',.04)}
+      }
+      if(z.ft<=0){z.fase='vuelve';z.ft=.45}
+    }else if(z.fase==='vuelve'){ // queda estirado un ratito y vuelve (buen momento para pegarle)
+      z.ft-=dt;if(z.ft<.25)z.ext+=(0-z.ext)*Math.min(1,dt*10);
+      if(z.ft<=0){z.fase=null;z.cd=z.parte.rage?R(.9,1.3):R(1.4,2)}
+    }
+    return{stop:true,ang:z.aa};
+  },
+  huevo(z,dt){ // al rato se abre y salen dos gusanos mutantes
+    z.kx=z.ky=0;z.incuba-=dt;
+    if(z.incuba<=0){
+      g.zs.splice(g.zs.indexOf(z),1);splat(z.x,z.y,'#d4ff8a',10);sonar('acido',250,.2,'sine',.05,.5);
+      for(let i=0;i<2;i++){const pos=spotNear(z.x,z.y,30)||{x:z.x,y:z.y};g.zs.push(makeZombie('gusanito',pos,{hp:ZT.gusanito.hp,max:ZT.gusanito.hp}))}
+    }
+    return{stop:true};
   },
   carnicero(z,dt,d){
     const p=g.p;
@@ -450,7 +566,7 @@ function updateEnemigos(dt){
     const ox=z.x,oy=z.y;
     z.ph+=dt*Math.hypot(vx,vy)/12;
     z.x+=(vx+z.kx)*dt;z.y+=(vy+z.ky)*dt;
-    const bz=!z.d.vuela&&enCinta(z.x,z.y);if(bz)z.x+=bz.dir*cinta*dt;
+    const bz=!z.d.vuela&&!z.bajo&&!z.parte&&enCinta(z.x,z.y);if(bz)z.x+=bz.dir*cinta*dt;
     const decay=z.fly>0?.35:.02;
     z.kx*=Math.pow(decay,dt);z.ky*=Math.pow(decay,dt);z.fly=Math.max(0,z.fly-dt);
     // si va directo a una caja y se traba contra una pared, se rinde un rato
@@ -459,7 +575,7 @@ function updateEnemigos(dt){
   // separación entre zombies (los jefes casi no se mueven)
   for(let i=0;i<g.zs.length;i++)for(let j=i+1;j<g.zs.length;j++){
     const a=g.zs[i],b=g.zs[j],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy),m=a.r+b.r;
-    if(d<m&&d>0&&!a.d.vuela&&!b.d.vuela){const o=m-d,wa=a.boss?.1:1,wb=b.boss?.1:1,fa=wa/(wa+wb),fb=wb/(wa+wb),ux=dx/d,uy=dy/d;a.x-=ux*o*fa;a.y-=uy*o*fa;b.x+=ux*o*fb;b.y+=uy*o*fb}
+    if(d<m&&d>0&&!a.d.vuela&&!b.d.vuela&&!a.bajo&&!b.bajo&&!a.parte&&!b.parte){const o=m-d,wa=a.boss?.1:1,wb=b.boss?.1:1,fa=wa/(wa+wb),fb=wb/(wa+wb),ux=dx/d,uy=dy/d;a.x-=ux*o*fa;a.y-=uy*o*fa;b.x+=ux*o*fb;b.y+=uy*o*fb}
   }
   // zombies lanzados con telequinesis: golpean a otros y se estrellan contra las paredes
   for(const z of [...g.zs]){
@@ -467,7 +583,7 @@ function updateEnemigos(dt){
     for(const o of [...g.zs])if(o!==z&&!z.hits.has(o)&&Math.hypot(o.x-z.x,o.y-z.y)<o.r+z.r+4){z.hits.add(o);hurtZ(o,30,z.kx*.5,z.ky*.5);hurtZ(z,10,0,0)}
   }
   for(const z of [...g.zs]){
-    if(z.d.vuela){z.x=Math.max(z.r,Math.min(W-z.r,z.x));z.y=Math.max(z.r,Math.min(H-z.r,z.y));continue} // vuela: no choca paredes ni te pega de cerca
+    if(z.d.vuela||z.bajo){z.x=Math.max(z.r,Math.min(W-z.r,z.x));z.y=Math.max(z.r,Math.min(H-z.r,z.y));continue} // vuela: no choca paredes ni te pega de cerca
     const ox=z.x,oy=z.y;pushOut(z,z.r);
     if(z.fly>0&&Math.hypot(z.kx,z.ky)>300&&Math.abs(ox-z.x)+Math.abs(oy-z.y)>.5){z.fly=0;z.kx=z.ky=0;g.shake=.15;hurtZ(z,35,0,0);continue}
     if(z.held)continue;

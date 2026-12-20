@@ -207,7 +207,7 @@ function tkGrab(){
   if(!obj){bd=60;for(const b of g.boxes){const d=Math.hypot(b.x-g.mx,b.y-g.my);if(d<bd&&!b.fall&&Math.hypot(b.x-p.x,b.y-p.y)<max){bd=d;obj=b;kind='b'}}}
   p.cd=.2;
   if(!obj){say('Apuntá a un zombie o a una caja (más cerca)');return}
-  if(obj.boss){say('¡Es demasiado pesado para levantarlo!');return}
+  if(obj.boss||obj.parte){say('¡Es demasiado pesado para levantarlo!');return}
   obj.held=true;
   g.tk={o:obj,kind,slot:g.sel,vx:0,vy:0};
   g.uses[g.sel]--;g.dirty=true;sonar('tk_agarrar',400,.3,'sine',.05,2);
@@ -285,7 +285,7 @@ function updateArmas(dt){
   for(const m of [...g.mines]){
     m.arm-=dt;
     // las minas de un zombie evolucionado explotan cuando las pisás vos
-    const pisa=m.enemy?Math.hypot(p.x-m.x,p.y-m.y)<p.r+16:g.zs.some(z=>!z.held&&!z.d.vuela&&Math.hypot(z.x-m.x,z.y-m.y)<z.r+16);
+    const pisa=m.enemy?Math.hypot(p.x-m.x,p.y-m.y)<p.r+16:g.zs.some(z=>!z.held&&!z.d.vuela&&!z.bajo&&Math.hypot(z.x-m.x,z.y-m.y)<z.r+16);
     if(!m.boom&&m.arm<=0&&pisa)m.boom=.01;
     if(m.boom){m.boom-=dt;if(m.boom<=0){g.mines.splice(g.mines.indexOf(m),1);explode(m.x,m.y,100,AJUSTES.minaDanio,m.enemy?{zombies:false,player:28}:{})}}
   }
