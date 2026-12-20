@@ -42,6 +42,11 @@ const ASSETS={
     golpe_jugador:{archivos:['assets/sonidos/impactSoft_medium_000.ogg','assets/sonidos/impactSoft_medium_001.ogg','assets/sonidos/impactSoft_medium_002.ogg'],vol:0.55,cada:0.25},
     tiro_zombie:{archivos:['assets/sonidos/laserSmall_003.ogg','assets/sonidos/laserSmall_004.ogg'],vol:0.35},
     acido:{archivos:['assets/sonidos/slime_000.ogg'],vol:.5},
+    lobo_salto:{archivos:['assets/sonidos/lobo_salto_v3.ogg'],vol:0.55},
+    carga:{archivos:['assets/sonidos/carga_v1.ogg'],vol:0.6},
+    refuerzos:{archivos:['assets/sonidos/refuerzos_v2.ogg'],vol:0.5},
+    brujo_enojado:{archivos:['assets/sonidos/brujo_enojado_v3.ogg'],vol:0.6},
+    acido_siseo:{archivos:['assets/sonidos/acido_siseo.ogg'],vol:.3}, // siseo en bucle mientras estés parado en ácido (pises los charcos que pises)
     robo:{archivos:['assets/sonidos/glitch_002.ogg'],vol:0.5},
     oleada:{archivos:['assets/sonidos/jingles_NES00.ogg'],vol:0.4},
     jefe:{archivos:['assets/sonidos/jingles_STEEL00.ogg'],vol:0.55},

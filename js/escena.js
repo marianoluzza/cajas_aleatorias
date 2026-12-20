@@ -82,7 +82,7 @@ class Escena extends Phaser.Scene{
   update(t,delta){
     const dt=Math.min(.05,delta/1000);
     if(g.state==='play'&&!g.paused)update(dt);
-    sonidoHeli();
+    sonidosBucle(dt);
     render(this,dt);
     hudTick();
   }

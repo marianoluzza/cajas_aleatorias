@@ -221,18 +221,25 @@ function updateHeli(dt){
   if(h.x<-400||h.x>W+400){g.heli=null;g.heliT=R(12,20)}
 }
 
-// Ruido del helicóptero: un archivo en bucle mientras cruza, más fuerte cuanto más cerca pasa.
-// Se llama en cada cuadro (también en pausa o al terminar la partida, para callarlo).
-let heliSonido=null;
-function heliConArchivo(){return !!(ASSETS.sonidos.helicoptero&&typeof escena!=='undefined'&&escena&&escena.cache.audio.exists('helicoptero_0'))}
-function sonidoHeli(){
-  const h=g&&g.state==='play'&&!g.paused?g.heli:null;
-  if(!h||!heliConArchivo()){if(heliSonido){heliSonido.stop();heliSonido.destroy();heliSonido=null}return}
-  const s=ASSETS.sonidos.helicoptero,d=Math.hypot(h.x-g.p.x,h.y-g.p.y),v=(s.vol??.5)*Math.max(0,1-d/(s.alcance||1400))**1.5;
-  try{
-    if(!heliSonido){heliSonido=escena.sound.add('helicoptero_0',{loop:true,volume:0});heliSonido.play()}
-    heliSonido.setVolume(v);
-  }catch(e){}
+// Sonidos en bucle (helicóptero, siseo del ácido): suenan mientras pasa algo y se callan solos.
+// sonidosBucle se llama en cada cuadro (también en pausa o al terminar la partida, para callarlos).
+const bucles={};
+function conArchivo(clave){return !!(ASSETS.sonidos[clave]&&typeof escena!=='undefined'&&escena&&escena.cache.audio.exists(clave+'_0'))}
+function heliConArchivo(){return conArchivo('helicoptero')}
+// nivel de 0 a 1 (por el vol del manifest); sube y baja de a poco para que no haga clic
+function bucle(clave,nivel,dt){
+  let b=bucles[clave];
+  if(!conArchivo(clave)){if(b){b.so.stop();b.so.destroy();delete bucles[clave]}return}
+  if(!b){if(nivel<=0)return;b=bucles[clave]={v:0};try{b.so=escena.sound.add(clave+'_0',{loop:true,volume:0});b.so.play()}catch(e){delete bucles[clave];return}}
+  b.v+=(nivel-b.v)*Math.min(1,dt*12);
+  if(nivel<=0&&b.v<.01){b.so.stop();b.so.destroy();delete bucles[clave];return}
+  b.so.setVolume(b.v*(ASSETS.sonidos[clave].vol??.5));
+}
+function sonidosBucle(dt){
+  const jugando=g&&g.state==='play'&&!g.paused,p=jugando&&g.p,h=jugando&&g.heli;
+  const alc=ASSETS.sonidos.helicoptero?.alcance||1400;
+  bucle('helicoptero',h?Math.max(0,1-Math.hypot(h.x-p.x,h.y-p.y)/alc)**1.5:0,jugando?dt:1);
+  bucle('acido_siseo',jugando&&g.decals.some(d=>d.k==='acido'&&Math.hypot(d.x-p.x,d.y-p.y)<d.r)?1:0,jugando?dt:1);
 }
 
 function updateFx(dt){

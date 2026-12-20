@@ -237,5 +237,5 @@ function updateEnemigos(dt){
     else splat(q.x-sx,q.y-sy,q.c,3);
   }
   // charcos de ácido queman si los pisás
-  for(const d of g.decals)if(d.k==='acido'&&Math.hypot(d.x-p.x,d.y-p.y)<d.r){damagePlayer(15*dt);if(Math.random()<dt*3)snd(300,.05,'sine',.03,.5)}
+  for(const d of g.decals)if(d.k==='acido'&&Math.hypot(d.x-p.x,d.y-p.y)<d.r){damagePlayer(15*dt);if(!conArchivo('acido_siseo')&&Math.random()<dt*3)snd(300,.05,'sine',.03,.5)}
 }
