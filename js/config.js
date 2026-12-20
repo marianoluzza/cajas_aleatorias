@@ -89,7 +89,9 @@ const JEFES=[
     desc:'Aparece y desaparece cerca tuyo y tira granadas. Con poca vida se enoja y lo hace más rápido.'},
   // vuela = pasa por encima de las paredes, no pisa minas y no te pega de cerca
   {id:'helicoptero',name:'El Helicóptero SWAT',hp:1100,sp:170,r:34,dps:0,pts:350,skin:'#1d2b44',shirt:'#2c4270',vuela:true,enojo:'¡en llamas!',chispas:'#ffd23f',
-    desc:'Vuela por encima de las paredes dando vueltas a tu alrededor. Antes de disparar se queda quieto y te apunta con una mira láser roja: ¡corré para un costado o escondete! También tira cohetes que dejan fuego y baja zombies SWAT con una soga.'}
+    desc:'Vuela por encima de las paredes dando vueltas a tu alrededor. Antes de disparar se queda quieto y te apunta con una mira láser roja: ¡corré para un costado o escondete! También tira cohetes que dejan fuego y baja zombies SWAT con una soga.'},
+  {id:'super',name:'El Súper Evolucionado',hp:1200,sp:72,r:28,dps:25,pts:400,skin:'#9b7fd1',shirt:'#3b2a5c',enojo:'¡cerebro a full!',
+    desc:'Un evolucionado con un cerebro gigante y gafas. Arranca con dos armas y con la mente se trae las cajas de lejos: junta hasta cuatro y las va usando una tras otra. Con media vida piensa más rápido. Si lo derrotás, suelta todo lo que juntó.'}
 ];
 
 const AJUSTES={

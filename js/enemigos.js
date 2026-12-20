@@ -55,6 +55,7 @@ function killZ(z){
     for(let i=0;i<10;i++)g.fx.push({k:'smoke',x:z.x+R(-40,40),y:z.y+R(-40,40),r:R(14,26),t:R(.8,1.4),m:1.4});sonar('bomba',60,.6,'sawtooth',.1,.3);
   }else decal('mancha',z.x,z.y,z.r*1.3,AJUSTES.manchaSegundos);
   if(z.item){const pos=hitsObs(z.x,z.y,18)?spotNear(z.x,z.y,120):{x:z.x,y:z.y};if(pos){g.boxes.push(newBox(pos,{item:z.item}));say('¡Soltó la caja que había robado!')}}
+  if(z.mochila)for(const it of z.mochila){const pos=spotNear(z.x,z.y,140,40);if(pos)g.boxes.push(newBox(pos,{item:it}))}
   if(z.boss){
     g.boss=null;banner('¡Derrotaste a '+z.d.name+'!');g.shake=.6;
     for(let i=0;i<8;i++)g.fx.push({k:'boom',x:z.x+R(-40,40),y:z.y+R(-40,40),r:R(40,80),t:R(.3,.6)});
@@ -232,6 +233,9 @@ const ARMAS_ZOMBIE={
   }
 };
 
+// Con qué armas puede arrancar el Súper Evolucionado
+const ARMAS_SUPER=['pistola','escopeta','laser','laserrojo','lanzallamas','granada','minigun','lanzacohetes','telequinesis','fiat','ataque','katana'];
+
 /* ---------- comportamiento de cada tipo ---------- */
 // Cada función puede devolver: null (perseguir al jugador), {stop:true}, {vx,vy} (moverse así) o {tx,ty} (ir directo a un punto)
 const HABILIDADES={
@@ -263,6 +267,44 @@ const HABILIDADES={
     const arma=ARMAS_ZOMBIE[z.item];
     if(!arma){z.item=null;return null}
     return arma(z,dt,d,p,d<650&&lineFree(z.x,z.y,p.x,p.y));
+  },
+  super(z,dt,d){ // usa las armas como el evolucionado, pero junta varias y se trae las cajas con la mente
+    const p=g.p,ve=d<650&&lineFree(z.x,z.y,p.x,p.y);
+    if(!z.mochila){
+      const ks=ARMAS_SUPER.slice();z.mochila=[];
+      for(let i=0;i<2;i++)z.mochila.push(ks.splice(Math.floor(Math.random()*ks.length),1)[0]);
+      z.cd4=4;
+    }
+    if(!z.rage&&z.hp<z.max/2){z.rage=true;z.sp*=1.3;banner('¡Al Súper Evolucionado se le hinchó el cerebro!');sonar('brujo_enojado',120,.6,'sawtooth',.08,2)}
+    // con la mente se trae la caja más cercana (hasta tener 4 cosas)
+    const b=z.atrae;
+    if(b){
+      if(!g.boxes.includes(b)||b.held){z.atrae=null}
+      else{
+        const a=Math.atan2(z.y-b.y,z.x-b.x),dd=Math.hypot(z.x-b.x,z.y-b.y);
+        b.x+=Math.cos(a)*420*dt;b.y+=Math.sin(a)*420*dt;
+        if(dd<z.r+20){
+          g.boxes.splice(g.boxes.indexOf(b),1);z.mochila.push(b.item);z.atrae=null;
+          g.fx.push({k:'poof',x:b.x,y:b.y,t:.4,c:'#b98cff'});sonar('robo',500,.15,'square',.05,.5);
+          say('¡El Súper Evolucionado se trajo una caja ('+ITEMS[b.item].name+')!');
+        }
+      }
+    }else{
+      z.cd4-=dt*(z.rage?1.5:1);
+      if(z.cd4<=0&&z.mochila.length+(z.item?1:0)<4){
+        let mejor=null,md=800;
+        for(const c of g.boxes){if(c.held||c.fall)continue;const dd=Math.hypot(c.x-z.x,c.y-z.y);if(dd<md){md=dd;mejor=c}}
+        if(mejor){z.atrae=mejor;sonar('tk_agarrar',400,.3,'sine',.05,2)}
+        z.cd4=z.rage?3:5;
+      }
+    }
+    if(z.huye>0){z.huye-=dt;const a=Math.atan2(z.y-p.y,z.x-p.x);return{vx:Math.cos(a)*z.sp*1.2,vy:Math.sin(a)*z.sp*1.2}}
+    // cuando se le gasta un arma saca la siguiente
+    if(!z.item&&z.mochila.length){z.item=z.mochila.shift();z.usos=usosZombie(z.item);z.cd=Math.min(z.cd,.6);g.fx.push({k:'txt',x:z.x,y:z.y-z.r-26,t:1,s:ITEMS[z.item].name+'!',c:'#c9a0ff'})}
+    z.cd-=dt*(z.rage?1.4:1);
+    const arma=z.item&&ARMAS_ZOMBIE[z.item];
+    if(z.item&&!arma)z.item=null;
+    return arma?arma(z,dt,d,p,ve):null;
   },
   carnicero(z,dt,d){
     const p=g.p;

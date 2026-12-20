@@ -125,6 +125,22 @@ function zombieSprite(c,z,x,y,ang,o={}){
   }else if(z.boss&&d.id==='reina'){
     c.fillStyle='#ffd23f';c.beginPath();for(let i=0;i<5;i++){const a=Math.PI*.6+i*Math.PI*.2,a2=a+Math.PI*.1;c.lineTo(r*.1+Math.cos(a)*r*.45,Math.sin(a)*r*.45);c.lineTo(r*.1+Math.cos(a2)*r*.8,Math.sin(a2)*r*.8)}c.closePath();c.fill();
     c.fillStyle='#9fd356';circ(c,r*.75,r*.15,3);
+  }else if(z.boss&&d.id==='super'){
+    // cabezón: cabeza enorme, el cerebro a la vista atrás, la frente adelante y gafas redondas
+    const H=r*.85,hx=r*.12,bx=hx-H*.36;
+    c.fillStyle=skin;c.strokeStyle=fl?'#fff':'#6b4fa8';c.lineWidth=2;c.beginPath();c.arc(hx,0,H,0,7);c.fill();c.stroke();
+    c.fillStyle=fl?'#fff':'#e7a6d8';c.beginPath();c.ellipse(bx,0,H*.56,H*.8,0,0,7);c.fill();
+    c.strokeStyle='#b0679f';c.lineWidth=2;c.lineCap='round';c.beginPath();
+    c.moveTo(bx-H*.6,0);c.lineTo(bx+H*.6,0); // la raya del medio
+    for(const sy of [-1,1])for(const [x0,y0,x1,y1,x2,y2] of [[-.45,.25,-.25,.05,-.05,.3],[-.35,.55,-.1,.35,.15,.55],[.05,.12,.2,.35,.4,.15],[-.5,.5,-.4,.35,-.25,.68]])
+      {c.moveTo(bx+x0*H,sy*y0*H);c.quadraticCurveTo(bx+x1*H,sy*y1*H,bx+x2*H,sy*y2*H)}
+    c.stroke();c.lineCap='butt';
+    // gafas: patillas por los costados de la cabeza, dos lentes grandes sobre la cara y el puente
+    const gx=hx+H*.62,gy=H*.38,lr=r*.24;
+    c.strokeStyle='#1b1d22';c.lineWidth=2.5;c.beginPath();
+    for(const sy of [-1,1]){c.moveTo(gx-lr*.6,sy*(gy+lr*.7));c.quadraticCurveTo(hx+H*.2,sy*H*.95,hx-H*.15,sy*H*.98)}
+    c.moveTo(gx+lr*.3,-gy+lr);c.lineTo(gx+lr*.3,gy-lr);c.stroke();
+    for(const sy of [-1,1]){c.fillStyle='#1b1d22';circ(c,gx,sy*gy,lr);c.fillStyle=fl?'#fff':'#5ce1e6';circ(c,gx,sy*gy,lr*.74);c.fillStyle='#ffffffcc';circ(c,gx+lr*.25,sy*gy-lr*.3,lr*.22)}
   }else if(z.boss&&d.id==='brujo'){
     c.fillStyle='#4b2a7a';c.beginPath();c.moveTo(r*.1-r*.65,-r*.65);c.lineTo(r*.1+r*.65,-r*.65);c.lineTo(r*.1+r*.65,r*.65);c.lineTo(r*.1-r*.65,r*.65);c.closePath();c.fill();
     c.fillStyle='#6b3fa8';circ(c,r*.1,0,r*.45);c.fillStyle='#ffd23f';circ(c,r*.1,0,r*.14);

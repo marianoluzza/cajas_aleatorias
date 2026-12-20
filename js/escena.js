@@ -230,6 +230,14 @@ function render(sc,dt){
       for(let i=1;i<=8;i++){const t=i/8;GT.lineTo(z.x+(p.x-z.x)*t+R(-5,5),z.y+(p.y-z.y)*t+R(-5,5))}
       GT.strokePath();GT.lineStyle(2,0xb98cff,1).strokeCircle(p.x,p.y,p.r+8+Math.sin(now*12)*3);
     }
+    // Súper Evolucionado: se trae una caja con la mente y muestra cuántas cosas más tiene guardadas
+    if(z.atrae){
+      const o=z.atrae;GT.lineStyle(3,0xb98cff,.6+Math.sin(now*30)*.3);GT.beginPath();GT.moveTo(z.x,z.y);
+      for(let i=1;i<=8;i++){const t=i/8;GT.lineTo(z.x+(o.x-z.x)*t+R(-5,5),z.y+(o.y-z.y)*t+R(-5,5))}
+      GT.strokePath();GT.lineStyle(2,0xb98cff,1).strokeCircle(o.x,o.y,26+Math.sin(now*12)*3);
+      GH.fillStyle(0xb98cff,.25+Math.sin(now*14)*.1).fillCircle(z.x,z.y,z.r*1.3);
+    }
+    if(z.mochila&&z.mochila.length)texto(z.x+18,z.y-z.r-26-lift,'+'+z.mochila.length,{size:13,color:'#c9a0ff',stroke:true});
     if(z.item==='saitama')GL.fillStyle(0xffd23f,.25).fillCircle(z.x,z.y,z.r*1.6);
     if(z.item){const y=z.y-z.r-18-lift;GT.fillStyle(0,.65).fillCircle(z.x,y,13);const ic=spr('zitem',z,'it_'+z.item,16);ic.setPosition(z.x,y);tam(ic,'it_'+z.item,20/48)}
   }
