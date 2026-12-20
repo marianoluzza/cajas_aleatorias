@@ -86,7 +86,10 @@ const JEFES=[
   {id:'reina',name:'La Reina Ácida',hp:1000,sp:60,r:30,dps:20,pts:300,skin:'#9fd356',shirt:'#3d5a1e',
     desc:'Escupe ácido que deja charcos que queman, y llama zombies para que la ayuden.'},
   {id:'brujo',name:'El Brujo Teletransportador',hp:900,sp:70,r:26,dps:20,pts:300,skin:'#b39ddb',shirt:'#2a1745',
-    desc:'Aparece y desaparece cerca tuyo y tira granadas. Con poca vida se enoja y lo hace más rápido.'}
+    desc:'Aparece y desaparece cerca tuyo y tira granadas. Con poca vida se enoja y lo hace más rápido.'},
+  // vuela = pasa por encima de las paredes, no pisa minas y no te pega de cerca
+  {id:'helicoptero',name:'El Helicóptero SWAT',hp:1100,sp:170,r:34,dps:0,pts:350,skin:'#1d2b44',shirt:'#2c4270',vuela:true,enojo:'¡en llamas!',chispas:'#ffd23f',
+    desc:'Vuela por encima de las paredes dando vueltas a tu alrededor. Antes de disparar se queda quieto y te apunta con una mira láser roja: ¡corré para un costado o escondete! También tira cohetes que dejan fuego y baja zombies SWAT con una soga.'}
 ];
 
 const AJUSTES={

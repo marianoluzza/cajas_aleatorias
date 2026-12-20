@@ -17,6 +17,7 @@ function crearTexturas(sc){
   for(const k of [...Object.keys(ITEMS),...Object.keys(POWERUPS),'caja'])texturaProvisoria(sc,'it_'+k,48,48,c=>icon(c,k,44));
   for(const [t,d] of Object.entries(ZT))texturaProvisoria(sc,'z_'+t,d.r*5,d.r*5,c=>zombieSprite(c,{t,d,r:d.r},0,0,0,{preview:true}));
   for(const d of JEFES)texturaProvisoria(sc,'jefe_'+d.id,d.r*5,d.r*5,c=>zombieSprite(c,{t:'jefe',boss:true,d,r:d.r},0,0,0,{preview:true}));
+  for(const d of JEFES)if(d.vuela)texturaProvisoria(sc,'rotor_jefe',d.r*4.4,d.r*4.4,c=>rotorJefe(c,d.r*2.2));
   for(const m of ['normal','chaleco','saitama'])texturaProvisoria(sc,'jugador_'+m,70,70,c=>jugadorSprite(c,m,14));
   texturaProvisoria(sc,'katana_mano',100,16,c=>{c.fillStyle='#dfe7ee';c.fillRect(14,-2,34,4);c.fillStyle='#c9a227';c.fillRect(12,-5,3,10);c.fillStyle='#2a2a2a';c.fillRect(4,-2,8,4)});
   texturaProvisoria(sc,'auto',80,44,c=>car(c,0,0,0,1.15));
@@ -202,8 +203,18 @@ function render(sc,dt){
   }
   // zombies y jefes
   for(const z of g.zs){
-    const key=z.boss?'jefe_'+z.d.id:'z_'+z.t,lift=z.held?14:0;
-    const s=spr('z',z,key,z.held?16:10);
+    const key=z.boss?'jefe_'+z.d.id:'z_'+z.t,lift=z.held?14:0,vuela=z.d.vuela;
+    if(vuela){ // sombra lejos en el piso, aspas girando y la soga cuando baja SWAT
+      const sh=spr('zsombra',z,key,9);sh.setPosition(z.x+40,z.y+60).setRotation(z.ang).setAlpha(.3);tam(sh,key,.9);tinte(sh,0x000000,true);
+      const ro=spr('zrotor',z,'rotor_jefe',17.1);ro.setPosition(z.x,z.y).setRotation(now*28);tam(ro,'rotor_jefe');
+      if(z.apunta>0){ // mira láser de la ametralladora: titila cada vez más rápido y al final queda fija
+        const c=Math.cos(z.aa),sn=Math.sin(z.aa);let L=z.r+50;while(L<700&&!hitsObs(z.x+c*L,z.y+sn*L,2))L+=8;
+        const fija=z.apunta<=.25,on=fija||Math.floor(now*(4+(1.5-z.apunta)*14))%2===0;
+        if(on){const x0=z.x+c*(z.r+10),y0=z.y+sn*(z.r+10),x1=z.x+c*L,y1=z.y+sn*L;GH.lineStyle(fija?12:8,0xff3b3b,.25).lineBetween(x0,y0,x1,y1);GT.lineStyle(fija?4:3,0xff3b3b,fija?1:.75).lineBetween(x0,y0,x1,y1);GT.fillStyle(0xff3b3b,1).fillCircle(x1,y1,fija?6:4)}
+      }
+      if(z.baja>0){GT.lineStyle(3,0x8a6a3a,1).lineBetween(z.x,z.y,z.x+30,z.y+40);GT.fillStyle(0x8a6a3a,1).fillCircle(z.x+30,z.y+40,4)}
+    }
+    const s=spr('z',z,key,vuela?17:z.held?16:10);
     s.setPosition(z.x,z.y-lift).setRotation(z.held?z.ang+Math.sin(now*11)*.6:z.ang);
     tam(s,key,1+(lift?.08:0)+Math.sin(z.ph||0)*.03);
     tinte(s,z.flash>0?0xffffff:(z.boss&&z.rage?0xff9090:null),z.flash>0);
@@ -240,6 +251,7 @@ function render(sc,dt){
     const s=spr('proj',q,'it_'+q.k,12);s.setPosition(q.x,q.y).setRotation(q.rot);tam(s,'it_'+q.k,(q.k==='katana'?34:22)/48);
   }
   for(const q of g.eproj){
+    if(q.tx!==undefined){const pul=.5+Math.sin(now*16)*.5;GM.lineStyle(2,0xff3b3b,.5+pul*.5).strokeCircle(q.tx,q.ty,30+pul*6);GM.lineBetween(q.tx-12,q.ty,q.tx+12,q.ty);GM.lineBetween(q.tx,q.ty-12,q.tx,q.ty+12)} // dónde cae el cohete del helicóptero
     if(q.k==='acido'){GT.fillStyle(0x9fd356,1).fillCircle(q.x,q.y,q.r);GT.fillStyle(0xd4ff8a,1).fillCircle(q.x-2,q.y-2,q.r*.4)}
     else if(q.k==='rayito')rayito(q,0x5ce1e6);
     else if(q.k==='cohete')cohetito(q);
@@ -330,7 +342,7 @@ function dibujarJefe(G,vw){
   const z=g.boss,w=Math.min(440,vw-280),x=(vw-w)/2,y=16;
   if(w<120)return;
   G.fillStyle(0,.7).fillRoundedRect(x-10,y-4,w+20,40,10);
-  texto(vw/2,y+8,z.d.name+(z.rage?' (¡enojado!)':''),{size:14,fixed:true,depth:31});
+  texto(vw/2,y+8,z.d.name+(z.rage?' ('+(z.d.enojo||'¡enojado!')+')':''),{size:14,fixed:true,depth:31});
   G.fillStyle(0xffffff,.13).fillRect(x,y+20,w,9);G.fillStyle(z.rage?0xff3b3b:0xe63946,1).fillRect(x,y+20,w*Math.max(0,z.hp/z.max),9);
 }
 // Radar: zombies (rojo), cajas (amarillo) y powerups (celeste)

@@ -236,9 +236,10 @@ function bucle(clave,nivel,dt){
   b.so.setVolume(b.v*(ASSETS.sonidos[clave].vol??.5));
 }
 function sonidosBucle(dt){
-  const jugando=g&&g.state==='play'&&!g.paused,p=jugando&&g.p,h=jugando&&g.heli;
-  const alc=ASSETS.sonidos.helicoptero?.alcance||1400;
-  bucle('helicoptero',h?Math.max(0,1-Math.hypot(h.x-p.x,h.y-p.y)/alc)**1.5:0,jugando?dt:1);
+  const jugando=g&&g.state==='play'&&!g.paused,p=jugando&&g.p;
+  const alc=ASSETS.sonidos.helicoptero?.alcance||1400,cerca=h=>h?Math.max(0,1-Math.hypot(h.x-p.x,h.y-p.y)/alc)**1.5:0;
+  // suena el que esté más cerca: el de La Trinchera o el jefe Helicóptero SWAT
+  bucle('helicoptero',jugando?Math.max(cerca(g.heli),cerca(g.boss&&g.boss.d.vuela&&g.boss)):0,jugando?dt:1);
   bucle('acido_siseo',jugando&&g.decals.some(d=>d.k==='acido'&&Math.hypot(d.x-p.x,d.y-p.y)<d.r)?1:0,jugando?dt:1);
 }
 

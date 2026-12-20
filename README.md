@@ -28,8 +28,31 @@ Todo el detalle está en la pantalla de **Ayuda** del juego (tecla `H`), que se 
 - **Armas y objetos (18):** katana, pistola, pistola de energía, visor láser, escopeta, lanzallamas, minigun Vulcan, lanzacohetes Flashazo, granada, minas, C4 (con detonador), ataque aéreo, piedra de teleport, doble teleport, telequinesis, traje de Saitama, zanahoria y auto Fiat. Las armas se gastan (barrita en cada espacio).
 - **Powerups (4):** radar, chaleco antibalas, clarividencia (ves qué hay en las cajas) y velocidad extra (rastro de luz). Aparecen en el mapa y se agarran pasando por encima.
 - **Enemigos (6):** común, corredor, lobo (salta), grandote, SWAT (blindado contra disparos y explosiones) y evolucionado (roba cajas y usa lo que le toca).
-- **Jefes (cada 5 oleadas):** El Carnicero Gigante (embiste y da pisotones), La Reina Ácida (escupe ácido y llama refuerzos) y El Brujo Teletransportador (aparece cerca y tira granadas; se enoja con poca vida).
+- **Jefes (cada 5 oleadas):** El Carnicero Gigante (embiste y da pisotones), La Reina Ácida (escupe ácido y llama refuerzos) y El Brujo Teletransportador (aparece cerca y tira granadas; se enoja con poca vida) y El Helicóptero SWAT (vuela sobre las paredes, te apunta con una mira láser antes de cada ráfaga, cohetes incendiarios y baja zombies SWAT por la soga).
 - **Marcas que quedan:** cráteres de explosiones, quemaduras del láser que se van apagando, hollín del lanzallamas, manchas de zombies y charcos de ácido.
+
+## Modo prueba
+
+Para probar algo sin jugar toda la partida: en el menú (o en la pausa) está el botoncito **prueba**, abajo a la derecha. Ahí elegís mapa, jefe, armas, zombies, etc. y apretás **Probar**. Mientras está activo, el botón dice *prueba ●*; **Sacar modo prueba** vuelve al juego normal.
+
+El panel en realidad arma parámetros en la dirección del juego, que también se pueden escribir a mano. Sin parámetros el juego es el normal.
+
+| Parámetro | Qué hace | Ejemplo |
+|---|---|---|
+| `mapa` | Arranca directo en ese mapa | `?mapa=trinchera` |
+| `jefe` | Arranca directo con ese jefe | `?jefe=helicoptero` |
+| `oleada` | Empieza en esa oleada | `?oleada=12` |
+| `armas` | Pone esas armas en la barra (`todas` = las primeras 10) | `?armas=minigun,c4,lanzacohetes` |
+| `cajas` | Todas las cajas traen eso | `?cajas=telequinesis` |
+| `powerups` | Te da esos powerups (`todos`) | `?powerups=radar,chaleco` |
+| `zombies` | Aparecen esos zombies al empezar (`tipo:cantidad`) | `?zombies=evolucionado:4,swat:2` |
+| `dios` | No te lastiman | `?dios` |
+| `infinito` | Las armas no se gastan | `?infinito` |
+| `sinzombies` | No vienen oleadas | `?sinzombies` |
+
+Se pueden juntar con `&`: `http://localhost:8080/?mapa=trinchera&jefe=helicoptero&dios&armas=minigun&infinito`
+
+Nombres: jefes `carnicero`, `reina`, `brujo`, `helicoptero`; mapas `barrio`, `fabrica`, `trinchera`; zombies `comun`, `corredor`, `lobo`, `grandote`, `swat`, `evolucionado`; powerups `radar`, `chaleco`, `clarividencia`, `velocidad`. Las armas son las claves de `ITEMS` en `js/config.js`. Si un nombre está mal escrito, avisa en pantalla y la consola del navegador (F12) muestra la lista.
 
 ## Archivos
 
@@ -45,6 +68,7 @@ Todo el detalle está en la pantalla de **Ayuda** del juego (tecla `H`), que se 
 - `assets/manifest.js`: imágenes y sonidos propios. Un PNG con la clave de un dibujo lo reemplaza (lista de claves en `assets/LEEME.md`).
 - `servidor.js`: servidor local mínimo que usa `Jugar.bat`.
 - `js/interfaz.js`: menú, pausa, ayuda, barra rápida, teclado y mouse.
+- `js/debug.js`: modo prueba (parámetros en la dirección, ver arriba).
 
 ## Ideas para seguir
 

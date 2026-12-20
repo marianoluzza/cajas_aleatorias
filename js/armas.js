@@ -285,7 +285,7 @@ function updateArmas(dt){
   for(const m of [...g.mines]){
     m.arm-=dt;
     // las minas de un zombie evolucionado explotan cuando las pisás vos
-    const pisa=m.enemy?Math.hypot(p.x-m.x,p.y-m.y)<p.r+16:g.zs.some(z=>!z.held&&Math.hypot(z.x-m.x,z.y-m.y)<z.r+16);
+    const pisa=m.enemy?Math.hypot(p.x-m.x,p.y-m.y)<p.r+16:g.zs.some(z=>!z.held&&!z.d.vuela&&Math.hypot(z.x-m.x,z.y-m.y)<z.r+16);
     if(!m.boom&&m.arm<=0&&pisa)m.boom=.01;
     if(m.boom){m.boom-=dt;if(m.boom<=0){g.mines.splice(g.mines.indexOf(m),1);explode(m.x,m.y,100,AJUSTES.minaDanio,m.enemy?{zombies:false,player:28}:{})}}
   }

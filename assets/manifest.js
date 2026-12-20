@@ -33,6 +33,7 @@ const ASSETS={
     teleport:{archivos:['assets/sonidos/laserRetro_003.ogg','assets/sonidos/laserRetro_004.ogg'],vol:0.45},
     tk_agarrar:{archivos:['assets/sonidos/forceField_002.ogg'],vol:0.5},
     tk_soltar:{archivos:['assets/sonidos/forceField_003.ogg'],vol:0.5},
+    golpe_metal:{archivos:['assets/sonidos/impactTin_medium_000.ogg'],vol:.3,cada:.1}, // balas que le pegan al Helicóptero SWAT
     atropello:{archivos:['assets/sonidos/impactMetal_heavy_000.ogg','assets/sonidos/impactMetal_heavy_001.ogg'],vol:0.6},
     caja:{archivos:['assets/sonidos/cards-pack-open-1.ogg','assets/sonidos/cards-pack-open-2.ogg'],vol:0.7},
     powerup:{archivos:['assets/sonidos/maximize_006.ogg','assets/sonidos/maximize_008.ogg'],vol:0.5},

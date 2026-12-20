@@ -41,15 +41,19 @@ function hurtZ(z,amt,kx,ky,melee=false){
   if(!g.zs.includes(z))return;
   if(z.d.blindado&&!melee){amt*=z.d.blindado;kx*=.3;ky*=.3}
   if(z.boss){amt=Math.min(amt,150);kx*=.15;ky*=.15}
-  z.hp-=amt;z.kx+=kx;z.ky+=ky;z.flash=.12;splat(z.x,z.y,'#4e7a2c',4);sonar('zombie_herido',140,.06,'square',.04,.5);
+  z.hp-=amt;z.kx+=kx;z.ky+=ky;z.flash=.12;splat(z.x,z.y,z.d.chispas||'#4e7a2c',4);
+  if(z.d.vuela)sonar('golpe_metal',600,.04,'square',.03,.6);else sonar('zombie_herido',140,.06,'square',.04,.5);
   if(z.hp<=0)killZ(z);
 }
 function quietHurt(z,amt){if(!g.zs.includes(z))return;if(z.d.blindado)amt*=z.d.blindado;z.hp-=amt;if(z.hp<=0)killZ(z)}
 function killZ(z){
   g.zs.splice(g.zs.indexOf(z),1);
-  g.score+=z.d.pts;splat(z.x,z.y,'#4e7a2c',14);
+  g.score+=z.d.pts;splat(z.x,z.y,z.d.chispas||'#4e7a2c',14);
   g.fx.push({k:'txt',x:z.x,y:z.y-20,t:.8,s:'+'+z.d.pts});
-  decal('mancha',z.x,z.y,z.r*1.3,AJUSTES.manchaSegundos);
+  if(z.d.vuela){ // el helicóptero se viene abajo: cráter y fuego
+    decal('crater',z.x,z.y,z.r*1.6,AJUSTES.marcasSegundos);g.fuegos.push({x:z.x,y:z.y,r:80,t:AJUSTES.fuegoSegundos,enemy:true});
+    for(let i=0;i<10;i++)g.fx.push({k:'smoke',x:z.x+R(-40,40),y:z.y+R(-40,40),r:R(14,26),t:R(.8,1.4),m:1.4});sonar('bomba',60,.6,'sawtooth',.1,.3);
+  }else decal('mancha',z.x,z.y,z.r*1.3,AJUSTES.manchaSegundos);
   if(z.item){const pos=hitsObs(z.x,z.y,18)?spotNear(z.x,z.y,120):{x:z.x,y:z.y};if(pos){g.boxes.push(newBox(pos,{item:z.item}));say('¡Soltó la caja que había robado!')}}
   if(z.boss){
     g.boss=null;banner('¡Derrotaste a '+z.d.name+'!');g.shake=.6;
@@ -72,7 +76,8 @@ function knockPlayer(fromX,fromY,dist){
 /* ---------- ataques enemigos ---------- */
 function enemyShot(z,kind,sp,dmg,color,r=4,desvio=.06,max=650){
   const p=g.p,a=Math.atan2(p.y-z.y,p.x-z.x)+R(-desvio,desvio);
-  g.eproj.push({k:kind,x:z.x+Math.cos(a)*(z.r+6),y:z.y+Math.sin(a)*(z.r+6),vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,dmg,go:0,max,c:color,r});
+  const q={k:kind,x:z.x+Math.cos(a)*(z.r+6),y:z.y+Math.sin(a)*(z.r+6),vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,dmg,go:0,max,c:color,r};
+  g.eproj.push(q);return q;
 }
 
 /* ---------- zombie evolucionado: usa de verdad el objeto que robó ---------- */
@@ -302,6 +307,70 @@ const HABILIDADES={
     }
     if(z.cd2<=0&&d<520){throwNade(z.x,z.y,p.x,p.y,true);z.cd2=z.rage?1.6:2.6}
     return null;
+  },
+  helicoptero(z,dt,d){ // vuela en círculos alrededor tuyo: ametralladora, cohetes y SWAT por la soga
+    const p=g.p;
+    if(z.vx===undefined){z.vx=z.vy=0;z.mira=z.ang;z.cd3=8;z.sentido=1;z.orb=Math.atan2(z.y-p.y,z.x-p.x)}
+    if(!z.rage&&z.hp<z.max/3){z.rage=true;banner('¡El helicóptero está en llamas!');sonar('explosion',90,.4,'sawtooth',.08,.4);g.shake=.3}
+    if(z.rage&&Math.random()<dt*12)g.fx.push({k:'smoke',x:z.x-Math.cos(z.mira)*20+R(-8,8),y:z.y-Math.sin(z.mira)*20+R(-8,8),r:R(10,18),t:R(.6,1),m:1});
+    if(!heliConArchivo()){z.snd=(z.snd||0)-dt;if(z.snd<=0){z.snd=.13;if(d<1000)snd(55,.06,'square',.05*(1-d/1000))}}
+    const apuro=z.rage?1.5:1;
+    z.cd-=dt*apuro;z.cd2-=dt*apuro;z.cd3-=dt;
+    // a dónde vuela: un punto que gira alrededor tuyo (a veces cambia de sentido)
+    z.orb+=dt*.35*z.sentido;if(Math.random()<dt*.08)z.sentido*=-1;
+    const quieto=z.baja>0||z.apunta>0||z.rafaga>0; // para quieto mientras apunta, dispara o baja SWAT
+    const tx=Math.max(60,Math.min(W-60,p.x+Math.cos(z.orb)*320)),ty=Math.max(60,Math.min(H-60,p.y+Math.sin(z.orb)*320));
+    const dx=tx-z.x,dy=ty-z.y,l=Math.hypot(dx,dy)||1,v=quieto?0:Math.min(z.sp*(z.rage?1.25:1),l*2);
+    const k=Math.min(1,dt*2);z.vx+=(dx/l*v-z.vx)*k;z.vy+=(dy/l*v-z.vy)*k;
+    const haciaVos=Math.atan2(p.y-z.y,p.x-z.x);
+    // ametralladora en 3 pasos: 1) se queda quieto y apunta con una mira láser que te sigue despacio,
+    // 2) el último cuarto de segundo la mira se traba, 3) la ráfaga sale hacia donde quedó trabada (casi no gira).
+    // Así te da tiempo de correrte para un costado o meterte detrás de una pared.
+    if(z.apunta>0){
+      z.apunta-=dt;
+      if(z.apunta>.25)z.aa=girar(z.aa,haciaVos,1.4*dt);
+      if(z.apunta<=0){z.rafaga=1.2;z.mgT=0}
+      z.mira=z.aa;
+    }else if(z.rafaga>0){
+      z.rafaga-=dt;z.mgT-=dt;z.aa=girar(z.aa,haciaVos,.25*dt);z.mira=z.aa;
+      if(z.mgT<=0){
+        z.mgT=.1;const a=z.aa+R(-.06,.06),c=Math.cos(a),s=Math.sin(a);
+        g.eproj.push({k:'bala',x:z.x+c*(z.r+6),y:z.y+s*(z.r+6),vx:c*780,vy:s*780,dmg:2,go:0,max:700,c:'#ffe066',r:3,libre:z.r+50});
+        g.fx.push({k:'fogonazo',x:z.x+c*(z.r+14),y:z.y+s*(z.r+14),a,t:.05});
+        sonar('minigun',900,.03,'square',.02,.3);
+      }
+      if(z.rafaga<=0)z.cd=4.5;
+    }else{
+      z.mira=girar(z.mira,haciaVos,2.5*dt);
+      if(z.cd<=0&&d<620&&!(z.cohetes>0)){
+        z.apunta=z.rage?1.1:1.5;z.aa=z.mira;
+        if(!z.avisoMira){z.avisoMira=true;say('¡Te está apuntando! Corré para un costado o escondete detrás de una pared')}
+        sonar('mira',1200,.08,'sine',.03,1.2);
+      }
+    }
+    // cohetes: caen desde arriba donde estás (cada uno marca su lugar)
+    if(z.cohetes>0){
+      z.coT-=dt;
+      if(z.coT<=0){
+        z.coT=.28;z.cohetes--;
+        const x=p.x+R(-110,110),y=p.y+R(-110,110),a=Math.atan2(y-z.y,x-z.x),dd=Math.max(40,Math.hypot(x-z.x,y-z.y));
+        g.eproj.push({k:'cohete',x:z.x,y:z.y,vx:Math.cos(a)*420,vy:Math.sin(a)*420,dmg:0,go:0,max:dd,c:'#ff9f1c',r:6,libre:Infinity,tx:x,ty:y});
+        sonar('cohete',200,.3,'sawtooth',.05,.3);
+      }
+    }else if(z.cd2<=0&&d<750&&!(z.rafaga>0)&&!(z.apunta>0)){z.cohetes=z.rage?5:3;z.coT=.2;z.cd2=7}
+    // baja zombies SWAT con la soga (si no hay demasiados)
+    if(z.baja>0){
+      z.baja-=dt;
+      if(z.bajados<2&&z.baja<1.2-z.bajados*.7){
+        const pos=spotNear(z.x+30,z.y+40,70);
+        if(pos){g.zs.push(makeZombie('swat',pos));g.fx.push({k:'poof',x:pos.x,y:pos.y,t:.4,c:'#8fb3ff'})}
+        z.bajados++;
+      }
+    }else if(z.cd3<=0){
+      z.cd3=z.rage?11:15;
+      if(g.zs.filter(o=>o.t==='swat').length<6){z.baja=1.7;z.bajados=0;say('¡El helicóptero baja zombies SWAT por la soga!');sonar('refuerzos',150,.4,'sawtooth',.05,2)}
+    }
+    return{vx:z.vx,vy:z.vy,ang:z.mira};
   }
 };
 
@@ -316,7 +385,7 @@ function updateEnemigos(dt){
     const hab=HABILIDADES[z.boss?z.d.id:z.t];
     const r=hab?hab(z,dt,d):null;
     let vx,vy;
-    if(r&&r.vx!==undefined){vx=r.vx;vy=r.vy;z.ang=Math.atan2(vy,vx)}
+    if(r&&r.vx!==undefined){vx=r.vx;vy=r.vy;z.ang=r.ang??Math.atan2(vy,vx)}
     else if(r&&r.stop){vx=vy=0;z.ang=r.ang??Math.atan2(p.y-z.y,p.x-z.x)}
     else{
       let tx=p.x,ty=p.y;
@@ -339,7 +408,7 @@ function updateEnemigos(dt){
     const ox=z.x,oy=z.y;
     z.ph+=dt*Math.hypot(vx,vy)/12;
     z.x+=(vx+z.kx)*dt;z.y+=(vy+z.ky)*dt;
-    const bz=enCinta(z.x,z.y);if(bz)z.x+=bz.dir*cinta*dt;
+    const bz=!z.d.vuela&&enCinta(z.x,z.y);if(bz)z.x+=bz.dir*cinta*dt;
     const decay=z.fly>0?.35:.02;
     z.kx*=Math.pow(decay,dt);z.ky*=Math.pow(decay,dt);z.fly=Math.max(0,z.fly-dt);
     // si va directo a una caja y se traba contra una pared, se rinde un rato
@@ -348,7 +417,7 @@ function updateEnemigos(dt){
   // separación entre zombies (los jefes casi no se mueven)
   for(let i=0;i<g.zs.length;i++)for(let j=i+1;j<g.zs.length;j++){
     const a=g.zs[i],b=g.zs[j],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy),m=a.r+b.r;
-    if(d<m&&d>0){const o=m-d,wa=a.boss?.1:1,wb=b.boss?.1:1,fa=wa/(wa+wb),fb=wb/(wa+wb),ux=dx/d,uy=dy/d;a.x-=ux*o*fa;a.y-=uy*o*fa;b.x+=ux*o*fb;b.y+=uy*o*fb}
+    if(d<m&&d>0&&!a.d.vuela&&!b.d.vuela){const o=m-d,wa=a.boss?.1:1,wb=b.boss?.1:1,fa=wa/(wa+wb),fb=wb/(wa+wb),ux=dx/d,uy=dy/d;a.x-=ux*o*fa;a.y-=uy*o*fa;b.x+=ux*o*fb;b.y+=uy*o*fb}
   }
   // zombies lanzados con telequinesis: golpean a otros y se estrellan contra las paredes
   for(const z of [...g.zs]){
@@ -356,6 +425,7 @@ function updateEnemigos(dt){
     for(const o of [...g.zs])if(o!==z&&!z.hits.has(o)&&Math.hypot(o.x-z.x,o.y-z.y)<o.r+z.r+4){z.hits.add(o);hurtZ(o,30,z.kx*.5,z.ky*.5);hurtZ(z,10,0,0)}
   }
   for(const z of [...g.zs]){
+    if(z.d.vuela){z.x=Math.max(z.r,Math.min(W-z.r,z.x));z.y=Math.max(z.r,Math.min(H-z.r,z.y));continue} // vuela: no choca paredes ni te pega de cerca
     const ox=z.x,oy=z.y;pushOut(z,z.r);
     if(z.fly>0&&Math.hypot(z.kx,z.ky)>300&&Math.abs(ox-z.x)+Math.abs(oy-z.y)>.5){z.fly=0;z.kx=z.ky=0;g.shake=.15;hurtZ(z,35,0,0);continue}
     if(z.held)continue;
@@ -367,7 +437,7 @@ function updateEnemigos(dt){
   // tiros y ácido enemigos
   for(const q of [...g.eproj]){
     const sx=q.vx*dt,sy=q.vy*dt;q.x+=sx;q.y+=sy;q.go+=Math.hypot(sx,sy);
-    const wall=hitsObs(q.x,q.y,3)||q.x<0||q.y<0||q.x>W||q.y>H,hit=Math.hypot(q.x-p.x,q.y-p.y)<p.r+q.r;
+    const wall=(q.go>=(q.libre||0)&&hitsObs(q.x,q.y,3))||q.x<0||q.y<0||q.x>W||q.y>H,hit=Math.hypot(q.x-p.x,q.y-p.y)<p.r+q.r;
     if(!hit&&!wall&&q.go<q.max)continue;
     g.eproj.splice(g.eproj.indexOf(q),1);
     if(hit)damagePlayer(q.dmg);

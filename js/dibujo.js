@@ -106,6 +106,7 @@ function zombieSprite(c,z,x,y,ang,o={}){
     c.fillStyle='#ff3b3b';circ(c,r*1.35,-r*.18,2);circ(c,r*1.35,r*.18,2);
     c.restore();return;
   }
+  if(z.boss&&d.id==='helicoptero'){heliSWAT(c,z,x,y,ang,o);return}
   if(z.boss&&d.id==='brujo'&&z.rage){c.fillStyle='#ff3b3b33';circ(c,x,y-lift,r*1.7)}
   if(z.boss&&d.id==='carnicero'&&z.state==='carga'){c.strokeStyle='#ff3b3b';c.lineWidth=4;c.beginPath();c.arc(x,y,r+10+Math.sin(performance.now()/40)*4,0,7);c.stroke()}
   person(c,x,y,ang,shirt,skin,r,ph,'zombie',null,lift);
@@ -131,6 +132,42 @@ function zombieSprite(c,z,x,y,ang,o={}){
   }
   c.restore();
   if(z.item&&!o.preview){c.save();c.translate(x,y-r-18-lift);c.fillStyle='#000a';circ(c,0,0,13);icon(c,z.item,20);c.restore()}
+}
+
+// Helicóptero SWAT visto desde arriba, con la trompa a la derecha. Las aspas giran aparte (textura 'rotor_jefe').
+function heliSWAT(c,z,x,y,ang,o={}){
+  const r=z.r,fl=o.flash,azul=fl?'#fff':'#2c4270',claro=fl?'#fff':'#3d5a99',borde='#8fb3ff';
+  c.save();c.translate(x,y);c.rotate(ang);
+  if(o.preview){c.fillStyle='#ffffff14';circ(c,0,0,r*2.2);c.strokeStyle='#ffffff22';c.lineWidth=1;c.beginPath();c.arc(0,0,r*2.2,0,7);c.stroke()} // disco del rotor
+  // cola, aletas y rotor de cola
+  c.fillStyle=azul;c.fillRect(-r*2.05,-r*.13,r*1.7,r*.26);
+  c.fillRect(-r*1.85,-r*.5,r*.3,r);
+  c.fillStyle='#0e1626';c.fillRect(-r*2.15,r*.13,r*.35,r*.42);
+  c.fillStyle='#ffffff33';c.fillRect(-r*2.3,r*.3,r*.65,r*.08);
+  // alitas con los cohetes y la ametralladora
+  c.fillStyle='#0e1626';c.fillRect(-r*.25,-r*1,r*.42,r*2);
+  c.fillStyle='#3a3f47';for(const s of [-1,1]){c.fillRect(-r*.35,s*r*.95-r*.17,r*.65,r*.34);c.fillStyle='#e63946';circ(c,r*.32,s*r*.95,r*.1);c.fillStyle='#3a3f47'}
+  c.fillStyle='#2a2a2a';c.fillRect(r*.8,-r*.07,r*.6,r*.14);
+  // fuselaje
+  c.fillStyle=azul;c.strokeStyle=borde;c.lineWidth=2;c.beginPath();c.ellipse(0,0,r*1.05,r*.55,0,0,7);c.fill();c.stroke();
+  c.fillStyle=claro;c.beginPath();c.ellipse(-r*.1,0,r*.8,r*.3,0,0,7);c.fill();
+  // cabina con el piloto zombie
+  c.fillStyle=fl?'#fff':'#8fd3ffcc';c.beginPath();c.ellipse(r*.6,0,r*.4,r*.36,0,0,7);c.fill();
+  c.fillStyle=fl?'#fff':'#7fb069';circ(c,r*.55,0,r*.17);c.fillStyle='#111a2b';c.beginPath();c.arc(r*.55,0,r*.17,Math.PI*.5,Math.PI*1.5);c.fill();
+  c.fillStyle='#ffffff66';c.beginPath();c.ellipse(r*.75,-r*.15,r*.12,r*.06,-.5,0,7);c.fill();
+  // leyenda SWAT en el techo y en la cola
+  c.fillStyle='#e8e8e8';c.textAlign='center';c.textBaseline='middle';
+  c.font=`800 ${Math.round(r*.32)}px Rubik,sans-serif`;c.fillText('SWAT',-r*.58,0);
+  c.font=`800 ${Math.round(r*.2)}px Rubik,sans-serif`;c.fillText('SWAT',-r*1.5,0);
+  // eje del rotor
+  c.fillStyle='#0e1626';circ(c,0,0,r*.16);
+  c.restore();
+}
+// Aspas del rotor principal (giran encima del helicóptero)
+function rotorJefe(c,R0){
+  c.fillStyle='#ffffff10';circ(c,0,0,R0);
+  c.fillStyle='#0b0f18aa';for(let i=0;i<4;i++){c.save();c.rotate(i*Math.PI/2);c.fillRect(0,-R0*.045,R0,R0*.09);c.restore()}
+  c.fillStyle='#e8e8e8';for(let i=0;i<4;i++){c.save();c.rotate(i*Math.PI/2);c.fillRect(R0*.86,-R0*.045,R0*.14,R0*.09);c.restore()}
 }
 
 // Jugador visto desde arriba, mirando a la derecha (normal, con chaleco o con el Traje de Saitama)
