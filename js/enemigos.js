@@ -73,7 +73,7 @@ function killZ(z){
 }
 function damagePlayer(amt){
   const p=g.p;if(p.inv>0||amt<=0)return;
-  if(p.armor>0){const a=Math.min(p.armor,amt);p.armor-=a;amt-=a;if(p.armor<=0){p.armor=0;say('¡Se rompió el chaleco!');sonar('chaleco_roto',200,.2,'square',.05,.4)}}
+  if(p.armor>0){const a=Math.min(p.armor,amt);p.armor-=a;amt-=a;if(p.armor<=0){p.armor=0;say(p.armorTipo==='campo'?'¡Se apagó el campo de fuerza!':'¡Se rompió el chaleco!');sonar('chaleco_roto',200,.2,'square',.05,.4);p.armorTipo=null}}
   p.hp-=amt;p.hurt=.15;
 }
 function knockPlayer(fromX,fromY,dist){
@@ -685,8 +685,23 @@ function updateEnemigos(dt){
     }
   }
   // tiros y ácido enemigos
+  const campo=p.armor>0&&p.armorTipo==='campo';p.campoFlash=Math.max(0,(p.campoFlash||0)-dt);
   for(const q of [...g.eproj]){
     const sx=q.vx*dt,sy=q.vy*dt;q.x+=sx;q.y+=sy;q.go+=Math.hypot(sx,sy);
+    if(q.rebotado){ // disparo rebotado por el campo de fuerza: ahora les pega a los zombies
+      const zh=g.zs.find(z=>!(z.aliado>0)&&!z.bajo&&Math.hypot(z.x-q.x,z.y-q.y)<z.r+q.r);
+      const pared=hitsObs(q.x,q.y,3)||q.x<0||q.y<0||q.x>W||q.y>H;
+      if(!zh&&!pared&&q.go<q.max)continue;
+      g.eproj.splice(g.eproj.indexOf(q),1);
+      if(q.k==='cohete'){explotaCohete(q.x-sx,q.y-sy,false);continue}
+      if(zh)hurtZ(zh,Math.max(q.dmg,6)*2,q.vx*.1,q.vy*.1);
+      splat(q.x-sx,q.y-sy,q.c,4);continue;
+    }
+    if(campo&&Math.hypot(q.x-p.x,q.y-p.y)<p.r+24){ // ¡rebota!
+      const a=Math.atan2(-q.vy,-q.vx)+R(-.15,.15),v=Math.hypot(q.vx,q.vy)*1.1;
+      q.rebotado=true;q.vx=Math.cos(a)*v;q.vy=Math.sin(a)*v;q.x=p.x+Math.cos(a)*(p.r+26);q.y=p.y+Math.sin(a)*(p.r+26);q.go=0;q.max=700;delete q.tx;
+      p.campoFlash=.2;sonar('rebote',900,.05,'square',.03,1.5);continue;
+    }
     const wall=(q.go>=(q.libre||0)&&hitsObs(q.x,q.y,3))||q.x<0||q.y<0||q.x>W||q.y>H,hit=Math.hypot(q.x-p.x,q.y-p.y)<p.r+q.r;
     if(!hit&&!wall&&q.go<q.max)continue;
     g.eproj.splice(g.eproj.indexOf(q),1);

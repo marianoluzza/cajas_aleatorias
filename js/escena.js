@@ -285,7 +285,13 @@ function render(sc,dt){
   {
     const it=g.bar[g.sel],suit=p.suit>0,oculto=p.inv>0&&Math.floor(now*20)%2;
     if(p.speed>0&&!oculto)GH.fillStyle(0x5ce1e6,.33).fillCircle(p.x,p.y,p.r*1.8+Math.sin(now*12)*2);
-    const key='jugador_'+(suit?'saitama':p.armor>0?'chaleco':'normal');
+    if(p.armor>0&&p.armorTipo==='campo'&&!oculto){ // burbuja del campo de fuerza (brilla cuando rebota algo)
+      const f=p.campoFlash||0,ond=Math.sin(now*5)*2;
+      GH.fillStyle(0x5ce1e6,.1+f*2).fillCircle(p.x,p.y,p.r+22+ond);
+      GH.lineStyle(2+f*15,0x8ff3ff,.55+Math.sin(now*8)*.2+f*2).strokeCircle(p.x,p.y,p.r+22+ond);
+      GH.lineStyle(2,0xffffff,.5);arco(GH,p.x,p.y,p.r+17,-2.4,-1.6);
+    }
+    const key='jugador_'+(suit?'saitama':p.armor>0&&p.armorTipo==='chaleco'?'chaleco':'normal');
     const s=spr('jugador',p,key,11);s.setPosition(p.x,p.y).setRotation(p.ang).setVisible(!oculto);tam(s,key);
     tinte(s,p.hurt>0?0xff7070:null);
     if(it==='katana'){const k=spr('katana',p,'katana_mano',10.9);k.setPosition(p.x,p.y).setRotation(p.ang+(p.swing>0?(p.swing/.2-.5)*2.2:.5)).setVisible(!oculto);tam(k,'katana_mano')}
@@ -403,7 +409,7 @@ function dibujarBrazo(z,now){
 function dibujarEstados(G){
   const p=g.p,list=[];
   if(p.suit>0)list.push(['saitama',p.suit/AJUSTES.saitamaSegundos,0xffd23f]);
-  if(p.armor>0)list.push(['chaleco',p.armor/AJUSTES.chalecoPuntos,0x5b7bb0]);
+  if(p.armor>0)list.push([p.armorTipo,p.armor/(p.armorMax||1),p.armorTipo==='campo'?0x5ce1e6:0x5b7bb0]);
   if(p.clari>0)list.push(['clarividencia',p.clari/AJUSTES.clarividenciaSegundos,0xc9a0ff]);
   if(p.speed>0)list.push(['velocidad',p.speed/AJUSTES.velocidadSegundos,0x5ce1e6]);
   if(p.radar>0)list.push(['radar',p.radar/AJUSTES.radarSegundos,0x3ddc84]);

@@ -62,7 +62,7 @@ function renderHelp(){
   let cards=[];
   if(ayudaTab==='armas')cards=Object.entries(ITEMS).filter(([k,v])=>!v.oculto).map(([k,v])=>({icon:k,name:v.name,desc:v.desc,extra:v.usos>1?`Dura: ${v.usos} ${v.unidad||'usos'}`:'Se usa una vez'}));
   if(ayudaTab==='powerups')cards=Object.entries(POWERUPS).map(([k,v])=>({icon:k,name:v.name,desc:v.desc,
-    extra:{radar:AJUSTES.radarSegundos+' s de batería',chaleco:'Aguanta '+AJUSTES.chalecoPuntos+' de daño',clarividencia:AJUSTES.clarividenciaSegundos+' s',velocidad:AJUSTES.velocidadSegundos+' s'}[k]||''}));
+    extra:{radar:AJUSTES.radarSegundos+' s de batería',chaleco:'Aguanta '+AJUSTES.chalecoPuntos+' de daño',campo:'Aguanta '+AJUSTES.campoPuntos+' de daño y rebota disparos',clarividencia:AJUSTES.clarividenciaSegundos+' s',velocidad:AJUSTES.velocidadSegundos+' s'}[k]||''}));
   if(ayudaTab==='enemigos')cards=Object.entries(ZT).filter(([k,v])=>!v.oculto).map(([k,v])=>({z:{t:k,d:v,r:v.r},name:v.name,desc:v.desc,extra:(v.refuerzo?'Los trae '+v.de:`Desde la oleada ${v.desde}`)+` · Vida ${v.hp}`}));
   if(ayudaTab==='jefes')cards=JEFES.map((v,i)=>({z:{t:'jefe',boss:true,d:v,r:v.r},name:v.name,desc:v.desc,extra:`Oleada ${(i+1)*AJUSTES.jefeCada}, ${(i+1+JEFES.length)*AJUSTES.jefeCada}… · Vida ${v.hp}`}));
   $('ovc').innerHTML=`<h2>Ayuda</h2>
@@ -144,7 +144,8 @@ function hudTick(){
   if(g.dirty)renderBar();
   updateName();
   $('hpb').style.width=g.p.hp+'%';
-  $('arw').hidden=!(g.p.armor>0);$('arb').style.width=g.p.armor/AJUSTES.chalecoPuntos*100+'%';
+  const pa=g.p;$('arw').hidden=!(pa.armor>0);$('arb').style.width=pa.armor/(pa.armorMax||1)*100+'%';
+  $('arn').textContent=pa.armorTipo==='campo'?'Campo':'Chaleco';$('arb').style.background=pa.armorTipo==='campo'?'#5ce1e6':'';
   $('wv').textContent=g.wave;$('zc').textContent=g.zs.filter(z=>!(z.aliado>0)).length+g.toSpawn;$('sc').textContent=g.score;
 }
 let mapaInicial='barrio';

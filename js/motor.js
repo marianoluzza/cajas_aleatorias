@@ -102,7 +102,7 @@ function randItem(){const ks=Object.keys(ITEMS);let tot=0;for(const k of ks)tot+
 function newBox(pos,extra){return{x:pos.x,y:pos.y,t:Math.random()*6,vx:0,vy:0,fall:0,item:randItem(),...extra}}
 function newGame(){
   const s=mapa.spawn;
-  g={p:{x:s.x,y:s.y,r:14,hp:100,ang:0,inv:0,cd:0,hurt:0,swing:0,walk:0,suit:0,armor:0,radar:0,clari:0,speed:0},
+  g={p:{x:s.x,y:s.y,r:14,hp:100,ang:0,inv:0,cd:0,hurt:0,swing:0,walk:0,suit:0,armor:0,armorMax:0,armorTipo:null,radar:0,clari:0,speed:0},
      zs:[],boxes:[],proj:[],eproj:[],cars:[],fx:[],decals:[],nades:[],mines:[],strikes:[],planes:[],pus:[],cargas:[],fuegos:[],det:[],spin:0,
      puT:R(...AJUSTES.powerupCada)*.6,bar:Array(10).fill(null),uses:Array(10).fill(0),sel:0,
      wave:0,toSpawn:0,spawnT:0,boxT:3,between:null,score:0,boss:null,bossPending:false,
@@ -169,7 +169,11 @@ function spawnPowerup(pos,k){const ks=Object.keys(POWERUPS);g.pus.push({...pos,k
 function applyPowerup(k){
   const p=g.p;
   if(k==='radar')p.radar=AJUSTES.radarSegundos;
-  else if(k==='chaleco')p.armor=AJUSTES.chalecoPuntos;
+  else if(k==='chaleco'||k==='campo'){ // las armaduras se reemplazan unas a otras
+    const antes=p.armor>0&&p.armorTipo;
+    p.armorTipo=k;p.armor=p.armorMax=k==='campo'?AJUSTES.campoPuntos:AJUSTES.chalecoPuntos;
+    if(antes&&antes!==k){say('¡'+POWERUPS[k].name+'! Reemplazó al '+POWERUPS[antes].name.toLowerCase()+'.');return}
+  }
   else if(k==='clarividencia')p.clari=AJUSTES.clarividenciaSegundos;
   else if(k==='velocidad')p.speed=AJUSTES.velocidadSegundos;
   say('¡'+POWERUPS[k].name+'! '+POWERUPS[k].corto);

@@ -26,7 +26,7 @@ Todo el detalle está en la pantalla de **Ayuda** del juego (tecla `H`), que se 
 
 - **Mapas:** El Barrio, La Fábrica (cintas transportadoras) y La Trinchera (helicóptero que tira cajas).
 - **Armas y objetos (19):** katana, pistola, pistola de energía, visor láser, escopeta, lanzallamas, minigun Vulcan, lanzacohetes Flashazo, granada, minas, C4 (con detonador), ataque aéreo, piedra de teleport, doble teleport, telequinesis, hipnosis (el zombie pelea de tu lado un rato), traje de Saitama, zanahoria y auto Fiat. Las armas se gastan (barrita en cada espacio).
-- **Powerups (4):** radar, chaleco antibalas, clarividencia (ves qué hay en las cajas) y velocidad extra (rastro de luz). Aparecen en el mapa y se agarran pasando por encima.
+- **Powerups (5):** radar, chaleco antibalas, campo de fuerza (como el chaleco, pero además rebota los disparos; uno reemplaza al otro), clarividencia (ves qué hay en las cajas) y velocidad extra (rastro de luz). Aparecen en el mapa y se agarran pasando por encima.
 - **Enemigos (6):** común, corredor, lobo (salta), grandote, SWAT (blindado contra disparos y explosiones) y evolucionado (roba cajas y usa lo que le toca).
 - **Jefes (cada 3 oleadas, van rotando):**
   - El Carnicero Gigante: embiste y da pisotones.

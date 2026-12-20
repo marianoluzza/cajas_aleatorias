@@ -56,7 +56,9 @@ const POWERUPS={
   radar:{name:'Radar',corto:'Ves zombies y cajas en la pantallita.',
     desc:'Pantallita arriba a la derecha con zombies (rojo), cajas (amarillo) y powerups (celeste). Tiene batería.'},
   chaleco:{name:'Chaleco antibalas',corto:'Aguanta daño antes que tu vida.',
-    desc:'Absorbe daño antes de que te baje la vida. Cuando se gasta, se rompe.'},
+    desc:'Absorbe daño antes de que te baje la vida. Cuando se gasta, se rompe. Si agarrás un campo de fuerza, lo reemplaza (y al revés).'},
+  campo:{name:'Campo de fuerza',corto:'Aguanta daño y rebota los disparos.',
+    desc:'Una burbuja de energía: absorbe daño antes que tu vida, como el chaleco, y además rebota los disparos enemigos (balas, rayitos, ácido, terrones, cohetes) hacia los zombies, que les pegan el doble. Si agarrás un chaleco, lo reemplaza (y al revés).'},
   clarividencia:{name:'Clarividencia',corto:'Ves qué hay dentro de cada caja.',
     desc:'Durante un rato ves qué objeto hay adentro de cada caja antes de abrirla.'},
   velocidad:{name:'Velocidad extra',corto:'¡A correr!',
@@ -117,6 +119,7 @@ const AJUSTES={
   radarSegundos:35,        // batería del radar
   radarAlcance:1100,       // qué tan lejos ve el radar
   chalecoPuntos:60,        // daño que aguanta el chaleco antes de romperse
+  campoPuntos:60,          // daño que aguanta el campo de fuerza antes de apagarse
   clarividenciaSegundos:30,
   velocidadSegundos:15, velocidadExtra:1.6,
   powerupCada:[14,24],     // cada cuántos segundos aparece un powerup (mínimo, máximo)

@@ -56,6 +56,13 @@ function icon(c,t,s){
   else if(t==='minas'){c.fillStyle='#3d4a36';circ(c,0,0,17);c.fillStyle='#55634c';circ(c,0,0,11);c.fillStyle='#2a3326';for(let i=0;i<6;i++){const a=i*Math.PI/3;circ(c,Math.cos(a)*14,Math.sin(a)*14,2.5)}c.fillStyle='#e63946';circ(c,0,0,4)}
   else if(t==='ataque'){c.strokeStyle='#e63946';c.lineWidth=3;c.beginPath();c.arc(0,6,14,0,7);c.moveTo(-20,6);c.lineTo(20,6);c.moveTo(0,-14);c.lineTo(0,26);c.stroke();plane(c,0,-8,-Math.PI/2,.32,'#6b7480')}
   else if(t==='radar'){c.fillStyle='#0b3d1a';circ(c,0,0,19);c.strokeStyle='#3ddc84';c.lineWidth=2;c.beginPath();c.arc(0,0,19,0,7);c.moveTo(12,0);c.arc(0,0,12,0,7);c.moveTo(0,0);c.lineTo(14,-11);c.stroke();c.fillStyle='#ff5c5c';circ(c,-7,6,3);c.fillStyle='#ffe066';circ(c,6,8,3)}
+  else if(t==='campo'){ // burbuja de energía con hexágonos
+    c.fillStyle='#5ce1e633';circ(c,0,0,20);
+    c.strokeStyle='#5ce1e6aa';c.lineWidth=1.5;
+    for(const [hx,hy] of [[0,0],[-10,-6],[10,-6],[-10,6],[10,6],[0,-12],[0,12]]){c.beginPath();for(let i=0;i<=6;i++){const a=i/6*Math.PI*2;c.lineTo(hx+Math.cos(a)*5.5,hy+Math.sin(a)*5.5)}c.stroke()}
+    c.strokeStyle='#8ff3ff';c.lineWidth=3;c.beginPath();c.arc(0,0,20,0,7);c.stroke();
+    c.strokeStyle='#ffffffcc';c.lineWidth=2.5;c.beginPath();c.arc(0,0,15,-2.5,-1.5);c.stroke();
+  }
   else if(t==='chaleco'){c.fillStyle='#2e3d55';c.beginPath();c.moveTo(-16,-14);c.lineTo(-7,-18);c.lineTo(-4,-8);c.lineTo(4,-8);c.lineTo(7,-18);c.lineTo(16,-14);c.lineTo(16,18);c.lineTo(-16,18);c.closePath();c.fill();c.fillStyle='#41557a';c.fillRect(-13,-2,26,6);c.fillRect(-13,8,26,5);c.fillStyle='#c9d3e0';c.fillRect(-1,-6,2,24)}
   else if(t==='clarividencia'){c.strokeStyle='#e9d8ff';c.lineWidth=2;for(let i=0;i<8;i++){const a=i*Math.PI/4;c.beginPath();c.moveTo(Math.cos(a)*16,Math.sin(a)*16);c.lineTo(Math.cos(a)*22,Math.sin(a)*22);c.stroke()}c.fillStyle='#fff';c.beginPath();c.moveTo(-16,0);c.quadraticCurveTo(0,-14,16,0);c.quadraticCurveTo(0,14,-16,0);c.fill();c.fillStyle='#8e5bd6';circ(c,0,0,7);c.fillStyle='#1b1d22';circ(c,0,0,3)}
   else if(t==='velocidad'){c.fillStyle='#5ce1e6';c.globalAlpha=.35;circ(c,0,0,20);c.globalAlpha=1;c.fillStyle='#ffd23f';c.beginPath();c.moveTo(4,-20);c.lineTo(-10,3);c.lineTo(0,3);c.lineTo(-4,20);c.lineTo(11,-4);c.lineTo(1,-4);c.closePath();c.fill()}
