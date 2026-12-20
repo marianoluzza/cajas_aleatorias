@@ -47,28 +47,71 @@ function flames(dt){
 // Largo de un rayo hasta la primera pared
 function rayLen(max,step){const p=g.p,c=Math.cos(p.ang),s=Math.sin(p.ang);let L=0;while(L<max&&!hitsObs(p.x+c*L,p.y+s*L,2))L+=step;return L}
 function onRay(z,L){const p=g.p,c=Math.cos(p.ang),s=Math.sin(p.ang),t=Math.max(0,Math.min(L,(z.x-p.x)*c+(z.y-p.y)*s));return Math.hypot(p.x+c*t-z.x,p.y+s*t-z.y)<z.r+6}
-// Pistola de energía: rayo que atraviesa a todos los zombies
+// Pistola de energía: rayitos cortos que atraviesan a los zombies y siguen hasta una pared
 function laser(){
-  const p=g.p,c=Math.cos(p.ang),s=Math.sin(p.ang),L=rayLen(900,8);
-  for(const z of [...g.zs])if(onRay(z,L))hurtZ(z,32,c*200,s*200);
-  g.fx.push({k:'beam',x0:p.x+c*18,y0:p.y+s*18,x1:p.x+c*L,y1:p.y+s*L,t:.18});sonar('laser',1400,.15,'sine',.05,.3);
+  const b=shoot('rayito',g.p.ang+R(-.02,.02),1300,30,1100);b.pierce=new Set();
+  sonar('laser',1400,.15,'sine',.05,.3);
 }
-// Láser térmico: haz rojo continuo que deja quemaduras que se van apagando
+// Visor láser: rayo rojo que sale de los ojos, golpea y empuja a todos los zombies en línea
 function thermal(dt){
   const p=g.p,c=Math.cos(p.ang),s=Math.sin(p.ang),L=rayLen(750,6);
   const x1=p.x+c*L,y1=p.y+s*L;
-  g.beam={x0:p.x+c*18,y0:p.y+s*18,x1,y1,t:.06};
-  for(const z of [...g.zs])if(onRay(z,L)){z.burn=Math.max(z.burn||0,.8);z.flash=.04;quietHurt(z,70*dt)}
+  g.beam={x0:p.x+c*8,y0:p.y+s*8,x1,y1,t:.06};
+  for(const z of [...g.zs])if(onRay(z,L)){z.flash=.04;z.kx=c*260;z.ky=s*260;quietHurt(z,60*dt)}
   g.burnT=(g.burnT||0)-dt;
-  if(g.burnT<=0){
-    g.burnT=.035;
-    decal('quemadura',x1+R(-5,5),y1+R(-5,5),R(6,11),AJUSTES.quemaduraSegundos);
-    const t=R(30,L);decal('quemadura',p.x+c*t+R(-3,3),p.y+s*t+R(-3,3),R(3,6),AJUSTES.quemaduraSegundos*.7);
-  }
+  if(g.burnT<=0){g.burnT=.06;decal('quemadura',x1+R(-5,5),y1+R(-5,5),R(6,11),AJUSTES.quemaduraSegundos)}
   g.beamSnd=(g.beamSnd||0)-dt;if(g.beamSnd<=0){g.beamSnd=.08;sonar('termico',R(200,240),.09,'sawtooth',.025)}
   spendUse(g.sel,dt);
 }
-function shoot(kind,ang,sp,dmg,max){const p=g.p,c=Math.cos(ang),s=Math.sin(ang);g.proj.push({k:kind,x:p.x+c*20,y:p.y+s*20,vx:c*sp,vy:s*sp,go:0,max,rot:ang,dmg,spin:0})}
+// Minigun: los cañones tardan en arrancar a girar; cuando giran a full tira ~25 balas por segundo
+function minigun(dt){
+  const p=g.p;
+  g.spin=Math.min(1,g.spin+dt*2);
+  g.giroSnd=(g.giroSnd||0)-dt;if(g.giroSnd<=0){g.giroSnd=.1;snd(80+g.spin*140,.1,'sawtooth',.02)}
+  if(g.spin<.5)return;
+  g.mgT=(g.mgT||0)-dt;
+  while(g.mgT<=0&&g.bar[g.sel]==='minigun'){
+    g.mgT+=1/(10+g.spin*16);
+    shoot('bala',p.ang+R(-.09,.09),1300,9,700);
+    const a=p.ang+Math.PI/2+R(-.3,.3),s=R(60,140);
+    g.fx.push({k:'p',x:p.x+Math.cos(p.ang+.9)*12,y:p.y+Math.sin(p.ang+.9)*12,vx:Math.cos(a)*s,vy:Math.sin(a)*s,t:.5,c:'#d4a017'}); // casquillo
+    g.fx.push({k:'fogonazo',x:p.x+Math.cos(p.ang)*34,y:p.y+Math.sin(p.ang)*34,a:p.ang,t:.05});
+    g.shake=Math.max(g.shake,.06);sonar('minigun',900,.03,'square',.025,.3);
+    spendUse(g.sel);
+  }
+}
+// C4: lo dejás (clic) o lo tirás (F); en la barra se cambia por el detonador
+function ponerC4(tirar){
+  const p=g.p,slot=g.sel;let x=p.x,y=p.y,vx=0,vy=0;
+  if(tirar){const a=p.ang,d=Math.min(380,Math.hypot(g.mx-p.x,g.my-p.y));vx=Math.cos(a)*d/.45;vy=Math.sin(a)*d/.45}
+  const c={x,y,vx,vy,vuela:tirar?.45:0,t:0};g.cargas.push(c);
+  g.bar[slot]='detonador';g.uses[slot]=0;g.det[slot]=c;g.dirty=true;p.cd=.4;
+  sonar(tirar?'lanzar':'mina',300,.08,'square',.04,.7);
+  say('C4 colocado. ¡Alejate y apretá el detonador!');
+}
+function detonar(){
+  const c=g.det[g.sel];consume();g.det[g.sel]=null;g.p.cd=.3;
+  snd(1200,.05,'square',.04);
+  if(!c||!g.cargas.includes(c)){say('El C4 ya no está');return}
+  g.cargas.splice(g.cargas.indexOf(c),1);
+  explode(c.x,c.y,AJUSTES.c4Radio,AJUSTES.c4Danio,{player:35,sonido:'bomba'});
+  g.shake=.6;for(let i=0;i<5;i++)g.fx.push({k:'boom',x:c.x+R(-60,60),y:c.y+R(-60,60),r:R(50,90),t:R(.3,.55)});
+}
+// Lanzacohetes Flashazo: cohete incendiario que vuela hasta el mouse
+function cohete(){
+  const p=g.p,d=Math.max(80,Math.hypot(g.mx-p.x,g.my-p.y)),q=shoot('cohete',p.ang+R(-.03,.03),500,AJUSTES.coheteDanio,d);
+  q.acel=true;g.shake=Math.max(g.shake,.15);
+  for(let i=0;i<4;i++)g.fx.push({k:'smoke',x:p.x-Math.cos(p.ang)*20+R(-8,8),y:p.y-Math.sin(p.ang)*20+R(-8,8),r:R(8,14),t:R(.5,.9),m:.9}); // el chorro de atrás
+  sonar('cohete',200,.3,'sawtooth',.05,.3);
+}
+// Explosión incendiaria: explota y deja el piso en llamas (de un zombie: te lastima a vos y no a ellos)
+function explotaCohete(x,y,enemy){
+  explode(x,y,90,enemy?0:AJUSTES.coheteDanio,enemy?{zombies:false,player:20}:{});
+  for(const z of g.zs)if(!enemy&&Math.hypot(z.x-x,z.y-y)<110+z.r)z.burn=Math.max(z.burn||0,3);
+  g.fuegos.push({x,y,r:75,t:AJUSTES.fuegoSegundos,enemy});
+  for(let i=0;i<5;i++)decal('hollin',x+R(-50,50),y+R(-50,50),R(14,26),12);
+}
+function shoot(kind,ang,sp,dmg,max){const p=g.p,c=Math.cos(ang),s=Math.sin(ang),q={k:kind,x:p.x+c*20,y:p.y+s*20,vx:c*sp,vy:s*sp,go:0,max,rot:ang,dmg,spin:0};g.proj.push(q);return q}
 // Ataque aéreo: marca el lugar, pasa un avión y caen 6 bombas en línea
 function airStrike(){
   const p=g.p,x=Math.max(40,Math.min(W-40,g.mx)),y=Math.max(40,Math.min(H-40,g.my)),a=Math.random()*Math.PI*2;
@@ -91,9 +134,12 @@ function use(){
   }
   if(it==='katana'){p.cd=.32;p.swing=.2;g.fx.push({k:'slash',x:p.x,y:p.y,a:p.ang,t:.18});melee(78,2.1,38,260);sonar('katana',900,.09,'sawtooth',.03,.3);spendUse(g.sel);return}
   if(it==='pistola'){p.cd=.28;shoot('bala',p.ang+R(-.03,.03),1150,16,750);sonar('pistola',820,.06,'square',.05,.3);spendUse(g.sel);return}
-  if(it==='laser'){p.cd=.4;laser();spendUse(g.sel);return}
+  if(it==='laser'){p.cd=.3;laser();spendUse(g.sel);return}
   if(it==='escopeta'){p.cd=.8;g.shake=.12;for(let n=0;n<7;n++)shoot('perdigon',p.ang+R(-.3,.3),R(850,1050),10,380);sonar('escopeta',160,.2,'sawtooth',.09,.3);spendUse(g.sel);return}
-  if(it==='lanzallamas'||it==='laserrojo')return; // se manejan en updateArmas() mientras mantenés el clic
+  if(it==='lanzallamas'||it==='laserrojo'||it==='minigun')return; // se manejan en updateArmas() mientras mantenés el clic
+  if(it==='c4'){ponerC4(false);return}
+  if(it==='detonador'){detonar();return}
+  if(it==='lanzacohetes'){p.cd=.45;cohete();spendUse(g.sel);return}
   if(it==='ataque'){airStrike();return}
   if(it==='zanahoria'){p.cd=.3;p.hp=Math.min(100,p.hp+25);consume();say('¡Ñam! +25 de vida');sonar('comer',520,.12,'triangle',.06,1.6);g.fx.push({k:'txt',x:p.x,y:p.y-24,t:.8,s:'+25',c:'#7dff8a'});return}
   if(it==='doble'){blink();return}
@@ -110,7 +156,9 @@ function throwIt(){
   const p=g.p,it=g.bar[g.sel];
   if(p.cd>0)return;
   if(!it){say('No tenés nada en la mano');return}
-  if(it==='doble'||it==='saitama'){use();return}
+  if(it==='doble'||it==='saitama'||it==='detonador'){use();return}
+  if(it==='c4'){ponerC4(true);return}
+  if(it==='minigun'||it==='lanzacohetes'){consume();say('Soltaste: '+ITEMS[it].name);return}
   if(it==='ataque'){airStrike();return}
   if(it==='telequinesis'){if(g.tk)return;consume();say('Soltaste la Telequinesis');return}
   if(['pistola','laser','escopeta','lanzallamas','laserrojo'].includes(it)){consume();say('Soltaste: '+ITEMS[it].name);return}
@@ -191,7 +239,26 @@ function updateArmas(dt){
   const p=g.p,enMano=g.bar[g.sel];
   if(g.down&&enMano==='lanzallamas')flames(dt);
   else if(g.down&&enMano==='laserrojo')thermal(dt);
+  else if(g.down&&enMano==='minigun')minigun(dt);
   else if(g.down&&(!enMano||ITEMS[enMano].auto))use();
+  if(!(g.down&&enMano==='minigun')){g.spin=Math.max(0,g.spin-dt*1.5);g.mgT=0}
+
+  // C4: si lo tiraste vuela un ratito; la lucecita titila
+  for(const c of g.cargas){
+    c.t+=dt;
+    if(c.vuela>0){const ox=c.x,oy=c.y;c.x+=c.vx*dt;c.y+=c.vy*dt;c.vuela-=dt;if(hitsObs(c.x,c.y,8)||c.x<0||c.y<0||c.x>W||c.y>H){c.x=ox;c.y=oy;c.vuela=0}}
+    if(c.mecha!==undefined){ // C4 de un zombie: explota solo
+      c.mecha-=dt;c.bip=(c.bip||0)-dt;if(c.bip<=0){c.bip=Math.max(.08,c.mecha/6);snd(1500,.04,'square',.03)}
+      if(c.mecha<=0){g.cargas.splice(g.cargas.indexOf(c),1);explode(c.x,c.y,AJUSTES.c4Radio*.8,0,{zombies:false,player:35,sonido:'bomba'});g.shake=.5}
+    }
+  }
+  // fuego que dejan los cohetes
+  for(const f of [...g.fuegos]){
+    f.t-=dt;if(f.t<=0){g.fuegos.splice(g.fuegos.indexOf(f),1);continue}
+    if(Math.random()<dt*14){const a=Math.random()*7,r=Math.sqrt(Math.random())*f.r;g.fx.push({k:'fire',x:f.x+Math.cos(a)*r,y:f.y+Math.sin(a)*r,vx:R(-20,20),vy:R(-60,-20),t:.38})}
+    if(!f.enemy)for(const z of g.zs)if(Math.hypot(z.x-f.x,z.y-f.y)<f.r+z.r)z.burn=Math.max(z.burn||0,1.5);
+    if(f.enemy&&Math.hypot(p.x-f.x,p.y-f.y)<f.r+p.r)damagePlayer(12*dt);
+  }
   if(g.beam){g.beam.t-=dt;if(g.beam.t<=0)g.beam=null}
 
   // telequinesis
@@ -217,14 +284,16 @@ function updateArmas(dt){
   // minas: se activan y explotan cuando pisa un zombie
   for(const m of [...g.mines]){
     m.arm-=dt;
-    if(!m.boom&&m.arm<=0&&g.zs.some(z=>!z.held&&Math.hypot(z.x-m.x,z.y-m.y)<z.r+16))m.boom=.01;
-    if(m.boom){m.boom-=dt;if(m.boom<=0){g.mines.splice(g.mines.indexOf(m),1);explode(m.x,m.y,100,AJUSTES.minaDanio)}}
+    // las minas de un zombie evolucionado explotan cuando las pisás vos
+    const pisa=m.enemy?Math.hypot(p.x-m.x,p.y-m.y)<p.r+16:g.zs.some(z=>!z.held&&Math.hypot(z.x-m.x,z.y-m.y)<z.r+16);
+    if(!m.boom&&m.arm<=0&&pisa)m.boom=.01;
+    if(m.boom){m.boom-=dt;if(m.boom<=0){g.mines.splice(g.mines.indexOf(m),1);explode(m.x,m.y,100,AJUSTES.minaDanio,m.enemy?{zombies:false,player:28}:{})}}
   }
   // ataque aéreo
   for(const s of [...g.strikes]){
     s.t-=dt;if(s.t>0)continue;
     s.next-=dt;
-    if(s.next<=0){s.next=.12;const off=(s.n-2.5)*70;explode(s.x+Math.cos(s.a)*off+R(-25,25),s.y+Math.sin(s.a)*off+R(-25,25),95,AJUSTES.ataqueDanio,{sonido:'bomba'});s.n++;if(s.n>=6)g.strikes.splice(g.strikes.indexOf(s),1)}
+    if(s.next<=0){s.next=.12;const off=(s.n-2.5)*70;explode(s.x+Math.cos(s.a)*off+R(-25,25),s.y+Math.sin(s.a)*off+R(-25,25),95,AJUSTES.ataqueDanio,s.enemy?{sonido:'bomba',zombies:false,player:22}:{sonido:'bomba'});s.n++;if(s.n>=6)g.strikes.splice(g.strikes.indexOf(s),1)}
   }
   for(const pl of [...g.planes]){pl.x+=pl.vx*dt;pl.y+=pl.vy*dt;pl.t-=dt;if(pl.t<=0)g.planes.splice(g.planes.indexOf(pl),1)}
 
@@ -243,13 +312,27 @@ function updateArmas(dt){
       continue;
     }
     let gone=wall||q.go>=q.max;
+    if(q.k==='cohete'){ // acelera, deja humo y explota al llegar, al chocar o al tocar un zombie
+      const v=Math.hypot(q.vx,q.vy),nv=Math.min(1100,v+1600*dt);q.vx*=nv/v;q.vy*=nv/v;
+      if(Math.random()<dt*40)g.fx.push({k:'smoke',x:q.x-q.vx*.03,y:q.y-q.vy*.03,r:R(5,9),t:R(.4,.7),m:.7});
+      if(!gone&&g.zs.some(z=>Math.hypot(z.x-q.x,z.y-q.y)<z.r+8))gone=true;
+      if(gone){g.proj.splice(g.proj.indexOf(q),1);explotaCohete(wall?q.x-sx:q.x,wall?q.y-sy:q.y,false)}
+      continue;
+    }
+    if(q.pierce){ // rayito de energía: le pega una vez a cada zombie y sigue de largo
+      for(const z of [...g.zs])if(!q.pierce.has(z)&&Math.hypot(z.x-q.x,z.y-q.y)<z.r+8){q.pierce.add(z);hurtZ(z,q.dmg,q.vx*.15,q.vy*.15);splat(q.x,q.y,'#5ce1e6',3)}
+      if(gone){g.proj.splice(g.proj.indexOf(q),1);if(wall)splat(q.x-sx,q.y-sy,'#5ce1e6',4)}
+      continue;
+    }
     if(!gone)for(const z of g.zs)if(Math.hypot(z.x-q.x,z.y-q.y)<z.r+8){const kb=q.spin===0?.12:.4;hurtZ(z,q.dmg,q.vx*kb,q.vy*kb);gone=true;break}
     if(gone){g.proj.splice(g.proj.indexOf(q),1);if(q.k==='zanahoria')splat(q.x,q.y,'#ff8c1a',6);else if(q.spin===0&&wall)splat(q.x-sx,q.y-sy,'#ffe066',3)}
   }
   // auto
   for(const c of [...g.cars]){
     c.x+=c.vx*dt;c.y+=c.vy*dt;c.t-=dt;
-    for(const z of [...g.zs])if(!c.hit.has(z)&&Math.hypot(z.x-c.x,z.y-c.y)<z.r+30){c.hit.add(z);hurtZ(z,90,c.vx*.6,c.vy*.6);sonar('atropello',80,.15,'square',.06)}
+    if(c.enemy){ // Fiat de un zombie: te atropella a vos
+      if(!c.hitP&&Math.hypot(p.x-c.x,p.y-c.y)<p.r+30){c.hitP=true;damagePlayer(30);knockPlayer(c.x-c.vx,c.y-c.vy,110);g.shake=.3;sonar('atropello',80,.15,'square',.06)}
+    }else for(const z of [...g.zs])if(!c.hit.has(z)&&Math.hypot(z.x-c.x,z.y-c.y)<z.r+30){c.hit.add(z);hurtZ(z,90,c.vx*.6,c.vy*.6);sonar('atropello',80,.15,'square',.06)}
     if(c.t<=0||c.x<-200||c.y<-200||c.x>W+200||c.y>H+200)g.cars.splice(g.cars.indexOf(c),1);
   }
 }

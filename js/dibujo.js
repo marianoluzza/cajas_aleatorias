@@ -15,7 +15,36 @@ function icon(c,t,s){
   else if(t==='zanahoria'){c.rotate(.6);c.fillStyle='#ff8c1a';c.beginPath();c.moveTo(-8,-12);c.lineTo(8,-12);c.lineTo(0,22);c.closePath();c.fill();c.strokeStyle='#c4610c';c.lineWidth=2;c.beginPath();c.moveTo(-5,-4);c.lineTo(1,-4);c.moveTo(-2,6);c.lineTo(3,6);c.stroke();c.fillStyle='#3fa34d';c.beginPath();c.ellipse(-4,-18,3,8,-.4,0,7);c.ellipse(4,-18,3,8,.4,0,7);c.fill()}
   else if(t==='fiat'){car(c,0,0,-Math.PI/2,.62)}
   else if(t==='pistola'){c.rotate(-.5);c.fillStyle='#3a3d42';c.fillRect(-14,-9,30,10);c.fillStyle='#55595f';c.fillRect(-14,-9,30,3);c.fillStyle='#2a2c30';c.save();c.translate(-10,0);c.rotate(.25);c.fillRect(0,0,10,18);c.restore();c.fillStyle='#222';c.fillRect(-2,1,6,5)}
-  else if(t==='laser'||t==='laserrojo'){const rojo=t==='laserrojo',k=rojo?'#ff3b3b':'#5ce1e6';c.rotate(-.5);c.fillStyle=rojo?'#3a3d42':'#e8eef5';rr(c,-16,-10,28,12,5);c.fill();c.fillStyle=k;c.fillRect(12,-7,8,6);c.globalAlpha=.5;circ(c,22,-4,rojo?8:6);c.globalAlpha=1;c.fillStyle=rojo?'#55595f':'#9aa7b5';c.save();c.translate(-10,0);c.rotate(.25);c.fillRect(0,0,10,17);c.restore();c.fillStyle=k;c.fillRect(-10,-7,12,3);if(rojo){c.fillStyle='#ff9f1c';circ(c,-12,-4,3)}}
+  else if(t==='laser'){const k='#5ce1e6';c.rotate(-.5);c.fillStyle='#e8eef5';rr(c,-16,-10,28,12,5);c.fill();c.fillStyle=k;c.fillRect(12,-7,8,6);c.globalAlpha=.5;circ(c,22,-4,6);c.globalAlpha=1;c.fillStyle='#9aa7b5';c.save();c.translate(-10,0);c.rotate(.25);c.fillRect(0,0,10,17);c.restore();c.fillStyle=k;c.fillRect(-10,-7,12,3)}
+  else if(t==='laserrojo'){ // visor: marco oscuro con un lente rojo de cristal
+    c.globalAlpha=.3;c.fillStyle='#ff3b3b';circ(c,0,0,22);c.globalAlpha=1;
+    c.fillStyle='#2f3338';rr(c,-22,-9,44,18,9);c.fill();
+    const gr=c.createLinearGradient(0,-6,0,6);gr.addColorStop(0,'#ff8a8a');gr.addColorStop(.5,'#e3122b');gr.addColorStop(1,'#7a0614');
+    c.fillStyle=gr;rr(c,-18,-5,36,10,5);c.fill();
+    c.fillStyle='#ffffffaa';rr(c,-14,-4,14,3,1.5);c.fill();
+    c.fillStyle='#8a9099';c.fillRect(-24,-3,3,6);c.fillRect(21,-3,3,6)}
+  else if(t==='minigun'){ // seis cañones atados, cuerpo gris y la manija arriba
+    c.rotate(-.45);c.fillStyle='#3a3d42';rr(c,-22,-9,18,18,4);c.fill();
+    c.fillStyle='#55595f';for(let i=0;i<3;i++)c.fillRect(-4,-8+i*5.5,26,4);
+    c.fillStyle='#2a2c30';c.fillRect(2,-10,4,20);c.fillRect(16,-10,4,20);
+    c.strokeStyle='#8a9099';c.lineWidth=3;c.beginPath();c.moveTo(-18,-9);c.quadraticCurveTo(-12,-20,-4,-9);c.stroke();
+    c.fillStyle='#c9a227';c.fillRect(-20,8,6,10)}
+  else if(t==='c4'){ // ladrillo de explosivo con cables y luz roja
+    c.fillStyle='#d8cfa8';rr(c,-18,-12,36,24,3);c.fill();c.fillStyle='#bfb68e';c.fillRect(-18,-2,36,4);
+    c.fillStyle='#2a2c30';rr(c,-8,-8,16,12,2);c.fill();c.fillStyle='#ff3b3b';circ(c,4,-2,2.5);
+    c.strokeStyle='#e63946';c.lineWidth=2;c.beginPath();c.moveTo(-8,-6);c.quadraticCurveTo(-16,-18,-4,-16);c.stroke();
+    c.strokeStyle='#3d7be6';c.beginPath();c.moveTo(8,-6);c.quadraticCurveTo(16,-18,4,-16);c.stroke()}
+  else if(t==='detonador'){ // control con antena y botón rojo
+    c.fillStyle='#2f3338';rr(c,-11,-8,22,28,5);c.fill();
+    c.strokeStyle='#8a9099';c.lineWidth=3;c.beginPath();c.moveTo(6,-8);c.lineTo(12,-24);c.stroke();c.fillStyle='#8a9099';circ(c,12,-24,3);
+    c.fillStyle='#e63946';circ(c,0,2,7);c.fillStyle='#ff8a8a';circ(c,-2,0,3);
+    c.fillStyle='#3ddc84';c.fillRect(-6,12,4,3);c.fillStyle='#ffe066';c.fillRect(2,12,4,3)}
+  else if(t==='lanzacohetes'){ // caja de 4 tubos, al estilo de los 80
+    c.rotate(-.45);c.fillStyle='#4f5b33';rr(c,-24,-10,44,20,3);c.fill();c.fillStyle='#6b7a45';c.fillRect(-24,-10,44,4);
+    c.fillStyle='#3b4426';rr(c,16,-12,8,24,2);c.fill();
+    c.fillStyle='#111';for(const [x,y] of [[18,-9],[18,1],[21,-9],[21,1]])c.fillRect(x,y,2,7);
+    c.fillStyle='#e63946';for(const y of [-7,3])circ(c,25,y+1.5,2.4);
+    c.fillStyle='#2a2c30';c.fillRect(-8,10,6,10);c.fillRect(4,10,5,8);c.fillStyle='#ffe066';c.fillRect(-20,-4,10,3)}
   else if(t==='escopeta'){c.rotate(-.6);c.fillStyle='#7a4a24';c.beginPath();c.moveTo(-22,-2);c.lineTo(-6,-5);c.lineTo(-6,5);c.lineTo(-22,9);c.closePath();c.fill();c.fillStyle='#2f3236';c.fillRect(-6,-5,30,4);c.fillRect(-6,0,30,4);c.fillStyle='#7a4a24';c.fillRect(4,-6,10,12)}
   else if(t==='lanzallamas'){c.rotate(-.5);c.fillStyle='#c0392b';rr(c,-20,-6,16,22,6);c.fill();c.fillStyle='#e74c3c';c.fillRect(-18,-4,4,18);c.fillStyle='#3a3d42';c.fillRect(-6,-4,24,8);c.fillStyle='#ff9f1c';c.beginPath();c.moveTo(18,-6);c.quadraticCurveTo(30,0,18,6);c.quadraticCurveTo(24,0,18,-6);c.fill();c.fillStyle='#ffe066';circ(c,20,0,3)}
   else if(t==='granada'){c.fillStyle='#4f6b2f';c.beginPath();c.ellipse(0,4,13,15,0,0,7);c.fill();c.strokeStyle='#3b5222';c.lineWidth=2;c.beginPath();c.moveTo(-12,4);c.lineTo(12,4);c.moveTo(0,-10);c.lineTo(0,18);c.stroke();c.fillStyle='#8a8d8f';c.fillRect(-5,-16,10,7);c.fillRect(4,-15,10,4);c.strokeStyle='#c9a227';c.lineWidth=2;c.beginPath();c.arc(-8,-14,5,0,7);c.stroke()}

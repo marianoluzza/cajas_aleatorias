@@ -13,10 +13,10 @@ const ITEMS={
     desc:'Corte rápido en arco hacia donde apuntás. Mantené el clic. Con F la tirás.'},
   pistola:{name:'Pistola',w:15,usos:15,unidad:'balas',auto:true,fin:'Pistola sin balas',
     desc:'Tiros comunes, rápidos y precisos. Mantené el clic.'},
-  laser:{name:'Pistola de energía',w:8,usos:8,unidad:'disparos',auto:true,fin:'Pistola de energía sin batería',
-    desc:'Rayo celeste que atraviesa a todos los zombies en línea hasta chocar con una pared.'},
-  laserrojo:{name:'Láser térmico',w:7,usos:5,unidad:'segundos de batería',auto:true,barra:true,fin:'Láser térmico sin batería',
-    desc:'Haz rojo continuo que quema todo a su paso y deja marcas de quemadura que se van apagando.'},
+  laser:{name:'Pistola de energía',w:8,usos:12,unidad:'disparos',auto:true,fin:'Pistola de energía sin batería',
+    desc:'Dispara rayitos cortos de energía que atraviesan a todos los zombies y siguen hasta chocar con una pared.'},
+  laserrojo:{name:'Visor láser',w:7,usos:5,unidad:'segundos de energía',auto:true,barra:true,fin:'Al visor láser se le acabó la energía',
+    desc:'Un lente rojo sobre los ojos: mantené el clic y sale un rayo de tus ojos que golpea y empuja a todos los zombies en línea.'},
   escopeta:{name:'Escopeta',w:10,usos:6,unidad:'cartuchos',auto:true,fin:'Escopeta sin cartuchos',
     desc:'Siete perdigones en abanico. Muy fuerte de cerca, corto alcance.'},
   lanzallamas:{name:'Lanzallamas',w:8,usos:6,unidad:'segundos de combustible',auto:true,barra:true,fin:'Lanzallamas sin combustible',
@@ -38,7 +38,15 @@ const ITEMS={
   zanahoria:{name:'Zanahoria',w:14,
     desc:'Clic para comerla (+25 de vida). Con F la tirás como proyectil.'},
   fiat:{name:'Auto Fiat',w:7,
-    desc:'Sale a toda velocidad y atropella a todos los zombies del camino.'}
+    desc:'Sale a toda velocidad y atropella a todos los zombies del camino.'},
+  minigun:{name:'Minigun Vulcan',w:6,usos:150,unidad:'balas',auto:true,barra:true,fin:'Minigun sin balas',
+    desc:'Seis cañones que giran: mantené el clic, tarda un poquito en arrancar y después escupe balas sin parar. Mientras dispara caminás más lento.'},
+  c4:{name:'C4',w:7,
+    desc:'Clic: la dejás pegada en el piso. Con F la tirás hacia el mouse. En la barra se cambia por el Detonador: clic y ¡BUM! Alejate antes, que a vos también te pega.'},
+  detonador:{name:'Detonador',w:0,oculto:true,
+    desc:'Hace explotar el C4 que dejaste.'},
+  lanzacohetes:{name:'Lanzacohetes Flashazo',w:5,usos:4,unidad:'cohetes',auto:true,fin:'Se acabaron los cohetes',
+    desc:'Cuatro tubos, cuatro cohetes incendiarios, como en las pelis de acción de los 80. Cada cohete vuela hasta el mouse, explota y deja el piso en llamas.'}
 };
 
 // ---------- Powerups (aparecen brillando en el mapa; se agarran pasando por encima) ----------
@@ -68,7 +76,7 @@ const ZT={
   swat:{name:'Zombie SWAT',hp:70,sp:55,r:17,dps:16,pts:30,skin:'#7fb069',shirt:'#1d2b44',desde:3,peso:3,blindado:.5,
     desc:'Casco, escudo y chaleco: balas, rayos y explosiones le hacen la mitad. Los golpes cuerpo a cuerpo le hacen todo.'},
   evolucionado:{name:'Zombie evolucionado',hp:60,sp:75,r:16,dps:12,pts:50,skin:'#9b7fd1',shirt:'#3b2a5c',desde:4,peso:2,
-    desc:'Roba cajas y usa lo que le toca: dispara, tira bombas, se cura o se teletransporta. Si lo eliminás, suelta la caja.'}
+    desc:'Roba cajas y usa de verdad lo que le toca: pistola, escopeta, láser, lanzallamas, katana, minas, Fiat, telequinesis... Cuando lo gasta, va por otra caja. Si lo eliminás, suelta la caja.'}
 };
 
 // ---------- Jefes (uno cada 5 oleadas, van rotando) ----------
@@ -93,9 +101,11 @@ const AJUSTES={
   velocidadSegundos:15, velocidadExtra:1.6,
   powerupCada:[14,24],     // cada cuántos segundos aparece un powerup (mínimo, máximo)
   granadaDanio:90, minaDanio:110, ataqueDanio:75,
+  c4Danio:220, c4Radio:170,  // la explosión del C4 (también te lastima si estás cerca)
+  coheteDanio:70, fuegoSegundos:4, // cohetes del Flashazo y cuánto dura el fuego que dejan
   jefeCada:5,              // cada cuántas oleadas aparece un jefe
   marcasSegundos:45,       // cuánto duran los cráteres
-  quemaduraSegundos:6,     // cuánto tardan en apagarse las quemaduras del láser
+  quemaduraSegundos:6,     // cuánto tardan en apagarse las marcas del visor láser
   manchaSegundos:25,       // manchas de zombies eliminados
   acidoSegundos:5          // charcos de ácido de la Reina
 };

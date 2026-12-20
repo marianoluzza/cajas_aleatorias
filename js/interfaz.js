@@ -60,7 +60,7 @@ function showHelp(volver){ayudaVolver=volver;ayudaAbierta=true;renderHelp()}
 function renderHelp(){
   const tabs=[['armas','Armas y objetos'],['powerups','Powerups'],['enemigos','Enemigos'],['jefes','Jefes']];
   let cards=[];
-  if(ayudaTab==='armas')cards=Object.entries(ITEMS).map(([k,v])=>({icon:k,name:v.name,desc:v.desc,extra:v.usos>1?`Dura: ${v.usos} ${v.unidad||'usos'}`:'Se usa una vez'}));
+  if(ayudaTab==='armas')cards=Object.entries(ITEMS).filter(([k,v])=>!v.oculto).map(([k,v])=>({icon:k,name:v.name,desc:v.desc,extra:v.usos>1?`Dura: ${v.usos} ${v.unidad||'usos'}`:'Se usa una vez'}));
   if(ayudaTab==='powerups')cards=Object.entries(POWERUPS).map(([k,v])=>({icon:k,name:v.name,desc:v.desc,
     extra:{radar:AJUSTES.radarSegundos+' s de batería',chaleco:'Aguanta '+AJUSTES.chalecoPuntos+' de daño',clarividencia:AJUSTES.clarividenciaSegundos+' s',velocidad:AJUSTES.velocidadSegundos+' s'}[k]||''}));
   if(ayudaTab==='enemigos')cards=Object.entries(ZT).map(([k,v])=>({z:{t:k,d:v,r:v.r},name:v.name,desc:v.desc,extra:`Desde la oleada ${v.desde} · Vida ${v.hp}`}));

@@ -103,7 +103,7 @@ function newBox(pos,extra){return{x:pos.x,y:pos.y,t:Math.random()*6,vx:0,vy:0,fa
 function newGame(){
   const s=mapa.spawn;
   g={p:{x:s.x,y:s.y,r:14,hp:100,ang:0,inv:0,cd:0,hurt:0,swing:0,walk:0,suit:0,armor:0,radar:0,clari:0,speed:0},
-     zs:[],boxes:[],proj:[],eproj:[],cars:[],fx:[],decals:[],nades:[],mines:[],strikes:[],planes:[],pus:[],
+     zs:[],boxes:[],proj:[],eproj:[],cars:[],fx:[],decals:[],nades:[],mines:[],strikes:[],planes:[],pus:[],cargas:[],fuegos:[],det:[],spin:0,
      puT:R(...AJUSTES.powerupCada)*.6,bar:Array(10).fill(null),uses:Array(10).fill(0),sel:0,
      wave:0,toSpawn:0,spawnT:0,boxT:3,between:null,score:0,boss:null,bossPending:false,
      state:'play',paused:false,flowT:0,mx:s.x+100,my:s.y,down:false,dirty:true,tk:null,beam:null,
@@ -144,7 +144,7 @@ function update(dt){
 function movePlayer(dt){
   const p=g.p,k=keys;
   const mx=(k.KeyD?1:0)-(k.KeyA?1:0),my=(k.KeyS?1:0)-(k.KeyW?1:0);
-  const vel=210*(p.suit>0?1.2:1)*(p.speed>0?AJUSTES.velocidadExtra:1);
+  const vel=210*(p.suit>0?1.2:1)*(p.speed>0?AJUSTES.velocidadExtra:1)*(g.spin>0&&g.bar[g.sel]==='minigun'?.55:1); // con la minigun girando caminás más lento
   if(mx||my){
     const l=Math.hypot(mx,my);p.x+=mx/l*vel*dt;p.y+=my/l*vel*dt;p.walk+=dt*12;
     if(p.speed>0){g.haloT=(g.haloT||0)-dt;if(g.haloT<=0){g.haloT=.03;g.fx.push({k:'halo',x:p.x,y:p.y,t:.45})}}

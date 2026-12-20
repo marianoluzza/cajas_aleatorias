@@ -60,6 +60,35 @@ function texto(x,y,str,o={}){
 }
 function dash(G,x0,y0,x1,y1,on=8,off=8){const d=Math.hypot(x1-x0,y1-y0),ux=(x1-x0)/d,uy=(y1-y0)/d;for(let s=0;s<d;s+=on+off){const e=Math.min(d,s+on);G.lineBetween(x0+ux*s,y0+uy*s,x0+ux*e,y0+uy*e)}}
 function arco(G,x,y,r,a0,a1){G.beginPath();G.arc(x,y,r,a0,a1);G.strokePath()}
+// Rayito de energía: un trazo corto que brilla, con el centro blanco
+function rayito(q,col){
+  const {gLow:GL,gTop:GT}=escena;
+  const l=Math.hypot(q.vx,q.vy)||1,ux=q.vx/l,uy=q.vy/l,x0=q.x-ux*30,y0=q.y-uy*30;
+  GL.lineStyle(9,col,.35).lineBetween(x0,y0,q.x,q.y);
+  GT.lineStyle(4,col,1).lineBetween(x0,y0,q.x,q.y);GT.lineStyle(2,0xffffff,1).lineBetween(x0+ux*4,y0+uy*4,q.x-ux*2,q.y-uy*2);
+}
+// Cohete: cuerpo verde con punta roja y llama atrás
+function cohetito(q){
+  const {gTop:GT,gHalo:GH}=escena,l=Math.hypot(q.vx,q.vy)||1,ux=q.vx/l,uy=q.vy/l,nx=-uy,ny=ux;
+  GH.fillStyle(0xff9f1c,.8).fillCircle(q.x-ux*14,q.y-uy*14,6+Math.random()*4);
+  GT.lineStyle(6,0x4f5b33,1).lineBetween(q.x-ux*10,q.y-uy*10,q.x+ux*6,q.y+uy*6);
+  GT.fillStyle(0xe63946,1).fillTriangle(q.x+ux*12,q.y+uy*12,q.x+ux*6+nx*3,q.y+uy*6+ny*3,q.x+ux*6-nx*3,q.y+uy*6-ny*3);
+}
+// Visor láser sobre los ojos (jugador o zombie que lo robó); brilla más cuando dispara
+function visor(x,y,a,r,brilla){
+  const {gHalo:GH,gTop:GT}=escena;
+  GT.lineStyle(r*.32,0x2f3338,1);arco(GT,x,y,r*.5,a-.95,a+.95);
+  GT.lineStyle(r*.2,brilla?0xff6b6b:0xe3122b,1);arco(GT,x,y,r*.5,a-.8,a+.8);
+  if(brilla)GH.fillStyle(0xff2a2a,.5).fillCircle(x+Math.cos(a)*r*.6,y+Math.sin(a)*r*.6,r*.6);
+}
+// Rayo de los ojos: ancho, rojo rubí, con el centro claro y un golpe al final
+function rayoOjos(b,ancho){
+  const GR=escena.gRayo,w=ancho+Math.sin(performance.now()/20)*2;
+  GR.lineStyle(w*1.8,0xff1a3c,.25).lineBetween(b.x0,b.y0,b.x1,b.y1);
+  GR.lineStyle(w,0xe3122b,.85).lineBetween(b.x0,b.y0,b.x1,b.y1);
+  GR.lineStyle(w*.35,0xffc2c2,1).lineBetween(b.x0,b.y0,b.x1,b.y1);
+  GR.fillStyle(0xff4d6a,.6).fillCircle(b.x1,b.y1,w*.9+Math.random()*5);GR.fillStyle(0xffe0e0,.9).fillCircle(b.x1,b.y1,w*.4);
+}
 
 class Escena extends Phaser.Scene{
   constructor(){super('juego')}
@@ -154,7 +183,16 @@ function render(sc,dt){
   }
   for(const m of g.mines){
     const s=spr('mina',m,'it_minas',7);s.setPosition(m.x,m.y);tam(s,'it_minas',22/48);
-    if(m.arm<=0&&Math.floor(now*3)%2)GT.fillStyle(0xff3b3b,1).fillCircle(m.x,m.y,4);
+    if(m.enemy)GL.lineStyle(2,0xb98cff,.35).strokeCircle(m.x,m.y,18);
+    if(m.arm<=0&&Math.floor(now*3)%2)GT.fillStyle(m.enemy?0xb98cff:0xff3b3b,1).fillCircle(m.x,m.y,4);
+  }
+  // cargas de C4 en el piso (las de un zombie titilan en violeta)
+  for(const c of g.cargas){
+    const h=c.vuela>0?Math.sin(c.vuela/.45*Math.PI)*30:0;
+    GS.fillStyle(0,.25).fillEllipse(c.x+3,c.y+6,22,9);
+    const s=spr('c4',c,'it_c4',7);s.setPosition(c.x,c.y-h);tam(s,'it_c4',26/48);
+    const rapido=c.mecha!==undefined?Math.max(4,14-c.mecha*4):2;
+    if(Math.floor(now*rapido)%2){GT.fillStyle(c.mecha!==undefined?0xb98cff:0xff3b3b,1).fillCircle(c.x+2,c.y-h-1,3);GH.fillStyle(0xff3b3b,.4).fillCircle(c.x+2,c.y-h-1,9)}
   }
   for(const u of g.pus){
     const bob=Math.sin(u.t*4)*4;
@@ -173,6 +211,15 @@ function render(sc,dt){
     if(z.boss&&z.d.id==='carnicero'&&z.state==='carga'){GT.lineStyle(4,0xff3b3b,1).strokeCircle(z.x,z.y,z.r+10+Math.sin(now*25)*4)}
     if(!z.boss&&(z.t==='grandote'||z.hp<z.max)){const y=z.y-z.r-12-lift;GT.fillStyle(0,.55).fillRect(z.x-z.r,y,z.r*2,4);GT.fillStyle(0xe63946,1).fillRect(z.x-z.r,y,z.r*2*Math.max(0,z.hp/z.max),4)}
     if(z.burn>0)for(let i=0;i<3;i++)GT.fillStyle(i%2?0xff9f1c:0xffd23f,.8).fillCircle(z.x+R(-z.r*.6,z.r*.6),z.y+R(-z.r*.6,z.r*.6)-4,R(3,7));
+    // zombie evolucionado usando lo que robó
+    if(z.item==='laserrojo')visor(z.x,z.y-lift,z.ang,z.r,!!z.rayo);
+    if(!z.held&&z.rayo)rayoOjos(z.rayo,10);
+    if(!z.held&&z.tk>0){
+      GT.lineStyle(3,0xb98cff,.6+Math.sin(now*30)*.3);GT.beginPath();GT.moveTo(z.x,z.y);
+      for(let i=1;i<=8;i++){const t=i/8;GT.lineTo(z.x+(p.x-z.x)*t+R(-5,5),z.y+(p.y-z.y)*t+R(-5,5))}
+      GT.strokePath();GT.lineStyle(2,0xb98cff,1).strokeCircle(p.x,p.y,p.r+8+Math.sin(now*12)*3);
+    }
+    if(z.item==='saitama')GL.fillStyle(0xffd23f,.25).fillCircle(z.x,z.y,z.r*1.6);
     if(z.item){const y=z.y-z.r-18-lift;GT.fillStyle(0,.65).fillCircle(z.x,y,13);const ic=spr('zitem',z,'it_'+z.item,16);ic.setPosition(z.x,y);tam(ic,'it_'+z.item,20/48)}
   }
   // jugador
@@ -183,14 +230,19 @@ function render(sc,dt){
     const s=spr('jugador',p,key,11);s.setPosition(p.x,p.y).setRotation(p.ang).setVisible(!oculto);tam(s,key);
     tinte(s,p.hurt>0?0xff7070:null);
     if(it==='katana'){const k=spr('katana',p,'katana_mano',10.9);k.setPosition(p.x,p.y).setRotation(p.ang+(p.swing>0?(p.swing/.2-.5)*2.2:.5)).setVisible(!oculto);tam(k,'katana_mano')}
-    if(it&&it!=='katana'){const m=spr('mano',p,'it_'+it,11.1);m.setPosition(p.x+Math.cos(p.ang+.9)*16,p.y+Math.sin(p.ang+.9)*16).setVisible(!oculto);tam(m,'it_'+it,18/48)}
+    if(it==='laserrojo'&&!oculto)visor(p.x,p.y,p.ang,p.r,!!g.beam);
+    if(it&&it!=='katana'&&it!=='laserrojo'){const m=spr('mano',p,'it_'+it,11.1);m.setPosition(p.x+Math.cos(p.ang+.9)*16,p.y+Math.sin(p.ang+.9)*16).setVisible(!oculto);tam(m,'it_'+it,18/48)}
   }
   for(const q of g.proj){
+    if(q.k==='rayito'){rayito(q,0x5ce1e6);continue}
+    if(q.k==='cohete'){cohetito(q);continue}
     if(q.k==='bala'||q.k==='perdigon'){GT.lineStyle(q.k==='bala'?3:2,q.k==='bala'?0xffe066:0xffb347,1).lineBetween(q.x,q.y,q.x-q.vx*.018,q.y-q.vy*.018);continue}
     const s=spr('proj',q,'it_'+q.k,12);s.setPosition(q.x,q.y).setRotation(q.rot);tam(s,'it_'+q.k,(q.k==='katana'?34:22)/48);
   }
   for(const q of g.eproj){
     if(q.k==='acido'){GT.fillStyle(0x9fd356,1).fillCircle(q.x,q.y,q.r);GT.fillStyle(0xd4ff8a,1).fillCircle(q.x-2,q.y-2,q.r*.4)}
+    else if(q.k==='rayito')rayito(q,0x5ce1e6);
+    else if(q.k==='cohete')cohetito(q);
     else GT.lineStyle(3,hex(q.c),1).lineBetween(q.x,q.y,q.x-q.vx*.02,q.y-q.vy*.02);
   }
   for(const n of g.nades){
@@ -201,13 +253,8 @@ function render(sc,dt){
     if(Math.floor(n.fuse*8)%2)GT.fillStyle(0xff3b3b,1).fillCircle(n.x,n.y-h-8,3);
   }
   for(const f of g.fx)if(f.k==='fire'){const a=f.t/.38;GF.fillStyle(a>.6?0xffe066:a>.3?0xff9f1c:0xe63946,a).fillCircle(f.x,f.y,6+(1-a)*16)}
-  // láser térmico rojo
-  if(g.beam){
-    const b=g.beam;
-    GR.lineStyle(14+Math.sin(now*60)*3,0xff2a2a,.45).lineBetween(b.x0,b.y0,b.x1,b.y1);
-    GR.lineStyle(5,0xff6b6b,1).lineBetween(b.x0,b.y0,b.x1,b.y1);GR.lineStyle(2,0xffffff,1).lineBetween(b.x0,b.y0,b.x1,b.y1);
-    GR.fillStyle(0xff9f1c,.7).fillCircle(b.x1,b.y1,10+Math.random()*6);
-  }
+  // rayo del visor láser
+  if(g.beam)rayoOjos(g.beam,14);
   for(const c of g.cars){
     for(let i=1;i<4;i++)GL.fillStyle(0xffffff,.13).fillCircle(c.x-c.vx*.02*i,c.y-c.vy*.02*i,8-i*2);
     const s=spr('auto',c,'auto',14);s.setPosition(c.x,c.y).setRotation(c.a);tam(s,'auto');
@@ -223,17 +270,17 @@ function render(sc,dt){
   }
   for(const f of g.fx){
     if(f.k==='slash'){GT.lineStyle(6,0xffffff,f.t/.18);arco(GT,f.x,f.y,62,f.a-1.05,f.a+1.05)}
+    else if(f.k==='fogonazo'){const c=Math.cos(f.a),s=Math.sin(f.a);GH.fillStyle(0xffe066,.9).fillCircle(f.x,f.y,9+Math.random()*5);GT.fillStyle(0xffffff,1).fillTriangle(f.x+c*16,f.y+s*16,f.x-s*6,f.y+c*6,f.x+s*6,f.y-c*6)}
     else if(f.k==='punch')GT.fillStyle(0xffe066,f.t/.15).fillCircle(f.x+Math.cos(f.a)*30,f.y+Math.sin(f.a)*30,10);
     else if(f.k==='pum'){const s=1+(.4-f.t)*2,a=Math.min(1,f.t*4);GT.fillStyle(0xffd23f,a).fillCircle(f.x,f.y,26*s);texto(f.x,f.y,'¡PUM!',{size:Math.round(18*s),color:'#e63946',alpha:a,depth:21})}
     else if(f.k==='txt')texto(f.x,f.y,f.s,{size:16,color:f.c||'#ffe066',stroke:true});
-    else if(f.k==='beam'){const a=f.t/.18;GT.lineStyle(10*a+2,0x5ce1e6,a).lineBetween(f.x0,f.y0,f.x1,f.y1);GT.lineStyle(3,0xffffff,a).lineBetween(f.x0,f.y0,f.x1,f.y1)}
     else if(f.k==='boom'){const a=Math.min(1,f.t/.45),r=f.r*(1.1-a*.6);GT.fillStyle(0xff9f1c,a).fillCircle(f.x,f.y,r);GT.fillStyle(0xffe066,a).fillCircle(f.x,f.y,r*.6);GT.lineStyle(4,0xffffff,a).strokeCircle(f.x,f.y,Math.max(0,f.r*(1.3-a*.5)))}
     else if(f.k==='smoke')GT.fillStyle(0x5a5a5a,Math.min(.45,f.t/f.m*.6)).fillCircle(f.x,f.y,f.r);
     else if(f.k==='onda'){const a=f.t/.5;GT.lineStyle(8*a+2,0xe8d6b0,a).strokeCircle(f.x,f.y,f.r*(1-a*.8))}
   }
   // marca del ataque aéreo
   for(const s of g.strikes){
-    const pul=.5+Math.sin(now*14)*.5;GM.lineStyle(3,0xff3b3b,.5+pul*.5);
+    const pul=.5+Math.sin(now*14)*.5;GM.lineStyle(3,s.enemy?0xb98cff:0xff3b3b,.5+pul*.5);
     GM.strokeCircle(s.x,s.y,60+pul*10);GM.lineBetween(s.x-80,s.y,s.x+80,s.y);GM.lineBetween(s.x,s.y-80,s.x,s.y+80);
     dash(GM,s.x-Math.cos(s.a)*200,s.y-Math.sin(s.a)*200,s.x+Math.cos(s.a)*200,s.y+Math.sin(s.a)*200,10,10);
   }

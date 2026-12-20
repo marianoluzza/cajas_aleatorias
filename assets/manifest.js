@@ -14,6 +14,8 @@ const ASSETS={
     escopeta:{archivos:['assets/sonidos/escopeta_nova_a.ogg','assets/sonidos/escopeta_nova_b.ogg','assets/sonidos/escopeta_mossberg.ogg'],vol:.45},
     explosion:{archivos:['assets/sonidos/explosionCrunch_000.ogg','assets/sonidos/explosionCrunch_001.ogg','assets/sonidos/explosionCrunch_002.ogg'],vol:0.7},
     pisoton:{archivos:['assets/sonidos/lowFrequency_explosion_000.ogg','assets/sonidos/impactBell_heavy_000.ogg'],vol:0.8},
+    minigun:{archivos:['assets/sonidos/disparo_walther.ogg','assets/sonidos/disparo_1911_a.ogg'],vol:.2,cada:.05,max:.15},
+    cohete:{archivos:['assets/sonidos/thrusterFire_001.ogg'],vol:.5,max:.6},
     fuego:{archivos:['assets/sonidos/thrusterFire_000.ogg','assets/sonidos/thrusterFire_001.ogg'],vol:.35,cada:.3,max:.45},
     laser:{archivos:['assets/sonidos/laserSmall_000.ogg','assets/sonidos/laserSmall_001.ogg','assets/sonidos/laserSmall_002.ogg'],vol:0.45},
     termico:{archivos:['assets/sonidos/laserLarge_000.ogg','assets/sonidos/laserLarge_002.ogg'],vol:0.3,cada:0.25},
