@@ -29,7 +29,7 @@ function updateOleadas(dt){
   const p=g.p;
   if(g.bossPending){g.bossPending=false;spawnBoss()}
   if(g.toSpawn>0){g.spawnT-=dt;if(g.spawnT<=0){spawnZombie();g.toSpawn--;g.spawnT=Math.max(.25,.9-g.wave*.05)}}
-  else if(!g.zs.length){
+  else if(!g.zs.some(z=>!(z.aliado>0))){
     if(g.between===null){g.between=g.wave?3:1.2;if(g.wave){banner('¡Oleada '+g.wave+' superada!');p.hp=Math.min(100,p.hp+15)}}
     g.between-=dt;if(g.between<=0){g.between=null;nextWave()}
   }
@@ -38,7 +38,7 @@ function updateOleadas(dt){
 /* ---------- daño ---------- */
 // melee=true para golpes cuerpo a cuerpo (el SWAT solo resiste lo que no es cuerpo a cuerpo)
 function hurtZ(z,amt,kx,ky,melee=false,porBrazo=false){
-  if(!g.zs.includes(z))return;
+  if(!g.zs.includes(z)||z.aliado>0)return; // a tus aliados hipnotizados no los lastimás
   if(z.parte){z.flash=.12;splat(z.x,z.y,'#8e4a56',3);sonar('zombie_herido',140,.06,'square',.04,.5);hurtZ(z.parte,amt*z.d.pasa,0,0,melee,true);return} // brazo del gusano
   if(z.bajo&&!porBrazo){ // el gusano bajo tierra: no le hace nada
     splat(z.x,z.y,'#7a5534',2);
@@ -51,7 +51,7 @@ function hurtZ(z,amt,kx,ky,melee=false,porBrazo=false){
   if(z.d.vuela)sonar('golpe_metal',600,.04,'square',.03,.6);else sonar('zombie_herido',140,.06,'square',.04,.5);
   if(z.hp<=0)killZ(z);
 }
-function quietHurt(z,amt){if(!g.zs.includes(z)||z.parte||z.bajo)return;if(z.d.blindado)amt*=z.d.blindado;z.hp-=amt;if(z.hp<=0)killZ(z)}
+function quietHurt(z,amt){if(!g.zs.includes(z)||z.parte||z.bajo||z.aliado>0)return;if(z.d.blindado)amt*=z.d.blindado;z.hp-=amt;if(z.hp<=0)killZ(z)}
 function killZ(z){
   g.zs.splice(g.zs.indexOf(z),1);
   g.score+=z.d.pts;splat(z.x,z.y,z.d.chispas||'#4e7a2c',14);
@@ -90,7 +90,7 @@ function enemyShot(z,kind,sp,dmg,color,r=4,desvio=.06,max=650){
 
 /* ---------- zombie evolucionado: usa de verdad el objeto que robó ---------- */
 // Cuántos usos le da cada objeto al zombie (si no está acá, usa los mismos que el jugador, o 1)
-const USOS_ZOMBIE={minigun:60,c4:1,katana:12,granada:3,ataque:1,fiat:2,piedra:3,zanahoria:1,saitama:AJUSTES.saitamaSegundos};
+const USOS_ZOMBIE={hipnosis:2,minigun:60,c4:1,katana:12,granada:3,ataque:1,fiat:2,piedra:3,zanahoria:1,saitama:AJUSTES.saitamaSegundos};
 function usosZombie(it){return USOS_ZOMBIE[it]??ITEMS[it].usos??1}
 function gastarZ(z,n=1){
   z.usos-=n;
@@ -235,6 +235,15 @@ const ARMAS_ZOMBIE={
     }
     return ve&&d<380?{stop:true}:null;
   },
+  hipnosis(z,dt,d,p,ve){ // te hipnotiza: caminás hacia él sin querer
+    if(z.hipno>0){
+      z.hipno-=dt;
+      if(d>z.r+p.r+6){const a=Math.atan2(z.y-p.y,z.x-p.x);p.x+=Math.cos(a)*170*dt;p.y+=Math.sin(a)*170*dt;pushOut(p,p.r)}
+      return{stop:true};
+    }
+    if(ve&&d<400&&d>80&&z.cd<=0){z.hipno=1.3;z.cd=4;say('¡Un zombie te hipnotizó!');sonar('hipnosis',300,.5,'sine',.05,2.5);gastarZ(z);return{stop:true}}
+    return null;
+  },
   zanahoria(z){
     z.hp=z.max;g.fx.push({k:'txt',x:z.x,y:z.y-24,t:.8,s:'¡ñam!',c:'#c9a0ff'});sonar('comer',520,.12,'triangle',.05,1.6);gastarZ(z);return null;
   }
@@ -246,6 +255,31 @@ const BRAZO_GUSANO={name:'Brazo del gusano',hp:1,sp:0,r:20,dps:0,pts:0,skin:'#c9
 
 // Con qué armas puede arrancar el Súper Evolucionado
 const ARMAS_SUPER=['pistola','escopeta','laser','laserrojo','lanzallamas','granada','minigun','lanzacohetes','telequinesis','fiat','ataque','katana'];
+
+/* ---------- aliados hipnotizados ---------- */
+// Va hacia el enemigo más cercano y se pelea con él (el enemigo le devuelve los golpes). Si no hay, te sigue.
+function aliado(z,dt){
+  const p=g.p;
+  z.aliado-=dt;
+  if(z.aliado<=0){z.aliado=0;g.fx.push({k:'txt',x:z.x,y:z.y-24,t:1,s:'¡se despertó!',c:'#ff7ad9'});return null}
+  let e=null,bd=700;
+  for(const o of g.zs){if(o===z||o.aliado>0||o.d.vuela||o.bajo||o.held)continue;const dd=Math.hypot(o.x-z.x,o.y-z.y);if(dd<bd){bd=dd;e=o}}
+  if(e){
+    const a=Math.atan2(e.y-z.y,e.x-z.x);
+    if(bd<z.r+e.r+6){
+      z.golpeT=(z.golpeT||0)-dt;
+      if(z.golpeT<=0){
+        z.golpeT=.5;
+        hurtZ(e,Math.max(6,z.d.dps*.8),Math.cos(a)*120,Math.sin(a)*120,true);
+        const vuelta=(e.d.dps||0)*.45; // el enemigo le devuelve el golpe
+        if(vuelta>0){z.hp-=vuelta;z.flash=.12;if(z.hp<=0){z.aliado=0;killZ(z)}}
+      }
+      return{stop:true,ang:a};
+    }
+    return{tx:e.x,ty:e.y};
+  }
+  return Math.hypot(p.x-z.x,p.y-z.y)>90?{tx:p.x,ty:p.y}:{stop:true};
+}
 
 /* ---------- comportamiento de cada tipo ---------- */
 // Cada función puede devolver: null (perseguir al jugador), {stop:true}, {vx,vy} (moverse así) o {tx,ty} (ir directo a un punto)
@@ -598,7 +632,7 @@ function updateEnemigos(dt){
     z.flash=Math.max(0,z.flash-dt);
     if(z.held)continue;
     const d=Math.hypot(p.x-z.x,p.y-z.y);
-    const hab=HABILIDADES[z.boss?z.d.id:z.t];
+    const hab=z.aliado>0?aliado:HABILIDADES[z.boss?z.d.id:z.t];
     const r=hab?hab(z,dt,d):null;
     let vx,vy;
     if(r&&r.vx!==undefined){vx=r.vx;vy=r.vy;z.ang=r.ang??Math.atan2(vy,vx)}
@@ -646,7 +680,7 @@ function updateEnemigos(dt){
     if(z.fly>0&&Math.hypot(z.kx,z.ky)>300&&Math.abs(ox-z.x)+Math.abs(oy-z.y)>.5){z.fly=0;z.kx=z.ky=0;g.shake=.15;hurtZ(z,35,0,0);continue}
     if(z.held)continue;
     const d=Math.hypot(z.x-p.x,z.y-p.y);
-    if(d<z.r+p.r+3&&p.inv<=0){
+    if(d<z.r+p.r+3&&p.inv<=0&&!(z.aliado>0)){
       damagePlayer(z.d.dps*dt);if(Math.random()<dt*4)sonar('golpe_jugador',90,.08,'square',.04);
     }
   }

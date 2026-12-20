@@ -145,7 +145,7 @@ function hudTick(){
   updateName();
   $('hpb').style.width=g.p.hp+'%';
   $('arw').hidden=!(g.p.armor>0);$('arb').style.width=g.p.armor/AJUSTES.chalecoPuntos*100+'%';
-  $('wv').textContent=g.wave;$('zc').textContent=g.zs.length+g.toSpawn;$('sc').textContent=g.score;
+  $('wv').textContent=g.wave;$('zc').textContent=g.zs.filter(z=>!(z.aliado>0)).length+g.toSpawn;$('sc').textContent=g.score;
 }
 let mapaInicial='barrio';
 function arrancarJuego(){usarMapa(mapaInicial);newGame();showMenu();g.dirty=true}

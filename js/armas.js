@@ -144,6 +144,7 @@ function use(){
   if(it==='zanahoria'){p.cd=.3;p.hp=Math.min(100,p.hp+25);consume();say('¡Ñam! +25 de vida');sonar('comer',520,.12,'triangle',.06,1.6);g.fx.push({k:'txt',x:p.x,y:p.y-24,t:.8,s:'+25',c:'#7dff8a'});return}
   if(it==='doble'){blink();return}
   if(it==='telequinesis'){tkGrab();return}
+  if(it==='hipnosis'){hipnotizar();return}
   if(it==='saitama'){
     p.suit=AJUSTES.saitamaSegundos;p.cd=.3;consume();
     banner('¡Modo Saitama!');say('Con la mano vacía, tus piñas eliminan de un golpe');
@@ -211,6 +212,19 @@ function tkGrab(){
   obj.held=true;
   g.tk={o:obj,kind,slot:g.sel,vx:0,vy:0};
   g.uses[g.sel]--;g.dirty=true;sonar('tk_agarrar',400,.3,'sine',.05,2);
+}
+// Hipnosis: el zombie más cercano al mouse pasa a pelear de tu lado un rato
+function hipnotizar(){
+  const p=g.p,max=AJUSTES.hipnosisAlcance;let z=null,bd=90;
+  for(const o of g.zs){const d=Math.hypot(o.x-g.mx,o.y-g.my);if(d<bd&&!(o.aliado>0)&&Math.hypot(o.x-p.x,o.y-p.y)<max){bd=d;z=o}}
+  p.cd=.2;
+  if(!z){say('Apuntá a un zombie (más cerca)');return}
+  if(z.boss||z.parte){say('¡Es demasiado poderoso para hipnotizarlo!');return}
+  if(z.t==='huevo'){say('Los huevos no se pueden hipnotizar');return}
+  z.aliado=AJUSTES.hipnosisSegundos;z.rayo=null;z.tk=0;z.llama=0;z.giro=0;z.leap=0;z.hipno=0;z.huye=0;
+  g.fx.push({k:'hipno',x0:p.x,y0:p.y,x1:z.x,y1:z.y,t:.5});g.fx.push({k:'poof',x:z.x,y:z.y,t:.5,c:'#ff7ad9'});
+  sonar('hipnosis',300,.5,'sine',.05,2.5);say('¡'+z.d.name+' ahora pelea de tu lado!');
+  p.cd=.5;spendUse(g.sel);
 }
 function tkRelease(){
   const t=g.tk;if(!t)return;g.tk=null;
@@ -285,7 +299,7 @@ function updateArmas(dt){
   for(const m of [...g.mines]){
     m.arm-=dt;
     // las minas de un zombie evolucionado explotan cuando las pisás vos
-    const pisa=m.enemy?Math.hypot(p.x-m.x,p.y-m.y)<p.r+16:g.zs.some(z=>!z.held&&!z.d.vuela&&!z.bajo&&Math.hypot(z.x-m.x,z.y-m.y)<z.r+16);
+    const pisa=m.enemy?Math.hypot(p.x-m.x,p.y-m.y)<p.r+16:g.zs.some(z=>!z.held&&!z.d.vuela&&!z.bajo&&!(z.aliado>0)&&Math.hypot(z.x-m.x,z.y-m.y)<z.r+16);
     if(!m.boom&&m.arm<=0&&pisa)m.boom=.01;
     if(m.boom){m.boom-=dt;if(m.boom<=0){g.mines.splice(g.mines.indexOf(m),1);explode(m.x,m.y,100,AJUSTES.minaDanio,m.enemy?{zombies:false,player:28}:{})}}
   }

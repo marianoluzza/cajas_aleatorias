@@ -219,7 +219,18 @@ function render(sc,dt){
     const s=spr('z',z,key,vuela?17:z.held?16:10);
     s.setPosition(z.x,z.y-lift).setRotation(z.held?z.ang+Math.sin(now*11)*.6:z.ang);
     tam(s,key,1+(lift?.08:0)+Math.sin(z.ph||0)*.03);
-    tinte(s,z.flash>0?0xffffff:(z.boss&&z.rage?0xff9090:null),z.flash>0);
+    tinte(s,z.flash>0?0xffffff:(z.aliado>0?0x9fe3ff:z.boss&&z.rage?0xff9090:null),z.flash>0);
+    if(z.aliado>0&&(z.aliado>4||Math.floor(now*6)%2)){ // espiral de hipnosis arriba de la cabeza y cuánto le queda
+      GL.lineStyle(3,0xff7ad9,.7).strokeCircle(z.x,z.y,z.r+6);GL.fillStyle(0xff7ad9,.15).fillCircle(z.x,z.y,z.r+6); // aro rosa: es tu aliado
+      const hx=z.x,hy=z.y-z.r-14-lift;
+      GT.lineStyle(2,0xff7ad9,1);for(let i=0;i<3;i++)arco(GT,hx,hy,3+i*3,now*6+i*2,now*6+i*2+4);
+      GT.fillStyle(0,.5).fillRect(hx-z.r,hy+9,z.r*2,3);GT.fillStyle(0xff7ad9,1).fillRect(hx-z.r,hy+9,z.r*2*z.aliado/AJUSTES.hipnosisSegundos,3);
+    }
+    if(z.hipno>0){ // un zombie te está hipnotizando
+      GT.lineStyle(3,0xff7ad9,.5+Math.sin(now*20)*.3);GT.beginPath();GT.moveTo(z.x,z.y);
+      for(let i=1;i<=10;i++){const t=i/10;GT.lineTo(z.x+(p.x-z.x)*t+Math.sin(t*12+now*15)*6,z.y+(p.y-z.y)*t+Math.cos(t*12+now*15)*6)}
+      GT.strokePath();GT.lineStyle(2,0xff7ad9,1);for(let i=0;i<3;i++)arco(GT,p.x,p.y-26,3+i*3,-now*6+i*2,-now*6+i*2+4);
+    }
     if(z.boss&&z.d.id==='gusano'){
       s.setVisible(z.sale>0);tam(s,key,.3+.7*z.sale);
       if(z.bajo&&!(z.sale>0)){ // montículo de tierra que se mueve
@@ -326,6 +337,9 @@ function render(sc,dt){
     else if(f.k==='txt')texto(f.x,f.y,f.s,{size:16,color:f.c||'#ffe066',stroke:true});
     else if(f.k==='boom'){const a=Math.min(1,f.t/.45),r=f.r*(1.1-a*.6);GT.fillStyle(0xff9f1c,a).fillCircle(f.x,f.y,r);GT.fillStyle(0xffe066,a).fillCircle(f.x,f.y,r*.6);GT.lineStyle(4,0xffffff,a).strokeCircle(f.x,f.y,Math.max(0,f.r*(1.3-a*.5)))}
     else if(f.k==='smoke')GT.fillStyle(0x5a5a5a,Math.min(.45,f.t/f.m*.6)).fillCircle(f.x,f.y,f.r);
+    else if(f.k==='hipno'){ // anillos de hipnosis que van de vos al zombie
+      const a=f.t/.5;for(let i=0;i<5;i++){const t=(i/5+(1-a))%1;GT.lineStyle(3,0xff7ad9,a).strokeCircle(f.x0+(f.x1-f.x0)*t,f.y0+(f.y1-f.y0)*t,5+t*10)}
+    }
     else if(f.k==='onda'){const a=f.t/.5;GT.lineStyle(8*a+2,0xe8d6b0,a).strokeCircle(f.x,f.y,f.r*(1-a*.8))}
   }
   // marca del ataque aéreo
@@ -417,7 +431,7 @@ function dibujarRadar(G,vw,now){
   const dot=(ox,oy,c,r)=>{let dx=(ox-p.x)*esc,dy=(oy-p.y)*esc;const d=Math.hypot(dx,dy);if(d>R0-3){dx*=(R0-3)/d;dy*=(R0-3)/d}G.fillStyle(c,1).fillCircle(x+dx,y+dy,r)};
   for(const b of g.boxes)dot(b.x,b.y,0xffe066,3.5);
   for(const u of g.pus)dot(u.x,u.y,0x5ce1e6,3.5);
-  for(const z of g.zs)dot(z.x,z.y,0xff4d4d,z.boss?6:z.t==='grandote'?4:2.5);
+  for(const z of g.zs)dot(z.x,z.y,z.aliado>0?0x7dff8a:0xff4d4d,z.boss?6:z.t==='grandote'?4:2.5);
   G.fillStyle(0xffffff,1).fillCircle(x,y,3);
   texto(x,y+R0+14,'Radar '+Math.ceil(p.radar)+' s',{size:12,fixed:true,depth:31,stroke:true});
 }

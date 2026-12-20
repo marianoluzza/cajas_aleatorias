@@ -46,7 +46,9 @@ const ITEMS={
   detonador:{name:'Detonador',w:0,oculto:true,
     desc:'Hace explotar el C4 que dejaste.'},
   lanzacohetes:{name:'Lanzacohetes Flashazo',w:5,usos:4,unidad:'cohetes',auto:true,fin:'Se acabaron los cohetes',
-    desc:'Cuatro tubos, cuatro cohetes incendiarios, como en las pelis de acción de los 80. Cada cohete vuela hasta el mouse, explota y deja el piso en llamas.'}
+    desc:'Cuatro tubos, cuatro cohetes incendiarios, como en las pelis de acción de los 80. Cada cohete vuela hasta el mouse, explota y deja el piso en llamas.'},
+  hipnosis:{name:'Hipnosis',w:7,usos:3,unidad:'hipnotismos',fin:'Se acabó la hipnosis',
+    desc:'Un reloj que se balancea: hacé clic sobre un zombie y queda hipnotizado peleando de tu lado un rato. Va a buscar a los otros zombies. No funciona con los jefes.'}
 };
 
 // ---------- Powerups (aparecen brillando en el mapa; se agarran pasando por encima) ----------
@@ -121,6 +123,7 @@ const AJUSTES={
   granadaDanio:90, minaDanio:110, ataqueDanio:75,
   c4Danio:220, c4Radio:170,  // la explosión del C4 (también te lastima si estás cerca)
   coheteDanio:70, fuegoSegundos:4, // cohetes del Flashazo y cuánto dura el fuego que dejan
+  hipnosisSegundos:25, hipnosisAlcance:450, // cuánto dura un aliado hipnotizado y desde qué distancia
   jefeCada:3,              // cada cuántas oleadas aparece un jefe
   marcasSegundos:45,       // cuánto duran los cráteres
   quemaduraSegundos:6,     // cuánto tardan en apagarse las marcas del visor láser
