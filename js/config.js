@@ -1,33 +1,86 @@
-// Configuración del juego: acá se pueden ajustar objetos y zombies.
-// w = qué tan seguido sale el objeto en las cajas (más alto = más seguido)
-// usos = durabilidad: golpes, balas, segundos de combustible, etc. Cuando llega a 0 el objeto se gasta.
+// Configuración del juego: acá se pueden ajustar objetos, powerups, zombies y jefes.
+// La pantalla de Ayuda (tecla H) se arma sola con estos datos.
+
+// ---------- Objetos (salen de las cajas y van a la barra) ----------
+// w = qué tan seguido sale en las cajas (más alto = más seguido)
+// usos = durabilidad (golpes, balas, segundos...). Cuando llega a 0 el objeto se gasta.
+// unidad = cómo se llaman los usos en la ayuda
 // auto = se sigue usando mientras mantenés apretado el clic
+// barra = se gasta de a poco (combustible, batería) en vez de a unidades
 // fin = mensaje cuando se gasta
 const ITEMS={
-  katana:{name:'Katana',w:18,usos:30,auto:true,fin:'¡Se rompió la katana!'},
-  pistola:{name:'Pistola',w:16,usos:15,auto:true,fin:'Pistola sin balas'},
-  laser:{name:'Pistola de energía',w:9,usos:8,auto:true,fin:'Pistola de energía sin batería'},
-  escopeta:{name:'Escopeta',w:10,usos:6,auto:true,fin:'Escopeta sin cartuchos'},
-  lanzallamas:{name:'Lanzallamas',w:9,usos:6,auto:true,barra:true,fin:'Lanzallamas sin combustible'},
-  granada:{name:'Granada',w:12},
-  minas:{name:'Minas',w:10,usos:3,fin:'No quedan minas'},
-  piedra:{name:'Piedra de teleport',w:14},
-  zanahoria:{name:'Zanahoria',w:16},
-  fiat:{name:'Auto Fiat',w:8},
-  doble:{name:'Doble Teleport',w:9,usos:2},
-  telequinesis:{name:'Telequinesis',w:9,usos:3},
-  saitama:{name:'Traje de Saitama',w:6}
+  katana:{name:'Katana',w:16,usos:30,unidad:'golpes',auto:true,fin:'¡Se rompió la katana!',
+    desc:'Corte rápido en arco hacia donde apuntás. Mantené el clic. Con F la tirás.'},
+  pistola:{name:'Pistola',w:15,usos:15,unidad:'balas',auto:true,fin:'Pistola sin balas',
+    desc:'Tiros comunes, rápidos y precisos. Mantené el clic.'},
+  laser:{name:'Pistola de energía',w:8,usos:8,unidad:'disparos',auto:true,fin:'Pistola de energía sin batería',
+    desc:'Rayo celeste que atraviesa a todos los zombies en línea hasta chocar con una pared.'},
+  laserrojo:{name:'Láser térmico',w:7,usos:5,unidad:'segundos de batería',auto:true,barra:true,fin:'Láser térmico sin batería',
+    desc:'Haz rojo continuo que quema todo a su paso y deja marcas de quemadura que se van apagando.'},
+  escopeta:{name:'Escopeta',w:10,usos:6,unidad:'cartuchos',auto:true,fin:'Escopeta sin cartuchos',
+    desc:'Siete perdigones en abanico. Muy fuerte de cerca, corto alcance.'},
+  lanzallamas:{name:'Lanzallamas',w:8,usos:6,unidad:'segundos de combustible',auto:true,barra:true,fin:'Lanzallamas sin combustible',
+    desc:'Cono de fuego mientras mantenés el clic. Los zombies siguen ardiendo un rato.'},
+  granada:{name:'Granada',w:11,
+    desc:'La tirás hacia el mouse, vuela en arco y explota al rato. Deja un cráter.'},
+  minas:{name:'Minas',w:9,usos:3,unidad:'minas',fin:'No quedan minas',
+    desc:'Las dejás en el piso. Se activan en un segundo y explotan cuando las pisa un zombie.'},
+  ataque:{name:'Ataque aéreo',w:5,
+    desc:'Clic en cualquier lugar: pasa un avión y bombardea la zona en línea. Deja cráteres.'},
+  piedra:{name:'Piedra de teleport',w:13,
+    desc:'La tirás y te teletransportás al lugar donde cae.'},
+  doble:{name:'Doble Teleport',w:8,usos:2,unidad:'saltos',
+    desc:'Salto instantáneo hacia el mouse, incluso a través de paredes. Dos seguidos.'},
+  telequinesis:{name:'Telequinesis',w:8,usos:3,unidad:'agarres',
+    desc:'Mantené el clic sobre un zombie o una caja, arrastralo y soltalo para lanzarlo.'},
+  saitama:{name:'Traje de Saitama',w:6,
+    desc:'Durante 15 segundos, tus piñas con la mano vacía eliminan de un golpe.'},
+  zanahoria:{name:'Zanahoria',w:14,
+    desc:'Clic para comerla (+25 de vida). Con F la tirás como proyectil.'},
+  fiat:{name:'Auto Fiat',w:7,
+    desc:'Sale a toda velocidad y atropella a todos los zombies del camino.'}
 };
-// Powerups: aparecen sueltos en el mapa, se agarran caminando encima y no ocupan la barra
+
+// ---------- Powerups (aparecen brillando en el mapa; se agarran pasando por encima) ----------
 const POWERUPS={
-  radar:{name:'Radar'},
-  chaleco:{name:'Chaleco antibalas'}
+  radar:{name:'Radar',corto:'Ves zombies y cajas en la pantallita.',
+    desc:'Pantallita arriba a la derecha con zombies (rojo), cajas (amarillo) y powerups (celeste). Tiene batería.'},
+  chaleco:{name:'Chaleco antibalas',corto:'Aguanta daño antes que tu vida.',
+    desc:'Absorbe daño antes de que te baje la vida. Cuando se gasta, se rompe.'},
+  clarividencia:{name:'Clarividencia',corto:'Ves qué hay dentro de cada caja.',
+    desc:'Durante un rato ves qué objeto hay adentro de cada caja antes de abrirla.'},
+  velocidad:{name:'Velocidad extra',corto:'¡A correr!',
+    desc:'Corrés mucho más rápido y dejás un rastro de luz al moverte.'}
 };
+
+// ---------- Zombies ----------
+// hp = vida, sp = velocidad, r = tamaño, dps = daño por segundo, pts = puntos
+// desde = oleada en la que empiezan a aparecer, peso = qué tan seguido aparecen
 const ZT={
-  comun:{hp:30,sp:68,r:15,dps:14,pts:10,skin:'#7fb069',shirt:'#5a4a6b'},
-  corredor:{hp:16,sp:135,r:13,dps:9,pts:15,skin:'#a3c46a',shirt:'#8a3b3b'},
-  grandote:{hp:130,sp:42,r:23,dps:26,pts:40,skin:'#5c8a4a',shirt:'#3a3f2e'}
+  comun:{name:'Zombie común',hp:30,sp:68,r:15,dps:14,pts:10,skin:'#7fb069',shirt:'#5a4a6b',desde:1,peso:10,
+    desc:'Camina directo hacia vos, casi siempre en grupo.'},
+  corredor:{name:'Zombie corredor',hp:16,sp:135,r:13,dps:9,pts:15,skin:'#a3c46a',shirt:'#8a3b3b',desde:2,peso:4,
+    desc:'Muy rápido pero con poca vida.'},
+  lobo:{name:'Zombie lobo',hp:24,sp:115,r:14,dps:12,pts:20,skin:'#8d8f94',shirt:'#5c5e63',desde:2,peso:3,
+    desc:'Rápido, y cuando está cerca pega un salto hacia vos.'},
+  grandote:{name:'Zombie grandote',hp:130,sp:42,r:23,dps:26,pts:40,skin:'#5c8a4a',shirt:'#3a3f2e',desde:3,peso:2,
+    desc:'Lento pero aguanta muchísimo y pega fuerte.'},
+  swat:{name:'Zombie SWAT',hp:70,sp:55,r:17,dps:16,pts:30,skin:'#7fb069',shirt:'#1d2b44',desde:3,peso:3,blindado:.5,
+    desc:'Casco, escudo y chaleco: balas, rayos y explosiones le hacen la mitad. Los golpes cuerpo a cuerpo le hacen todo.'},
+  evolucionado:{name:'Zombie evolucionado',hp:60,sp:75,r:16,dps:12,pts:50,skin:'#9b7fd1',shirt:'#3b2a5c',desde:4,peso:2,
+    desc:'Roba cajas y usa lo que le toca: dispara, tira bombas, se cura o se teletransporta. Si lo eliminás, suelta la caja.'}
 };
+
+// ---------- Jefes (uno cada 5 oleadas, van rotando) ----------
+const JEFES=[
+  {id:'carnicero',name:'El Carnicero Gigante',hp:1400,sp:45,r:40,dps:40,pts:300,skin:'#5c8a4a',shirt:'#6b2d2d',
+    desc:'Enorme y lento. Se prepara y embiste en línea recta; de cerca da pisotones que te empujan y rompen el piso.'},
+  {id:'reina',name:'La Reina Ácida',hp:1000,sp:60,r:30,dps:20,pts:300,skin:'#9fd356',shirt:'#3d5a1e',
+    desc:'Escupe ácido que deja charcos que queman, y llama zombies para que la ayuden.'},
+  {id:'brujo',name:'El Brujo Teletransportador',hp:900,sp:70,r:26,dps:20,pts:300,skin:'#b39ddb',shirt:'#2a1745',
+    desc:'Aparece y desaparece cerca tuyo y tira granadas. Con poca vida se enoja y lo hace más rápido.'}
+];
+
 const AJUSTES={
   saitamaSegundos:15,      // cuánto dura el traje
   dobleAlcance:340,        // distancia máxima de cada salto del Doble Teleport
@@ -36,6 +89,13 @@ const AJUSTES={
   radarSegundos:35,        // batería del radar
   radarAlcance:1100,       // qué tan lejos ve el radar
   chalecoPuntos:60,        // daño que aguanta el chaleco antes de romperse
-  powerupCada:[16,26],     // cada cuántos segundos aparece un powerup (mínimo, máximo)
-  granadaDanio:90, minaDanio:110
+  clarividenciaSegundos:30,
+  velocidadSegundos:15, velocidadExtra:1.6,
+  powerupCada:[14,24],     // cada cuántos segundos aparece un powerup (mínimo, máximo)
+  granadaDanio:90, minaDanio:110, ataqueDanio:75,
+  jefeCada:5,              // cada cuántas oleadas aparece un jefe
+  marcasSegundos:45,       // cuánto duran los cráteres
+  quemaduraSegundos:6,     // cuánto tardan en apagarse las quemaduras del láser
+  manchaSegundos:25,       // manchas de zombies eliminados
+  acidoSegundos:5          // charcos de ácido de la Reina
 };

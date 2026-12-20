@@ -1,0 +1,218 @@
+// Motor del juego: estado, mapa actual, colisiones, sonido, marcas en el piso y el bucle de actualización.
+const cv=document.getElementById('cv'),cx=cv.getContext('2d');
+const $=id=>document.getElementById(id);
+const CELL=40,GW=W/CELL,GH=H/CELL;
+const R=(a,b)=>a+Math.random()*(b-a);
+
+/* ---------- mapa actual ---------- */
+let mapa=null,obs=[],mapaId='barrio';
+const cacheMapas={};
+const blocked=new Uint8Array(GW*GH),dist=new Int32Array(GW*GH),Q=new Int32Array(GW*GH);
+const hitsObs=(x,y,r=0)=>choca(obs,x,y,r);
+function usarMapa(id){
+  mapaId=id;
+  mapa=cacheMapas[id]||(cacheMapas[id]=crearMapa(id));
+  obs=mapa.obs;
+  for(let y=0;y<GH;y++)for(let x=0;x<GW;x++)blocked[y*GW+x]=hitsObs((x+.5)*CELL,(y+.5)*CELL,14)?1:0;
+  $('mp').textContent=MAPAS[id].nombre;
+}
+const enCinta=(x,y)=>mapa.belts.find(b=>x>b.x&&x<b.x+b.w&&y>b.y&&y<b.y+b.h);
+
+/* ---------- campo de persecución (los zombies esquivan obstáculos) ---------- */
+const cellOf=(x,y)=>Math.min(GH-1,Math.max(0,(y/CELL)|0))*GW+Math.min(GW-1,Math.max(0,(x/CELL)|0));
+function flow(){
+  dist.fill(-1);const s=cellOf(g.p.x,g.p.y);let h=0,t=0;Q[t++]=s;dist[s]=0;
+  while(h<t){const c=Q[h++],x=c%GW,y=(c/GW)|0;
+    if(x>0)visit(c-1,c);if(x<GW-1)visit(c+1,c);if(y>0)visit(c-GW,c);if(y<GH-1)visit(c+GW,c);}
+  function visit(n,c){if(!blocked[n]&&dist[n]<0){dist[n]=dist[c]+1;Q[t++]=n}}
+}
+
+function pushOut(o,r){
+  for(const b of obs){
+    const nx=Math.max(b.x,Math.min(o.x,b.x+b.w)),ny=Math.max(b.y,Math.min(o.y,b.y+b.h));
+    const dx=o.x-nx,dy=o.y-ny,d2=dx*dx+dy*dy;
+    if(d2>=r*r)continue;
+    if(d2===0){const l=o.x-b.x,rr=b.x+b.w-o.x,t=o.y-b.y,bt=b.y+b.h-o.y,mn=Math.min(l,rr,t,bt);
+      if(mn===l)o.x=b.x-r;else if(mn===rr)o.x=b.x+b.w+r;else if(mn===t)o.y=b.y-r;else o.y=b.y+b.h+r;}
+    else{const d=Math.sqrt(d2);o.x=nx+dx/d*r;o.y=ny+dy/d*r}
+  }
+  o.x=Math.max(r,Math.min(W-r,o.x));o.y=Math.max(r,Math.min(H-r,o.y));
+}
+function freeSpot(minD,maxD,r){
+  for(let i=0;i<120;i++){
+    const x=R(r,W-r),y=R(r,H-r),d=Math.hypot(x-g.p.x,y-g.p.y);
+    if(d>=minD&&d<=maxD&&!hitsObs(x,y,r))return{x,y};
+  }
+  for(let i=0;i<300;i++){const x=R(r,W-r),y=R(r,H-r);if(!hitsObs(x,y,r)&&Math.hypot(x-g.p.x,y-g.p.y)>minD*.6)return{x,y}}
+  return{...mapa.spawn};
+}
+function spotNear(x,y,rad,minD=0){
+  for(let i=0;i<60;i++){
+    const a=Math.random()*7,d=minD+Math.random()*(rad-minD),px=x+Math.cos(a)*d,py=y+Math.sin(a)*d;
+    if(px>30&&py>30&&px<W-30&&py<H-30&&!hitsObs(px,py,22))return{x:px,y:py};
+  }
+  return null;
+}
+// ¿Hay línea libre (sin paredes) entre dos puntos?
+function lineFree(x0,y0,x1,y1){
+  const n=Math.ceil(Math.hypot(x1-x0,y1-y0)/16);
+  for(let i=1;i<n;i++){const t=i/n;if(hitsObs(x0+(x1-x0)*t,y0+(y1-y0)*t,0))return false}
+  return true;
+}
+
+/* ---------- sonido ---------- */
+let ac=null;
+function snd(f,d=.08,type='square',v=.05,slide=0){
+  if(!ac)return;try{
+  const o=ac.createOscillator(),gn=ac.createGain(),t=ac.currentTime;
+  o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f*slide),t+d);
+  gn.gain.setValueAtTime(v,t);gn.gain.exponentialRampToValueAtTime(.0001,t+d);
+  o.connect(gn).connect(ac.destination);o.start(t);o.stop(t+d+.02)}catch(e){}
+}
+
+/* ---------- récords (uno por mapa) ---------- */
+const bests={};
+function bestOf(id){
+  if(bests[id]==null){let v=0;try{v=+localStorage.getItem('cajas_best_'+id)||0;if(id==='barrio')v=Math.max(v,+localStorage.getItem('cajas_best')||0)}catch(e){}bests[id]=v}
+  return bests[id];
+}
+function saveBest(id,v){bests[id]=v;try{localStorage.setItem('cajas_best_'+id,v)}catch(e){}}
+
+/* ---------- estado ---------- */
+let g;
+const mouse={sx:undefined,sy:undefined};
+function randItem(){const ks=Object.keys(ITEMS);let tot=0;for(const k of ks)tot+=ITEMS[k].w;let r=Math.random()*tot;for(const k of ks){r-=ITEMS[k].w;if(r<=0)return k}return ks[0]}
+// cada caja ya sabe qué tiene adentro (la clarividencia lo muestra)
+function newBox(pos,extra){return{x:pos.x,y:pos.y,t:Math.random()*6,vx:0,vy:0,fall:0,item:randItem(),...extra}}
+function newGame(){
+  const s=mapa.spawn;
+  g={p:{x:s.x,y:s.y,r:14,hp:100,ang:0,inv:0,cd:0,hurt:0,swing:0,walk:0,suit:0,armor:0,radar:0,clari:0,speed:0},
+     zs:[],boxes:[],proj:[],eproj:[],cars:[],fx:[],decals:[],nades:[],mines:[],strikes:[],planes:[],pus:[],
+     puT:R(...AJUSTES.powerupCada)*.6,bar:Array(10).fill(null),uses:Array(10).fill(0),sel:0,
+     wave:0,toSpawn:0,spawnT:0,boxT:3,between:null,score:0,boss:null,bossPending:false,
+     state:'play',paused:false,flowT:0,mx:s.x+100,my:s.y,down:false,dirty:true,tk:null,beam:null,
+     heli:null,heliT:R(8,14),shake:0};
+  for(let i=0;i<2;i++)g.boxes.push(newBox(freeSpot(120,320,22)));
+  flow();
+}
+
+function say(t){const m=$('msg');m.textContent=t;m.style.opacity=1;clearTimeout(say.t);say.t=setTimeout(()=>m.style.opacity=0,2200)}
+function banner(t){const b=$('banner');b.textContent=t;b.style.opacity=1;clearTimeout(banner.t);banner.t=setTimeout(()=>b.style.opacity=0,2000)}
+function splat(x,y,c,n=8){for(let i=0;i<n;i++){const a=Math.random()*7,s=R(40,180);g.fx.push({k:'p',x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,t:.5,c})}}
+
+// Marcas que quedan en el piso y se van borrando: cráteres, quemaduras, manchas, hollín y ácido
+function decal(k,x,y,r,max){
+  g.decals.push({k,x,y,r,t:max,max,a:Math.random()*7,s:Array.from({length:6},()=>Math.random())});
+  if(g.decals.length>260)g.decals.shift();
+}
+
+/* ---------- actualizar ---------- */
+function update(dt){
+  const p=g.p;
+  p.cd=Math.max(0,p.cd-dt);p.inv=Math.max(0,p.inv-dt);p.hurt=Math.max(0,p.hurt-dt);p.swing=Math.max(0,p.swing-dt);
+  g.shake=Math.max(0,g.shake-dt);
+  for(const [k,msg] of [['suit','Se terminó el Traje de Saitama'],['radar','Al radar se le acabó la batería'],['clari','Se terminó la clarividencia'],['speed','Se terminó la velocidad extra']])
+    if(p[k]>0){p[k]-=dt;if(p[k]<=0){p[k]=0;say(msg)}}
+  movePlayer(dt);
+  g.flowT-=dt;if(g.flowT<=0){flow();g.flowT=.25}
+  updateArmas(dt);
+  updatePowerups(dt);
+  updateOleadas(dt);
+  updateCajas(dt);
+  updateHeli(dt);
+  updateEnemigos(dt);
+  if(p.hp<=0){p.hp=0;gameOver();return}
+  updateFx(dt);
+}
+
+function movePlayer(dt){
+  const p=g.p,k=keys;
+  const mx=(k.KeyD?1:0)-(k.KeyA?1:0),my=(k.KeyS?1:0)-(k.KeyW?1:0);
+  const vel=210*(p.suit>0?1.2:1)*(p.speed>0?AJUSTES.velocidadExtra:1);
+  if(mx||my){
+    const l=Math.hypot(mx,my);p.x+=mx/l*vel*dt;p.y+=my/l*vel*dt;p.walk+=dt*12;
+    if(p.speed>0){g.haloT=(g.haloT||0)-dt;if(g.haloT<=0){g.haloT=.03;g.fx.push({k:'halo',x:p.x,y:p.y,t:.45})}}
+  }
+  const bp=enCinta(p.x,p.y);if(bp)p.x+=bp.dir*AJUSTES.cintaVelocidad*dt;
+  pushOut(p,p.r);
+  p.ang=Math.atan2(g.my-p.y,g.mx-p.x);
+}
+
+function updatePowerups(dt){
+  const p=g.p;
+  g.puT-=dt;
+  if(g.puT<=0){g.puT=R(...AJUSTES.powerupCada);if(g.pus.length<3)spawnPowerup(freeSpot(200,800,20))}
+  for(const u of [...g.pus]){
+    u.t+=dt;if(Math.hypot(u.x-p.x,u.y-p.y)>p.r+20)continue;
+    g.pus.splice(g.pus.indexOf(u),1);g.fx.push({k:'poof',x:u.x,y:u.y,t:.4,c:'#5ce1e6'});
+    snd(880,.1,'square',.05,1.5);setTimeout(()=>snd(1320,.15,'square',.05),90);
+    applyPowerup(u.k);
+  }
+}
+function spawnPowerup(pos,k){const ks=Object.keys(POWERUPS);g.pus.push({...pos,k:k||ks[Math.floor(Math.random()*ks.length)],t:0})}
+function applyPowerup(k){
+  const p=g.p;
+  if(k==='radar')p.radar=AJUSTES.radarSegundos;
+  else if(k==='chaleco')p.armor=AJUSTES.chalecoPuntos;
+  else if(k==='clarividencia')p.clari=AJUSTES.clarividenciaSegundos;
+  else if(k==='velocidad')p.speed=AJUSTES.velocidadSegundos;
+  say('¡'+POWERUPS[k].name+'! '+POWERUPS[k].corto);
+}
+
+// cajas (en La Fábrica salen de las máquinas por las cintas)
+function updateCajas(dt){
+  const cinta=AJUSTES.cintaVelocidad;
+  g.boxT-=dt;
+  if(g.boxT<=0){
+    g.boxT=R(4,7);
+    if(g.boxes.length<7){
+      if(mapa.belts.length&&Math.random()<.65){
+        const b=mapa.belts[Math.floor(Math.random()*mapa.belts.length)];
+        g.boxes.push(newBox({x:b.sx,y:b.y+b.h/2}));g.fx.push({k:'poof',x:b.sx,y:b.y+b.h/2,t:.35,c:'#f2c94c'});
+      }else g.boxes.push(newBox(freeSpot(150,750,22)));
+    }
+  }
+  for(const b of g.boxes){
+    b.t+=dt;if(b.fall>0)b.fall=Math.max(0,b.fall-dt);
+    if(b.held)continue;
+    const bt=enCinta(b.x,b.y);
+    if(bt){const nx=b.x+bt.dir*cinta*dt;if(nx>bt.x+14&&nx<bt.x+bt.w-14)b.x=nx}
+    if(b.vx||b.vy){
+      b.x+=b.vx*dt;b.y+=b.vy*dt;
+      if(Math.hypot(b.vx,b.vy)>250)for(const z of g.zs)if(Math.hypot(z.x-b.x,z.y-b.y)<z.r+18){hurtZ(z,30,b.vx*.5,b.vy*.5);b.vx*=-.3;b.vy*=-.3;break}
+      const ox=b.x,oy=b.y;pushOut(b,18);if(ox!==b.x||oy!==b.y){b.vx*=-.3;b.vy*=-.3}
+      b.vx*=Math.pow(.05,dt);b.vy*=Math.pow(.05,dt);if(Math.hypot(b.vx,b.vy)<10)b.vx=b.vy=0;
+    }
+  }
+}
+
+// helicóptero (La Trinchera)
+function updateHeli(dt){
+  if(!mapa.heli)return;
+  const p=g.p;
+  g.heliT-=dt;
+  if(!g.heli&&g.heliT<=0){
+    const dir=Math.random()<.5?1:-1,y=Math.max(150,Math.min(H-150,p.y+R(-250,250)));
+    g.heli={x:dir>0?-300:W+300,y,vx:dir*280,vy:R(-30,30),dropX:p.x+R(-250,250),dropped:false,rot:0,snd:0};
+  }
+  const h=g.heli;if(!h)return;
+  h.x+=h.vx*dt;h.y+=h.vy*dt;h.rot+=dt*30;h.snd-=dt;
+  if(h.snd<=0){h.snd=.13;const d=Math.hypot(h.x-p.x,h.y-p.y);if(d<1000)snd(55,.06,'square',.05*(1-d/1000))}
+  if(!h.dropped&&Math.abs(h.x-h.dropX)<20){
+    h.dropped=true;const pos=spotNear(h.x,h.y,260);
+    if(pos){g.boxes.push(newBox(pos,{fall:.7}));say('¡El helicóptero tiró una caja!')}
+  }
+  if(h.x<-400||h.x>W+400){g.heli=null;g.heliT=R(12,20)}
+}
+
+function updateFx(dt){
+  for(let i=g.fx.length-1;i>=0;i--){
+    const f=g.fx[i];f.t-=dt;
+    if(f.k==='fire'){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vx*=.93;f.vy*=.93;if(hitsObs(f.x,f.y,0)){f.vx=f.vy=0}}
+    else if(f.k==='p'){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vx*=.9;f.vy*=.9}
+    else if(f.k==='txt')f.y-=30*dt;
+    else if(f.k==='smoke'){f.y-=18*dt;f.r+=10*dt}
+    if(f.t<=0)g.fx.splice(i,1);
+  }
+  for(let i=g.decals.length-1;i>=0;i--){const d=g.decals[i];d.t-=dt;if(d.t<=0)g.decals.splice(i,1)}
+}

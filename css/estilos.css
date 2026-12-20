@@ -43,3 +43,16 @@ button.sec{background:#f2efe8;box-shadow:0 5px 0 #999}
 .slot u[hidden]{display:none}
 .slot u s{display:block;height:100%;width:100%}
 .slot i{bottom:9px}
+button.mini{font:600 14px Rubik,sans-serif;padding:6px 14px;min-height:36px;margin:0;box-shadow:0 3px 0 #a33c00}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:4px 0 10px}
+.tabs button{font:600 15px Rubik,sans-serif;padding:8px 14px;min-height:40px;margin:0;background:#f2efe8;box-shadow:0 3px 0 #999}
+.tabs button.on{background:var(--acc);box-shadow:0 3px 0 #a33c00}
+.nota{font-size:14px;opacity:.85}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;max-width:900px;margin:0 auto 10px;text-align:left}
+.card{display:flex;gap:12px;align-items:center;background:#ffffff12;border-radius:12px;padding:10px}
+.card canvas{width:72px;height:72px;flex:none;background:#0004;border-radius:10px}
+.card b{font:400 16px Bungee,Rubik,sans-serif;color:#ffd9a8}
+.card p{margin:2px 0 4px;font-size:14px;line-height:1.35;max-width:none}
+.card small{font-size:13px;color:#9fe3a8}
+#ov{align-items:start}
+#ovc{padding-block:10px}
