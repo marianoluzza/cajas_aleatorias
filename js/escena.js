@@ -65,7 +65,8 @@ class Escena extends Phaser.Scene{
   constructor(){super('juego')}
   preload(){
     for(const [k,f] of Object.entries(ASSETS.imagenes))this.load.image(k,f);
-    for(const [k,f] of Object.entries(ASSETS.sonidos))this.load.audio(k,f);
+    for(const [k,s] of Object.entries(ASSETS.sonidos))s.archivos.forEach((f,i)=>this.load.audio(k+'_'+i,f));
+    this.load.on('loaderror',f=>console.info('No se pudo cargar',f.src,'(se usa el dibujo o pitido de reemplazo)'));
   }
   create(){
     escena=this;

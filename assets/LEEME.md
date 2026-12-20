@@ -26,4 +26,6 @@ La imagen se estira al tamaño que ya tenía el dibujo, así que conviene que se
 | `heli`, `rotor` | Sombra del helicóptero | 380×60 y 270×270 |
 | `cinta` | Tramo de cinta transportadora (se repite) | 120×64 |
 
-Los sonidos todavía usan pitidos generados; el próximo paso es conectarlos con archivos de Kenney.
+## Sonidos
+
+Los sonidos son de Kenney (CC0) y están en `assets/sonidos/` (ver `CREDITOS.md`). En `assets/manifest.js` cada clave tiene sus archivos, el volumen y cada cuánto puede repetirse. Si una clave no tiene archivo, suena el pitido generado de antes.

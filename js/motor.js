@@ -70,6 +70,18 @@ function snd(f,d=.08,type='square',v=.05,slide=0){
   o.connect(gn).connect(ac.destination);o.start(t);o.stop(t+d+.02)}catch(e){}
 }
 
+// sonar('clave', ...pitido): toca un archivo de assets/manifest.js si está cargado; si no, el pitido generado
+const ultimoSonido={};
+function sonar(clave,...pitido){
+  const s=ASSETS.sonidos[clave];
+  if(s&&typeof escena!=='undefined'&&escena&&escena.cache.audio.exists(clave+'_0')){
+    const t=performance.now()/1000;if(s.cada&&t-(ultimoSonido[clave]||0)<s.cada)return;ultimoSonido[clave]=t;
+    try{escena.sound.play(clave+'_'+Math.floor(Math.random()*s.archivos.length),{volume:s.vol??.5,detune:R(-120,120)})}catch(e){}
+    return;
+  }
+  if(pitido.length)snd(...pitido);
+}
+
 /* ---------- récords (uno por mapa) ---------- */
 const bests={};
 function bestOf(id){
@@ -145,7 +157,7 @@ function updatePowerups(dt){
   for(const u of [...g.pus]){
     u.t+=dt;if(Math.hypot(u.x-p.x,u.y-p.y)>p.r+20)continue;
     g.pus.splice(g.pus.indexOf(u),1);g.fx.push({k:'poof',x:u.x,y:u.y,t:.4,c:'#5ce1e6'});
-    snd(880,.1,'square',.05,1.5);setTimeout(()=>snd(1320,.15,'square',.05),90);
+    if(ASSETS.sonidos.powerup&&escena?.cache.audio.exists('powerup_0'))sonar('powerup');else{snd(880,.1,'square',.05,1.5);setTimeout(()=>snd(1320,.15,'square',.05),90)}
     applyPowerup(u.k);
   }
 }

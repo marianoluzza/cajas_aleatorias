@@ -32,7 +32,7 @@ function showMenu(){
 function gameOver(){
   g.state='over';g.tk=null;g.beam=null;
   const nuevo=g.score>bestOf(mapaId);if(nuevo)saveBest(mapaId,g.score);
-  snd(200,.6,'sawtooth',.06,.25);
+  sonar('fin',200,.6,'sawtooth',.06,.25);
   showOv(`<h2>¡Te atraparon!</h2><p>${MAPAS[mapaId].nombre}: llegaste a la oleada <b>${g.wave}</b> con <b>${g.score}</b> puntos.</p>
     <p>${nuevo?'¡Nuevo récord!':'Récord: <b>'+bestOf(mapaId)+'</b>'}</p>
     <button id="go">Jugar de nuevo</button> <button id="menu" class="sec">Elegir mapa</button>`);
