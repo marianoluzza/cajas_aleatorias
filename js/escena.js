@@ -143,6 +143,7 @@ function render(sc,dt){
   cam.setScroll(sx,sy);
   const {gDecals:GD,gSombra:GS,gLow:GL,gHalo:GH,gFire:GF,gRayo:GR,gTop:GT,gMira:GM,gUI:GU}=sc;
   for(const G of [GD,GS,GL,GH,GF,GR,GT,GM,GU])G.clear();
+  if(mapa.rios.length)dibujarAgua(GD,GL,now);
 
   // marcas en el piso
   for(const d of g.decals){
@@ -381,6 +382,25 @@ function render(sc,dt){
   for(let i=ti;i<textos.length;i++)textos[i].setVisible(false);
 }
 
+// El Bosque: rayitas que corren con el agua de los ríos y ondas alrededor de quien está en el agua
+function dibujarAgua(GD,GL,now){
+  const V=AJUSTES.rioVelocidad;
+  GD.lineStyle(2,0xcfe8ff,.35);
+  for(const r of mapa.rios){
+    if(!r.segs){let acc=0;r.segs=[];for(let i=0;i<r.pts.length-1;i++){const a=r.pts[i],b=r.pts[i+1],l=Math.hypot(b.x-a.x,b.y-a.y);r.segs.push({a,ux:(b.x-a.x)/l,uy:(b.y-a.y)/l,l,acc});acc+=l}}
+    for(const [k,lado] of [[0,-.28],[17,0],[31,.28]])for(const s of r.segs){
+      let d=((now*V+k-s.acc)%46+46)%46;
+      for(;d<s.l;d+=46){
+        const x=s.a.x+s.ux*d-s.uy*lado*r.w,y=s.a.y+s.uy*d+s.ux*lado*r.w;
+        if(r.puentes.some(b=>Math.hypot(b.x-x,b.y-y)<b.r+6))continue;
+        GD.lineBetween(x,y,x+s.ux*12,y+s.uy*12);
+      }
+    }
+  }
+  const onda=(x,y,rr)=>{if(enLaguna(x,y)||corrienteEn(x,y))GL.lineStyle(2,0xcfe8ff,.55).strokeEllipse(x,y+4,rr*2.6+Math.sin(now*6)*2,rr*1.7)};
+  onda(g.p.x,g.p.y,g.p.r);
+  for(const z of g.zs)if(!z.d.vuela&&!z.bajo&&!z.parte)onda(z.x,z.y,z.r);
+}
 // Brazo del gusano: pozo, segmentos desde la base hasta la garra (se estira con z.ext) y la línea de aviso antes del golpe
 function dibujarBrazo(z,now){
   const {gLow:GL,gTop:GT,gMira:GM}=escena,k=.4+.6*z.sale,r=z.r*k,c=Math.cos(z.aa??z.ang),s=Math.sin(z.aa??z.ang);

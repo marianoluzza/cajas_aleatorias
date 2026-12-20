@@ -17,6 +17,16 @@ function usarMapa(id){
   $('mp').textContent=MAPAS[id].nombre;
 }
 const enCinta=(x,y)=>mapa.belts.find(b=>x>b.x&&x<b.x+b.w&&y>b.y&&y<b.y+b.h);
+// Agua de El Bosque: la corriente del río en (x,y) (null si no hay, o si es un puente) y si es laguna
+function corrienteEn(x,y){
+  for(const r of mapa.rios){
+    const s=segCercano(r.pts,x,y);if(s.d>=r.w/2)continue;
+    if(r.puentes.some(b=>Math.hypot(b.x-x,b.y-y)<b.r))return null;
+    return{vx:s.ux*AJUSTES.rioVelocidad,vy:s.uy*AJUSTES.rioVelocidad};
+  }
+  return null;
+}
+const enLaguna=(x,y)=>mapa.lagunas.some(l=>((x-l.x)/l.rx)**2+((y-l.y)/l.ry)**2<1);
 
 /* ---------- campo de persecución (los zombies esquivan obstáculos) ---------- */
 const cellOf=(x,y)=>Math.min(GH-1,Math.max(0,(y/CELL)|0))*GW+Math.min(GW-1,Math.max(0,(x/CELL)|0));
@@ -144,12 +154,13 @@ function update(dt){
 function movePlayer(dt){
   const p=g.p,k=keys;
   const mx=(k.KeyD?1:0)-(k.KeyA?1:0),my=(k.KeyS?1:0)-(k.KeyW?1:0);
-  const vel=210*(p.suit>0?1.2:1)*(p.speed>0?AJUSTES.velocidadExtra:1)*(g.spin>0&&g.bar[g.sel]==='minigun'?.55:1); // con la minigun girando caminás más lento
+  const vel=210*(p.suit>0?1.2:1)*(p.speed>0?AJUSTES.velocidadExtra:1)*(g.spin>0&&g.bar[g.sel]==='minigun'?.55:1)*(enLaguna(p.x,p.y)?AJUSTES.lagunaLento:1); // con la minigun girando o en una laguna caminás más lento
   if(mx||my){
     const l=Math.hypot(mx,my);p.x+=mx/l*vel*dt;p.y+=my/l*vel*dt;p.walk+=dt*12;
     if(p.speed>0){g.haloT=(g.haloT||0)-dt;if(g.haloT<=0){g.haloT=.03;g.fx.push({k:'halo',x:p.x,y:p.y,t:.45})}}
   }
   const bp=enCinta(p.x,p.y);if(bp)p.x+=bp.dir*AJUSTES.cintaVelocidad*dt;
+  const cr=corrienteEn(p.x,p.y);if(cr){p.x+=cr.vx*dt;p.y+=cr.vy*dt} // el río te lleva
   pushOut(p,p.r);
   p.ang=Math.atan2(g.my-p.y,g.mx-p.x);
 }
@@ -197,6 +208,7 @@ function updateCajas(dt){
     if(b.held)continue;
     const bt=enCinta(b.x,b.y);
     if(bt){const nx=b.x+bt.dir*cinta*dt;if(nx>bt.x+14&&nx<bt.x+bt.w-14)b.x=nx}
+    if(!b.fall){const cr=corrienteEn(b.x,b.y);if(cr){b.x+=cr.vx*.8*dt;b.y+=cr.vy*.8*dt;pushOut(b,18)}} // las cajas flotan río abajo
     if(b.vx||b.vy){
       b.x+=b.vx*dt;b.y+=b.vy*dt;
       if(Math.hypot(b.vx,b.vy)>250)for(const z of g.zs)if(Math.hypot(z.x-b.x,z.y-b.y)<z.r+18){hurtZ(z,30,b.vx*.5,b.vy*.5);b.vx*=-.3;b.vy*=-.3;break}

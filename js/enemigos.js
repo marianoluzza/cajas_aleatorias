@@ -655,6 +655,10 @@ function updateEnemigos(dt){
       const dx=tx-z.x,dy=ty-z.y,l=Math.hypot(dx,dy)||1,sp=z.sp*(r&&r.speedMul||1)*(z.fly>0?.2:1);
       vx=dx/l*sp;vy=dy/l*sp;z.ang=Math.atan2(dy,dx);
     }
+    if(!z.d.vuela&&!z.bajo&&!z.parte){ // agua de El Bosque: la laguna frena y el río arrastra
+      if(enLaguna(z.x,z.y)){vx*=AJUSTES.lagunaLento;vy*=AJUSTES.lagunaLento}
+      const cr=corrienteEn(z.x,z.y);if(cr){vx+=cr.vx;vy+=cr.vy}
+    }
     const ox=z.x,oy=z.y;
     z.ph+=dt*Math.hypot(vx,vy)/12;
     z.x+=(vx+z.kx)*dt;z.y+=(vy+z.ky)*dt;

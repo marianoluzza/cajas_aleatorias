@@ -116,6 +116,8 @@ const AJUSTES={
   dobleAlcance:340,        // distancia máxima de cada salto del Doble Teleport
   telequinesisAlcance:520, // hasta dónde llega la telequinesis
   cintaVelocidad:80,       // velocidad de las cintas de La Fábrica
+  rioVelocidad:90,         // corriente de los ríos de El Bosque (a favor vas más rápido, en contra más lento)
+  lagunaLento:.55,         // en las lagunas caminás a esta parte de tu velocidad
   radarSegundos:35,        // batería del radar
   radarAlcance:1100,       // qué tan lejos ve el radar
   chalecoPuntos:60,        // daño que aguanta el chaleco antes de romperse
