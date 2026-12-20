@@ -96,6 +96,6 @@ const AJUSTES={
   jefeCada:5,              // cada cuántas oleadas aparece un jefe
   marcasSegundos:45,       // cuánto duran los cráteres
   quemaduraSegundos:6,     // cuánto tardan en apagarse las quemaduras del láser
-  manchaSegundos:6,        // manchas de zombies eliminados (se borran del todo en el último tercio)
+  manchaSegundos:25,       // manchas de zombies eliminados
   acidoSegundos:5          // charcos de ácido de la Reina
 };

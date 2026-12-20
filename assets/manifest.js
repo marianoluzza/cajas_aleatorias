@@ -7,12 +7,12 @@ const ASSETS={
     // 'it_katana':'assets/img/it_katana.png',
     // 'jugador_normal':'assets/img/jugador_normal.png',
   },
-  // Sonidos: varios archivos por clave = elige uno al azar. vol = volumen (0 a 1). cada = segundos mínimos entre repeticiones.
+  // Sonidos: varios archivos por clave = elige uno al azar. vol = volumen (0 a 1). cada = segundos mínimos entre repeticiones. max = corta el sonido a esa cantidad de segundos.
   // Si falta un archivo (o se abre index.html con doble clic) suena el pitido generado de antes.
   sonidos:{
     explosion:{archivos:['assets/sonidos/explosionCrunch_000.ogg','assets/sonidos/explosionCrunch_001.ogg','assets/sonidos/explosionCrunch_002.ogg'],vol:0.7},
     pisoton:{archivos:['assets/sonidos/lowFrequency_explosion_000.ogg','assets/sonidos/impactBell_heavy_000.ogg'],vol:0.8},
-    fuego:{archivos:['assets/sonidos/thrusterFire_000.ogg','assets/sonidos/thrusterFire_001.ogg'],vol:0.35,cada:0.22},
+    fuego:{archivos:['assets/sonidos/thrusterFire_000.ogg','assets/sonidos/thrusterFire_001.ogg'],vol:.35,cada:.3,max:.45},
     laser:{archivos:['assets/sonidos/laserSmall_000.ogg','assets/sonidos/laserSmall_001.ogg','assets/sonidos/laserSmall_002.ogg'],vol:0.45},
     termico:{archivos:['assets/sonidos/laserLarge_000.ogg','assets/sonidos/laserLarge_002.ogg'],vol:0.3,cada:0.25},
     avion:{archivos:['assets/sonidos/spaceEngineLarge_000.ogg'],vol:0.5},
@@ -22,7 +22,7 @@ const ASSETS={
     traje:{archivos:['assets/sonidos/forceField_000.ogg'],vol:0.6},
     lanzar:{archivos:['assets/sonidos/cloth2.ogg','assets/sonidos/cloth3.ogg','assets/sonidos/cloth4.ogg'],vol:0.6},
     mina:{archivos:['assets/sonidos/impactTin_medium_000.ogg'],vol:0.5},
-    fiat:{archivos:['assets/sonidos/engineCircular_001.ogg'],vol:0.5},
+    fiat:{archivos:['assets/sonidos/engineCircular_001.ogg'],vol:.5,max:1.6},
     teleport:{archivos:['assets/sonidos/laserRetro_003.ogg','assets/sonidos/laserRetro_004.ogg'],vol:0.45},
     tk_agarrar:{archivos:['assets/sonidos/forceField_002.ogg'],vol:0.5},
     tk_soltar:{archivos:['assets/sonidos/forceField_003.ogg'],vol:0.5},
@@ -33,10 +33,10 @@ const ASSETS={
     gastado:{archivos:['assets/sonidos/error_004.ogg'],vol:0.4},
     barra_llena:{archivos:['assets/sonidos/error_002.ogg'],vol:0.4},
     chaleco_roto:{archivos:['assets/sonidos/glass_002.ogg','assets/sonidos/glass_004.ogg'],vol:0.6},
-    zombie_herido:{archivos:['assets/sonidos/slime_000.ogg','assets/sonidos/slime_001.ogg'],vol:0.35,cada:0.05},
+    zombie_herido:{archivos:['assets/sonidos/slime_000.ogg'],vol:.35,cada:.12,max:.35},
     golpe_jugador:{archivos:['assets/sonidos/impactSoft_medium_000.ogg','assets/sonidos/impactSoft_medium_001.ogg','assets/sonidos/impactSoft_medium_002.ogg'],vol:0.55,cada:0.25},
     tiro_zombie:{archivos:['assets/sonidos/laserSmall_003.ogg','assets/sonidos/laserSmall_004.ogg'],vol:0.35},
-    acido:{archivos:['assets/sonidos/slime_001.ogg'],vol:0.5},
+    acido:{archivos:['assets/sonidos/slime_000.ogg'],vol:.5},
     robo:{archivos:['assets/sonidos/glitch_002.ogg'],vol:0.5},
     oleada:{archivos:['assets/sonidos/jingles_NES00.ogg'],vol:0.4},
     jefe:{archivos:['assets/sonidos/jingles_STEEL00.ogg'],vol:0.55},

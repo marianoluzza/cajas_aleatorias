@@ -76,7 +76,11 @@ function sonar(clave,...pitido){
   const s=ASSETS.sonidos[clave];
   if(s&&typeof escena!=='undefined'&&escena&&escena.cache.audio.exists(clave+'_0')){
     const t=performance.now()/1000;if(s.cada&&t-(ultimoSonido[clave]||0)<s.cada)return;ultimoSonido[clave]=t;
-    try{escena.sound.play(clave+'_'+Math.floor(Math.random()*s.archivos.length),{volume:s.vol??.5,detune:R(-120,120)})}catch(e){}
+    try{
+      const so=escena.sound.add(clave+'_'+Math.floor(Math.random()*s.archivos.length));
+      so.once('complete',()=>so.destroy());so.play({volume:s.vol??.5,detune:R(-120,120)});
+      if(s.max)setTimeout(()=>{if(so.isPlaying){so.stop();so.destroy()}},s.max*1000);
+    }catch(e){}
     return;
   }
   if(pitido.length)snd(...pitido);
