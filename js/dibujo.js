@@ -108,6 +108,8 @@ function zombieSprite(c,z,x,y,ang,o={}){
   }
   if(z.boss&&d.id==='helicoptero'){heliSWAT(c,z,x,y,ang,o);return}
   if(z.boss&&d.id==='gusano'){gusanoCabeza(c,r,fl,x,y,ang);return}
+  if(z.boss&&d.id==='platillo'){platillo(c,r,fl,x,y);return}
+  if(z.t==='gris_psiquico'||z.t==='gris_rayo'){gris(c,z,x,y,ang,fl);return}
   if(z.t==='gusanito'){gusanito(c,z,x,y,ang,fl);return}
   if(z.t==='huevo'){huevoGusano(c,r,x,y,fl);return}
   if(z.boss&&d.id==='brujo'&&z.rage){c.fillStyle='#ff3b3b33';circ(c,x,y-lift,r*1.7)}
@@ -233,6 +235,36 @@ function huevoGusano(c,r,x,y,fl){
   c.fillStyle='#0003';c.beginPath();c.ellipse(3,5,r*.9,r*.6,0,0,7);c.fill();
   c.fillStyle=fl?'#fff':'#efe3c2';c.strokeStyle='#c9b98a';c.lineWidth=2;c.beginPath();c.ellipse(0,0,r*.85,r,0,0,7);c.fill();c.stroke();
   c.fillStyle='#9fd35699';for(const [px,py,rr] of [[-.3,-.4,.22],[.3,-.1,.18],[-.1,.35,.25],[.35,.5,.12]])circ(c,px*r,py*r,rr*r);
+  c.restore();
+}
+
+// Platillo volador visto desde arriba: disco plateado con luces en el borde y una cúpula con un gris adentro
+function platillo(c,r,fl,x=0,y=0){
+  c.save();c.translate(x,y);
+  c.fillStyle=fl?'#fff':'#6f7a86';circ(c,0,0,r);
+  c.fillStyle=fl?'#fff':'#aab4c0';circ(c,0,0,r*.9);
+  c.strokeStyle='#8a939e';c.lineWidth=2;c.beginPath();c.arc(0,0,r*.72,0,7);c.stroke();
+  for(let i=0;i<12;i++){const a=i/12*Math.PI*2;c.fillStyle=i%2?'#ffd23f':'#5ce1e6';circ(c,Math.cos(a)*r*.82,Math.sin(a)*r*.82,r*.07)}
+  c.strokeStyle='#8a939e';c.lineWidth=1.5;c.beginPath();for(let i=0;i<6;i++){const a=i/6*Math.PI*2;c.moveTo(Math.cos(a)*r*.48,Math.sin(a)*r*.48);c.lineTo(Math.cos(a)*r*.72,Math.sin(a)*r*.72)}c.stroke();
+  c.fillStyle=fl?'#fff':'#8fd3ffaa';circ(c,0,0,r*.46);
+  c.fillStyle='#b8bec6';circ(c,0,0,r*.22); // el piloto gris
+  c.fillStyle='#111';c.beginPath();c.ellipse(r*.1,-r*.08,r*.08,r*.045,-.5,0,7);c.fill();c.beginPath();c.ellipse(r*.1,r*.08,r*.08,r*.045,.5,0,7);c.fill();
+  c.fillStyle='#ffffff99';c.beginPath();c.ellipse(-r*.15,-r*.2,r*.14,r*.07,-.6,0,7);c.fill();
+  c.restore();
+}
+// Gris: flaquito, cabezón, ojos negros grandes. El psíquico tiene marcas violetas; el otro, un arma de energía.
+function gris(c,z,x,y,ang,fl){
+  const r=z.r,psi=z.t==='gris_psiquico',piel=fl?'#fff':'#b8bec6',sw=Math.sin(z.ph||0)*r*.25;
+  c.save();c.translate(x,y);
+  c.fillStyle='#0004';c.beginPath();c.ellipse(3,4,r*.9,r*.8,0,0,7);c.fill();
+  c.rotate(ang);
+  c.fillStyle=piel;c.beginPath();c.arc(r*.4+sw,-r*.62,r*.18,0,7);c.arc(r*.4-sw,r*.62,r*.18,0,7);c.fill(); // manitos
+  if(!psi){c.fillStyle='#2a2f38';c.fillRect(r*.45,r*.45,r*.85,r*.26);c.fillStyle='#5ce1e6';c.fillRect(r*1.2,r*.49,r*.18,r*.18)} // arma de energía
+  c.fillStyle=fl?'#fff':z.d.shirt;c.beginPath();c.ellipse(-r*.1,0,r*.38,r*.6,0,0,7);c.fill(); // cuerpo flaquito
+  c.fillStyle=piel;c.beginPath();c.ellipse(r*.15,0,r*.75,r*.68,0,0,7);c.fill(); // cabezota
+  if(psi){c.strokeStyle='#b98cff';c.lineWidth=1.5;c.beginPath();c.arc(-r*.1,0,r*.35,-1.2,1.2);c.stroke();c.beginPath();c.arc(-r*.25,0,r*.2,-1.2,1.2);c.stroke()}
+  c.fillStyle='#111';for(const sy of [-1,1]){c.beginPath();c.ellipse(r*.45,sy*r*.34,r*.13,r*.22,-sy*.6,0,7);c.fill()} // ojos almendrados grandes
+  c.fillStyle='#ffffffaa';for(const sy of [-1,1])circ(c,r*.5,sy*r*.28,1.5);
   c.restore();
 }
 

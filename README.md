@@ -28,7 +28,14 @@ Todo el detalle está en la pantalla de **Ayuda** del juego (tecla `H`), que se 
 - **Armas y objetos (18):** katana, pistola, pistola de energía, visor láser, escopeta, lanzallamas, minigun Vulcan, lanzacohetes Flashazo, granada, minas, C4 (con detonador), ataque aéreo, piedra de teleport, doble teleport, telequinesis, traje de Saitama, zanahoria y auto Fiat. Las armas se gastan (barrita en cada espacio).
 - **Powerups (4):** radar, chaleco antibalas, clarividencia (ves qué hay en las cajas) y velocidad extra (rastro de luz). Aparecen en el mapa y se agarran pasando por encima.
 - **Enemigos (6):** común, corredor, lobo (salta), grandote, SWAT (blindado contra disparos y explosiones) y evolucionado (roba cajas y usa lo que le toca).
-- **Jefes (cada 5 oleadas):** El Carnicero Gigante (embiste y da pisotones), La Reina Ácida (escupe ácido y llama refuerzos) y El Brujo Teletransportador (aparece cerca y tira granadas; se enoja con poca vida) y El Helicóptero SWAT (vuela sobre las paredes, te apunta con una mira láser antes de cada ráfaga, cohetes incendiarios y baja zombies SWAT por la soga) y El Súper Evolucionado (cabezón con gafas: usa varias armas una tras otra y se trae las cajas con la mente) y El Gusano Gigante (anda bajo tierra, saca brazos del piso, asoma la cabeza para escupir ácido y pone huevos de gusanos mutantes).
+- **Jefes (cada 3 oleadas, van rotando):**
+  - El Carnicero Gigante: embiste y da pisotones.
+  - La Reina Ácida: escupe ácido y llama refuerzos.
+  - El Brujo Teletransportador: aparece cerca y tira granadas; se enoja con poca vida.
+  - El Helicóptero SWAT: vuela sobre las paredes, te apunta con una mira láser antes de cada ráfaga, tira cohetes incendiarios y baja zombies SWAT por la soga.
+  - El Súper Evolucionado: cabezón con gafas; usa varias armas una tras otra y se trae las cajas con la mente.
+  - El Gusano Gigante: anda bajo tierra, saca brazos del piso que te buscan o te tiran terrones, asoma la cabeza para escupir ácido y pone huevos de gusanos mutantes.
+  - El Platillo Volador: junta energía y dispara un rayo que te sigue; baja grises psíquicos y grises con armas de energía.
 - **Marcas que quedan:** cráteres de explosiones, quemaduras del láser que se van apagando, hollín del lanzallamas, manchas de zombies y charcos de ácido.
 
 ## Modo prueba
@@ -52,7 +59,7 @@ El panel en realidad arma parámetros en la dirección del juego, que también s
 
 Se pueden juntar con `&`: `http://localhost:8080/?mapa=trinchera&jefe=helicoptero&dios&armas=minigun&infinito`
 
-Nombres: jefes `carnicero`, `reina`, `brujo`, `helicoptero`, `super`, `gusano`; mapas `barrio`, `fabrica`, `trinchera`; zombies `comun`, `corredor`, `lobo`, `grandote`, `swat`, `evolucionado`, `gusanito`, `huevo`; powerups `radar`, `chaleco`, `clarividencia`, `velocidad`. Las armas son las claves de `ITEMS` en `js/config.js`. Si un nombre está mal escrito, avisa en pantalla y la consola del navegador (F12) muestra la lista.
+Nombres: jefes `carnicero`, `reina`, `brujo`, `helicoptero`, `super`, `gusano`, `platillo`; mapas `barrio`, `fabrica`, `trinchera`; zombies `comun`, `corredor`, `lobo`, `grandote`, `swat`, `evolucionado`, `gusanito`, `huevo`, `gris_psiquico`, `gris_rayo`; powerups `radar`, `chaleco`, `clarividencia`, `velocidad`. Las armas son las claves de `ITEMS` en `js/config.js`. Si un nombre está mal escrito, avisa en pantalla y la consola del navegador (F12) muestra la lista.
 
 ## Archivos
 

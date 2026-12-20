@@ -422,6 +422,64 @@ const HABILIDADES={
     }
     return{stop:true};
   },
+  platillo(z,dt,d){ // flota alrededor tuyo, junta energía, dispara un rayo que te sigue y baja grises
+    const p=g.p;
+    if(z.estado===undefined){z.estado='vuela';z.vx=z.vy=0;z.cd=2.5;z.cd2=7;z.orb=Math.atan2(z.y-p.y,z.x-p.x);z.sentido=1;z.aa=0}
+    if(!z.rage&&z.hp<z.max/3){z.rage=true;banner('¡El platillo está sobrecargado!');sonar('brujo_enojado',120,.6,'sawtooth',.08,2)}
+    const ap=z.rage?1.4:1,haciaVos=Math.atan2(p.y-z.y,p.x-z.x);
+    z.snd=(z.snd||0)-dt;if(z.snd<=0){z.snd=.45;if(d<900)snd(140+Math.sin(performance.now()/300)*30,.45,'sine',.025*(1-d/900))} // zumbido
+    let quieto=false;
+    if(z.estado==='vuela'){
+      z.cd-=dt*ap;z.cd2-=dt*ap;
+      if(z.cd<=0&&d<700){z.estado='carga';z.st=z.rage?1.1:1.5;z.aa=haciaVos;sonar('termico',200,1.2,'sine',.03,4)}
+      else if(z.cd2<=0&&g.zs.filter(o=>o.t.startsWith('gris')).length<(z.rage?8:6)){z.estado='baja';z.st=1.6;z.bajados=0;say('¡El platillo baja grises!')}
+    }else if(z.estado==='carga'){ // junta energía: quieto, apuntando
+      quieto=true;z.st-=dt;if(z.st>.6)z.aa=girar(z.aa,haciaVos,2*dt); // los últimos 0,6 s la mira queda trabada
+      if(Math.random()<dt*30){const a=Math.random()*7,r=R(50,90);g.fx.push({k:'p',x:z.x+Math.cos(a)*r,y:z.y+Math.sin(a)*r,vx:-Math.cos(a)*r*3,vy:-Math.sin(a)*r*3,t:.3,c:'#5ce1e6'})}
+      if(z.st<=0){z.estado='rayo';z.st=z.rage?1.9:1.5}
+    }else if(z.estado==='rayo'){ // el rayo te va siguiendo despacio (más lento de lo que corrés)
+      quieto=true;z.st-=dt;z.aa=girar(z.aa,haciaVos,(z.rage?.55:.42)*dt);
+      const c=Math.cos(z.aa),s=Math.sin(z.aa);let L=z.r+40;while(L<900&&!hitsObs(z.x+c*L,z.y+s*L,2))L+=8;
+      z.rayo={x0:z.x+c*z.r*.3,y0:z.y+s*z.r*.3,x1:z.x+c*L,y1:z.y+s*L};z.rayoAncho=18;
+      const t=Math.max(0,Math.min(L,(p.x-z.x)*c+(p.y-z.y)*s));
+      if(Math.hypot(z.x+c*t-p.x,z.y+s*t-p.y)<p.r+9){damagePlayer(18*dt);p.x+=c*120*dt;p.y+=s*120*dt;pushOut(p,p.r)}
+      if(Math.random()<dt*15)decal('quemadura',z.rayo.x1+R(-6,6),z.rayo.y1+R(-6,6),R(8,12),AJUSTES.quemaduraSegundos);
+      z.s2=(z.s2||0)-dt;if(z.s2<=0){z.s2=.08;sonar('termico',R(200,240),.09,'sawtooth',.02)}
+      if(z.st<=0){z.rayo=null;z.estado='vuela';z.cd=z.rage?3:4.5}
+    }else if(z.estado==='baja'){ // haz de luz: aparecen grises abajo
+      quieto=true;z.st-=dt;
+      if(z.bajados<(z.rage?3:2)&&z.st<1.3-z.bajados*.4){
+        const pos=spotNear(z.x,z.y,90,20);
+        if(pos){const t=Math.random()<.5?'gris_psiquico':'gris_rayo';g.zs.push(makeZombie(t,pos,{hp:ZT[t].hp,max:ZT[t].hp}));g.fx.push({k:'poof',x:pos.x,y:pos.y,t:.5,c:'#9dffb0'});sonar('teleport',500,.2,'sine',.06,.3)}
+        z.bajados++;
+      }
+      if(z.st<=0){z.estado='vuela';z.cd2=z.rage?9:13}
+    }
+    // da vueltas alrededor tuyo meneándose
+    z.orb+=dt*.45*z.sentido;if(Math.random()<dt*.1)z.sentido*=-1;
+    const tx=Math.max(60,Math.min(W-60,p.x+Math.cos(z.orb)*300)),ty=Math.max(60,Math.min(H-60,p.y+Math.sin(z.orb)*300));
+    const dx=tx-z.x,dy=ty-z.y,l=Math.hypot(dx,dy)||1,v=quieto?0:Math.min(z.sp*(z.rage?1.3:1),l*2.5),k=Math.min(1,dt*2.5);
+    z.vx+=(dx/l*v-z.vx)*k;z.vy+=(dy/l*v-z.vy)*k;
+    return{vx:z.vx,vy:z.vy,ang:z.aa};
+  },
+  gris_psiquico(z,dt,d){ // te agarra con la mente y te arrastra hacia él
+    const p=g.p;z.cd-=dt;
+    if(z.tk>0){
+      z.tk-=dt;
+      if(d>z.r+p.r+6){const a=Math.atan2(z.y-p.y,z.x-p.x);p.x+=Math.cos(a)*300*dt;p.y+=Math.sin(a)*300*dt;pushOut(p,p.r)}
+      if(z.tk<=0)z.cd=R(3,4.5);
+      return{stop:true};
+    }
+    const ve=d<420&&lineFree(z.x,z.y,p.x,p.y);
+    if(ve&&d>90&&z.cd<=0){z.tk=.8;sonar('tk_agarrar',400,.3,'sine',.05,2);return{stop:true}}
+    return ve&&d<200?{stop:true}:null;
+  },
+  gris_rayo(z,dt,d){ // se queda lejos y tira ráfagas de rayitos
+    const p=g.p,ve=d<600&&lineFree(z.x,z.y,p.x,p.y);z.cd-=dt;
+    if(ve&&z.cd<=0){enemyShot(z,'rayito',700,4,'#5ce1e6',4,.1,800);sonar('laser',1400,.15,'sine',.04,.3);z.rafaga=(z.rafaga||0)+1;if(z.rafaga>=3){z.rafaga=0;z.cd=R(2.6,3.4)}else z.cd=.25}
+    if(ve&&d<220){const a=Math.atan2(z.y-p.y,z.x-p.x);return{vx:Math.cos(a)*z.sp*.7,vy:Math.sin(a)*z.sp*.7}} // se aleja
+    return ve&&d<380?{stop:true}:null;
+  },
   carnicero(z,dt,d){
     const p=g.p;
     if(z.state==='carga'){z.st-=dt;z.flash=Math.floor(z.st*10)%2?.05:0;if(z.st<=0){z.state='embiste';z.st=.9;z.hitP=false;const a=Math.atan2(p.y-z.y,p.x-z.x);z.lvx=Math.cos(a)*560;z.lvy=Math.sin(a)*560;sonar('carga',90,.6,'sawtooth',.08,.4)}return{stop:true}}

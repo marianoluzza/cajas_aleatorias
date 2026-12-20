@@ -78,13 +78,17 @@ const ZT={
   evolucionado:{name:'Zombie evolucionado',hp:60,sp:75,r:16,dps:12,pts:50,skin:'#9b7fd1',shirt:'#3b2a5c',desde:4,peso:2,
     desc:'Roba cajas y usa de verdad lo que le toca: pistola, escopeta, láser, lanzallamas, katana, minas, Fiat, telequinesis... Cuando lo gasta, va por otra caja. Si lo eliminás, suelta la caja.'},
   // refuerzo = no salen en las oleadas: los pone El Gusano Gigante
-  gusanito:{name:'Gusano mutante',hp:18,sp:105,r:11,dps:8,pts:10,skin:'#d98c95',shirt:'#a8505e',desde:25,peso:0,refuerzo:true,
+  gusanito:{name:'Gusano mutante',hp:18,sp:105,r:11,dps:8,pts:10,skin:'#d98c95',shirt:'#a8505e',desde:25,peso:0,refuerzo:true,de:'El Gusano Gigante',
     desc:'Sale de los huevos del Gusano Gigante. Chiquito y rápido, viene en grupo. Si rompés los huevos antes, no nacen.'},
   huevo:{name:'Huevo de gusano',hp:20,sp:0,r:13,dps:0,pts:5,skin:'#efe3c2',shirt:'#c9b98a',desde:25,peso:0,refuerzo:true,oculto:true,
-    desc:'Lo pone El Gusano Gigante. Al rato se abre y salen dos gusanos mutantes.'}
+    desc:'Lo pone El Gusano Gigante. Al rato se abre y salen dos gusanos mutantes.'},
+  gris_psiquico:{name:'Gris psíquico',hp:30,sp:70,r:15,dps:6,pts:20,skin:'#b8bec6',shirt:'#8a919b',desde:99,peso:0,refuerzo:true,de:'El Platillo Volador',
+    desc:'Extraterrestre flaquito y cabezón. Te agarra con la mente y te arrastra hacia él.'},
+  gris_rayo:{name:'Gris con arma de energía',hp:26,sp:75,r:15,dps:6,pts:20,skin:'#b8bec6',shirt:'#6f7a86',desde:99,peso:0,refuerzo:true,de:'El Platillo Volador',
+    desc:'Extraterrestre flaquito y cabezón. Se queda lejos y te tira ráfagas de rayitos de energía.'}
 };
 
-// ---------- Jefes (uno cada 5 oleadas, van rotando) ----------
+// ---------- Jefes (uno cada 3 oleadas, van rotando) ----------
 const JEFES=[
   {id:'carnicero',name:'El Carnicero Gigante',hp:1400,sp:45,r:40,dps:40,pts:300,skin:'#5c8a4a',shirt:'#6b2d2d',
     desc:'Enorme y lento. Se prepara y embiste en línea recta; de cerca da pisotones que te empujan y rompen el piso.'},
@@ -98,7 +102,9 @@ const JEFES=[
   {id:'super',name:'El Súper Evolucionado',hp:1200,sp:72,r:28,dps:25,pts:400,skin:'#9b7fd1',shirt:'#3b2a5c',enojo:'¡cerebro a full!',
     desc:'Un evolucionado con un cerebro gigante y gafas. Arranca con dos armas y con la mente se trae las cajas de lejos: junta hasta cuatro y las va usando una tras otra. Con media vida piensa más rápido. Si lo derrotás, suelta todo lo que juntó.'},
   {id:'gusano',name:'El Gusano Gigante',hp:1700,sp:150,r:34,dps:30,pts:400,skin:'#c97b84',shirt:'#8e4a56',enojo:'¡furioso!',
-    desc:'Anda bajo tierra removiendo el piso, y ahí no le podés pegar. Saca brazos del suelo (el piso se agrieta antes) que se estiran para agarrarte, y si te alejás te tiran terrones: cuando se echan para atrás, esquivá y pegales. Cada tanto asoma la cabeza y escupe ácido, y pone huevos de donde salen gusanos mutantes.'}
+    desc:'Anda bajo tierra removiendo el piso, y ahí no le podés pegar. Saca brazos del suelo (el piso se agrieta antes) que se estiran para agarrarte, y si te alejás te tiran terrones: cuando se echan para atrás, esquivá y pegales. Cada tanto asoma la cabeza y escupe ácido, y pone huevos de donde salen gusanos mutantes.'},
+  {id:'platillo',name:'El Platillo Volador',hp:1500,sp:150,r:40,dps:0,pts:450,skin:'#aab4c0',shirt:'#6f7a86',vuela:true,enojo:'¡sobrecargado!',chispas:'#5ce1e6',
+    desc:'Flota sobre las paredes. Se queda quieto juntando energía y dispara un rayo como el visor láser que te va siguiendo: ¡corré, que es más lento que vos! También baja grises con un haz de luz.'}
 ];
 
 const AJUSTES={
@@ -115,7 +121,7 @@ const AJUSTES={
   granadaDanio:90, minaDanio:110, ataqueDanio:75,
   c4Danio:220, c4Radio:170,  // la explosión del C4 (también te lastima si estás cerca)
   coheteDanio:70, fuegoSegundos:4, // cohetes del Flashazo y cuánto dura el fuego que dejan
-  jefeCada:5,              // cada cuántas oleadas aparece un jefe
+  jefeCada:3,              // cada cuántas oleadas aparece un jefe
   marcasSegundos:45,       // cuánto duran los cráteres
   quemaduraSegundos:6,     // cuánto tardan en apagarse las marcas del visor láser
   manchaSegundos:25,       // manchas de zombies eliminados

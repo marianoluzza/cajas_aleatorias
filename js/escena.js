@@ -18,7 +18,7 @@ function crearTexturas(sc){
   for(const [t,d] of Object.entries(ZT))texturaProvisoria(sc,'z_'+t,d.r*5,d.r*5,c=>zombieSprite(c,{t,d,r:d.r},0,0,0,{preview:true}));
   for(const d of JEFES)texturaProvisoria(sc,'jefe_'+d.id,d.r*5,d.r*5,c=>zombieSprite(c,{t:'jefe',boss:true,d,r:d.r},0,0,0,{preview:true}));
   texturaProvisoria(sc,'z_brazo',110,110,c=>brazoGusano(c,BRAZO_GUSANO.r));
-  for(const d of JEFES)if(d.vuela)texturaProvisoria(sc,'rotor_jefe',d.r*4.4,d.r*4.4,c=>rotorJefe(c,d.r*2.2));
+  for(const d of JEFES)if(d.id==='helicoptero')texturaProvisoria(sc,'rotor_jefe',d.r*4.4,d.r*4.4,c=>rotorJefe(c,d.r*2.2));
   for(const m of ['normal','chaleco','saitama'])texturaProvisoria(sc,'jugador_'+m,70,70,c=>jugadorSprite(c,m,14));
   texturaProvisoria(sc,'katana_mano',100,16,c=>{c.fillStyle='#dfe7ee';c.fillRect(14,-2,34,4);c.fillStyle='#c9a227';c.fillRect(12,-5,3,10);c.fillStyle='#2a2a2a';c.fillRect(4,-2,8,4)});
   texturaProvisoria(sc,'auto',80,44,c=>car(c,0,0,0,1.15));
@@ -208,7 +208,7 @@ function render(sc,dt){
     const key=z.boss?'jefe_'+z.d.id:'z_'+z.t,lift=z.held?14:0,vuela=z.d.vuela;
     if(vuela){ // sombra lejos en el piso, aspas girando y la soga cuando baja SWAT
       const sh=spr('zsombra',z,key,9);sh.setPosition(z.x+40,z.y+60).setRotation(z.ang).setAlpha(.3);tam(sh,key,.9);tinte(sh,0x000000,true);
-      const ro=spr('zrotor',z,'rotor_jefe',17.1);ro.setPosition(z.x,z.y).setRotation(now*28);tam(ro,'rotor_jefe');
+      if(z.d.id==='helicoptero'){const ro=spr('zrotor',z,'rotor_jefe',17.1);ro.setPosition(z.x,z.y).setRotation(now*28);tam(ro,'rotor_jefe')}
       if(z.apunta>0){ // mira láser de la ametralladora: titila cada vez más rápido y al final queda fija
         const c=Math.cos(z.aa),sn=Math.sin(z.aa);let L=z.r+50;while(L<700&&!hitsObs(z.x+c*L,z.y+sn*L,2))L+=8;
         const fija=z.apunta<=.25,on=fija||Math.floor(now*(4+(1.5-z.apunta)*14))%2===0;
@@ -243,7 +243,17 @@ function render(sc,dt){
     if(z.burn>0)for(let i=0;i<3;i++)GT.fillStyle(i%2?0xff9f1c:0xffd23f,.8).fillCircle(z.x+R(-z.r*.6,z.r*.6),z.y+R(-z.r*.6,z.r*.6)-4,R(3,7));
     // zombie evolucionado usando lo que robó
     if(z.item==='laserrojo')visor(z.x,z.y-lift,z.ang,z.r,!!z.rayo);
-    if(!z.held&&z.rayo)rayoOjos(z.rayo,10);
+    if(z.boss&&z.d.id==='platillo'){ // el platillo gira; al juntar energía crece una bola debajo y una línea fina te apunta
+      s.setRotation(now*1.6);pools.zsombra?.get(z)?.setRotation(now*1.6);
+      if(z.estado==='carga'){
+        const k=1-Math.max(0,z.st)/1.5,c=Math.cos(z.aa),sn=Math.sin(z.aa);
+        GH.fillStyle(0x5ce1e6,.35).fillCircle(z.x,z.y,10+k*30+Math.sin(now*40)*3);GH.fillStyle(0xffffff,.8).fillCircle(z.x,z.y,4+k*12);
+        GM.lineStyle(z.st<=.6?4:2,0x5ce1e6,z.st<=.6?1:.7).lineBetween(z.x,z.y,z.x+c*700,z.y+sn*700);
+      }
+      if(z.estado==='baja'){GL.fillStyle(0x9dffb0,.18+Math.sin(now*12)*.06).fillCircle(z.x,z.y,95);GL.lineStyle(2,0x9dffb0,.5).strokeCircle(z.x,z.y,95)}
+    }
+    if(!z.held&&z.rayo)rayoOjos(z.rayo,z.rayoAncho||10);
+    if(z.t==='gris_psiquico'){GH.fillStyle(0xb98cff,.18+Math.sin(now*6)*.08).fillCircle(z.x,z.y,z.r*1.6)}
     if(!z.held&&z.tk>0){
       GT.lineStyle(3,0xb98cff,.6+Math.sin(now*30)*.3);GT.beginPath();GT.moveTo(z.x,z.y);
       for(let i=1;i<=8;i++){const t=i/8;GT.lineTo(z.x+(p.x-z.x)*t+R(-5,5),z.y+(p.y-z.y)*t+R(-5,5))}
