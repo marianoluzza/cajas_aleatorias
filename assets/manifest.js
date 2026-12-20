@@ -10,6 +10,8 @@ const ASSETS={
   // Sonidos: varios archivos por clave = elige uno al azar. vol = volumen (0 a 1). cada = segundos mínimos entre repeticiones. max = corta el sonido a esa cantidad de segundos.
   // Si falta un archivo (o se abre index.html con doble clic) suena el pitido generado de antes.
   sonidos:{
+    pistola:{archivos:['assets/sonidos/disparo_1911_a.ogg','assets/sonidos/disparo_1911_b.ogg','assets/sonidos/disparo_walther.ogg'],vol:.35},
+    escopeta:{archivos:['assets/sonidos/escopeta_nova_a.ogg','assets/sonidos/escopeta_nova_b.ogg','assets/sonidos/escopeta_mossberg.ogg'],vol:.45},
     explosion:{archivos:['assets/sonidos/explosionCrunch_000.ogg','assets/sonidos/explosionCrunch_001.ogg','assets/sonidos/explosionCrunch_002.ogg'],vol:0.7},
     pisoton:{archivos:['assets/sonidos/lowFrequency_explosion_000.ogg','assets/sonidos/impactBell_heavy_000.ogg'],vol:0.8},
     fuego:{archivos:['assets/sonidos/thrusterFire_000.ogg','assets/sonidos/thrusterFire_001.ogg'],vol:.35,cada:.3,max:.45},
