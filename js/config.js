@@ -1,15 +1,27 @@
 // Configuración del juego: acá se pueden ajustar objetos y zombies.
 // w = qué tan seguido sale el objeto en las cajas (más alto = más seguido)
-// usos = cuántas veces se puede usar antes de que se gaste
-// hp = vida, sp = velocidad, r = tamaño, dps = daño por segundo, pts = puntos
+// usos = durabilidad: golpes, balas, segundos de combustible, etc. Cuando llega a 0 el objeto se gasta.
+// auto = se sigue usando mientras mantenés apretado el clic
+// fin = mensaje cuando se gasta
 const ITEMS={
-  katana:{name:'Katana',w:28},
-  piedra:{name:'Piedra de teleport',w:24},
-  zanahoria:{name:'Zanahoria',w:24},
-  fiat:{name:'Auto Fiat',w:13},
-  doble:{name:'Doble Teleport',w:14,usos:2},
-  telequinesis:{name:'Telequinesis',w:14,usos:3},
-  saitama:{name:'Traje de Saitama',w:9}
+  katana:{name:'Katana',w:18,usos:30,auto:true,fin:'¡Se rompió la katana!'},
+  pistola:{name:'Pistola',w:16,usos:15,auto:true,fin:'Pistola sin balas'},
+  laser:{name:'Pistola de energía',w:9,usos:8,auto:true,fin:'Pistola de energía sin batería'},
+  escopeta:{name:'Escopeta',w:10,usos:6,auto:true,fin:'Escopeta sin cartuchos'},
+  lanzallamas:{name:'Lanzallamas',w:9,usos:6,auto:true,barra:true,fin:'Lanzallamas sin combustible'},
+  granada:{name:'Granada',w:12},
+  minas:{name:'Minas',w:10,usos:3,fin:'No quedan minas'},
+  piedra:{name:'Piedra de teleport',w:14},
+  zanahoria:{name:'Zanahoria',w:16},
+  fiat:{name:'Auto Fiat',w:8},
+  doble:{name:'Doble Teleport',w:9,usos:2},
+  telequinesis:{name:'Telequinesis',w:9,usos:3},
+  saitama:{name:'Traje de Saitama',w:6}
+};
+// Powerups: aparecen sueltos en el mapa, se agarran caminando encima y no ocupan la barra
+const POWERUPS={
+  radar:{name:'Radar'},
+  chaleco:{name:'Chaleco antibalas'}
 };
 const ZT={
   comun:{hp:30,sp:68,r:15,dps:14,pts:10,skin:'#7fb069',shirt:'#5a4a6b'},
@@ -20,5 +32,10 @@ const AJUSTES={
   saitamaSegundos:15,      // cuánto dura el traje
   dobleAlcance:340,        // distancia máxima de cada salto del Doble Teleport
   telequinesisAlcance:520, // hasta dónde llega la telequinesis
-  cintaVelocidad:80        // velocidad de las cintas de La Fábrica
+  cintaVelocidad:80,       // velocidad de las cintas de La Fábrica
+  radarSegundos:35,        // batería del radar
+  radarAlcance:1100,       // qué tan lejos ve el radar
+  chalecoPuntos:60,        // daño que aguanta el chaleco antes de romperse
+  powerupCada:[16,26],     // cada cuántos segundos aparece un powerup (mínimo, máximo)
+  granadaDanio:90, minaDanio:110
 };

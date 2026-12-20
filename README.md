@@ -25,15 +25,30 @@ Abrí `index.html` con doble clic en cualquier navegador. No hace falta instalar
 
 ## Objetos
 
-| Objeto | Clic | F |
-|---|---|---|
-| Katana | Corte (mantené apretado) | La tirás |
-| Piedra de teleport | La tirás y aparecés donde cae | Igual |
-| Doble Teleport | Salto instantáneo hacia el mouse, 2 usos | Igual |
-| Telequinesis | Mantené el clic sobre un zombie o caja, arrastralo y soltalo para lanzarlo (3 usos) | La soltás |
-| Traje de Saitama | Te lo ponés 15 s: con la mano vacía, piñas de un golpe | Igual |
-| Zanahoria | La comés (+25 de vida) | La tirás |
-| Auto Fiat | Sale a toda velocidad atropellando zombies | Igual |
+Las armas se gastan: cada espacio de la barra muestra una barrita con lo que queda (golpes, balas, combustible). Cuando se agota desaparece, así que hay que seguir buscando cajas.
+
+| Objeto | Durabilidad | Clic | F |
+|---|---|---|---|
+| Katana | 30 golpes | Corte (mantené apretado) | La tirás |
+| Pistola | 15 balas | Dispara (mantené apretado) | La soltás |
+| Pistola de energía | 8 disparos | Rayo que atraviesa a todos los zombies en línea | La soltás |
+| Escopeta | 6 cartuchos | 7 perdigones en abanico, corto alcance | La soltás |
+| Lanzallamas | 6 s de combustible | Fuego mientras mantenés; los zombies siguen ardiendo | Lo soltás |
+| Granada | 1 | La tirás hacia el mouse; explota al rato | Igual |
+| Minas | 3 | La dejás en el piso; explota cuando la pisa un zombie | Igual |
+| Piedra de teleport | 1 | La tirás y aparecés donde cae | Igual |
+| Doble Teleport | 2 saltos | Salto instantáneo hacia el mouse | Igual |
+| Telequinesis | 3 agarres | Mantené el clic sobre un zombie o caja, arrastralo y soltalo | La soltás |
+| Traje de Saitama | 15 s | Con la mano vacía, piñas de un golpe | Igual |
+| Zanahoria | 1 | La comés (+25 de vida) | La tirás |
+| Auto Fiat | 1 | Sale a toda velocidad atropellando zombies | Igual |
+
+## Powerups
+
+No van en la barra: aparecen brillando en el mapa y se agarran pasando por encima.
+
+- **Radar:** pantallita arriba a la derecha con zombies (rojo), cajas (amarillo) y powerups (celeste). Tiene batería de 35 s.
+- **Chaleco antibalas:** absorbe 60 de daño antes de que te baje la vida. Se ve en la barra de arriba.
 
 ## Archivos
 

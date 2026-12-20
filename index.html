@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cajas Aleatorias</title>
-<meta name="claude:search" content="Juego de acción top-down para PC: sobrevivís a oleadas de zombies en tres mapas (un barrio, una fábrica con cintas transportadoras y una trinchera con helicóptero) mientras recogés cajas sorpresa con objetos al azar: katana, piedras de teletransporte, doble teleport, telequinesis, un traje de superhéroe, zanahorias y un auto que atropella zombies. Se juega con WASD, mouse, E, F, P y una barra de 10 espacios. Estilo arcade de supervivencia por oleadas con humor absurdo.">
+<meta name="claude:search" content="Juego de acción top-down para PC: sobrevivís a oleadas de zombies en tres mapas (un barrio, una fábrica con cintas transportadoras y una trinchera con helicóptero) mientras recogés cajas sorpresa con objetos al azar que se gastan: katana, pistolas, escopeta, lanzallamas, granadas, minas, teletransportes, telequinesis, un traje de superhéroe, zanahorias y un auto que atropella zombies. Powerups de radar y chaleco antibalas. Se juega con WASD, mouse, E, F, P y una barra de 10 espacios. Estilo arcade de supervivencia por oleadas con humor absurdo.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
@@ -16,6 +16,7 @@
   <h1>Cajas <span>Aleatorias</span></h1>
   <div class="hud">
     <span>Vida <span class="hp" style="display:inline-block;vertical-align:middle"><i id="hpb" style="width:100%"></i></span></span>
+    <span id="arw" hidden>Chaleco <span class="hp ar" style="display:inline-block;vertical-align:middle"><i id="arb" style="width:0"></i></span></span>
     <span>Mapa <b id="mp">El Barrio</b></span>
     <span>Oleada <b id="wv">0</b></span>
     <span>Zombies <b id="zc">0</b></span>
@@ -30,6 +31,7 @@
 </div>
 <div class="bar" id="bar"></div>
 <div id="name"></div>
+<p class="help">Las armas se gastan: mirá la barrita de cada espacio y seguí buscando cajas. Pistolas, escopeta y lanzallamas: mantené el clic · Granada: clic o F, explota al rato · Minas: clic o F para dejarlas en el piso · Radar y Chaleco antibalas: aparecen brillando en el mapa, pasá por encima</p>
 <p class="help">Katana: clic para cortar · Piedra: clic o F, te teletransportás donde cae · Doble Teleport: clic, saltás al instante hacia el mouse (2 usos) · Telequinesis: mantené el clic sobre un zombie o caja, arrastralo y soltalo (3 usos) · Traje de Saitama: tus piñas eliminan de un golpe · Zanahoria: clic para comer, F para tirarla · Auto Fiat: clic o F</p>
 </main>
 <script src="js/config.js"></script>
