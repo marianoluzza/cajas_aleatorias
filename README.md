@@ -1,6 +1,6 @@
 # Cajas Aleatorias
 
-Juego de acción top-down: sobreviví a oleadas de zombies en tres mapas usando lo que te toque en las cajas sorpresa.
+Juego de acción top-down: sobreviví a oleadas de zombies en varios mapas usando lo que te toque en las cajas sorpresa.
 La idea completa está en [gdd_juego_de_cajas_aleatorias.md](gdd_juego_de_cajas_aleatorias.md).
 
 ## Jugar
@@ -25,9 +25,9 @@ El juego usa [Phaser 4](https://phaser.io) para dibujar el mundo. Los menús, la
 Todo el detalle está en la pantalla de **Ayuda** del juego (tecla `H`), que se arma sola con los datos de `js/config.js`.
 
 - **Mapas:** El Barrio, La Fábrica (cintas transportadoras), La Trinchera (helicóptero que tira cajas) y El Bosque (ríos con corriente, lagunas que te frenan, cabañas y muchos árboles).
-- **Armas y objetos (19):** katana, pistola, pistola de energía, visor láser, escopeta, lanzallamas, minigun Vulcan, lanzacohetes Flashazo, granada, minas, C4 (con detonador), ataque aéreo, piedra de teleport, doble teleport, telequinesis, hipnosis (el zombie pelea de tu lado un rato), traje de Saitama, zanahoria y auto Fiat. Las armas se gastan (barrita en cada espacio).
-- **Powerups (5):** radar, chaleco antibalas, campo de fuerza (como el chaleco, pero además rebota los disparos; uno reemplaza al otro), clarividencia (ves qué hay en las cajas) y velocidad extra (rastro de luz). Aparecen en el mapa y se agarran pasando por encima.
-- **Enemigos (6):** común, corredor, lobo (salta), grandote, SWAT (blindado contra disparos y explosiones) y evolucionado (roba cajas y usa lo que le toca).
+- **Armas y objetos:** katana, pistola, pistola de energía, visor láser, escopeta, lanzallamas, minigun Vulcan, lanzacohetes Flashazo, granada, minas, C4 (con detonador), ataque aéreo, piedra de teleport, doble teleport, telequinesis, hipnosis (el zombie pelea de tu lado un rato), traje de Saitama, zanahoria y auto Fiat. Las armas se gastan (barrita en cada espacio).
+- **Powerups:** radar, chaleco antibalas, campo de fuerza (como el chaleco, pero además rebota los disparos; uno reemplaza al otro), clarividencia (ves qué hay en las cajas) y velocidad extra (rastro de luz). Aparecen en el mapa y se agarran pasando por encima.
+- **Enemigos:** común, corredor, lobo (salta), grandote, SWAT (blindado contra disparos y explosiones) y evolucionado (roba cajas y usa lo que le toca). Algunos jefes traen sus propios refuerzos: gusanos mutantes y grises.
 - **Jefes (cada 3 oleadas, van rotando):**
   - El Carnicero Gigante: embiste y da pisotones.
   - La Reina Ácida: escupe ácido y llama refuerzos.
@@ -66,7 +66,7 @@ Nombres: jefes `carnicero`, `reina`, `brujo`, `helicoptero`, `super`, `gusano`, 
 - `index.html`: la página del juego.
 - `css/estilos.css`: colores y diseño de la pantalla.
 - `js/config.js`: **el más fácil para experimentar.** Objetos, powerups, zombies, jefes y ajustes (vida, velocidad, daño, duración, qué tan seguido salen).
-- `js/mapas.js`: los tres mapas. Para sumar uno nuevo, agregalo a `MAPAS`.
+- `js/mapas.js`: los mapas. Para sumar uno nuevo, agregalo a `MAPAS`.
 - `js/motor.js`: estado del juego, colisiones, sonido, marcas en el piso y el bucle de actualización.
 - `js/armas.js`: qué hace cada arma y objeto.
 - `js/enemigos.js`: oleadas, comportamiento de cada zombie y de los jefes.
