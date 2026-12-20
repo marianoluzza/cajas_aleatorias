@@ -5,7 +5,9 @@ La idea completa está en [gdd_juego_de_cajas_aleatorias.md](gdd_juego_de_cajas_
 
 ## Jugar
 
-En Windows: doble clic en `Jugar.bat` (abre el juego en el navegador). También sirve abrir `index.html` directamente.
+En Windows: doble clic en `Jugar.bat`. La primera vez instala Phaser (`npm install`), después levanta un servidor local y abre el juego en el navegador. Para apagarlo, cerrá la ventana negra. Hace falta tener [Node.js](https://nodejs.org) instalado.
+
+El juego usa [Phaser 4](https://phaser.io) para dibujar el mundo. Los menús, la barra rápida y la ayuda siguen siendo HTML.
 
 | Tecla | Acción |
 |---|---|
@@ -38,7 +40,10 @@ Todo el detalle está en la pantalla de **Ayuda** del juego (tecla `H`), que se 
 - `js/motor.js`: estado del juego, colisiones, sonido, marcas en el piso y el bucle de actualización.
 - `js/armas.js`: qué hace cada arma y objeto.
 - `js/enemigos.js`: oleadas, comportamiento de cada zombie y de los jefes.
-- `js/dibujo.js`: cómo se dibuja todo.
+- `js/dibujo.js`: dibujos provisorios hechos con código (personajes, zombies, íconos). Se convierten en texturas de Phaser.
+- `js/escena.js`: la escena de Phaser que muestra el mundo: cámara, sprites, efectos, radar y barra del jefe.
+- `assets/manifest.js`: imágenes y sonidos propios. Un PNG con la clave de un dibujo lo reemplaza (lista de claves en `assets/LEEME.md`).
+- `servidor.js`: servidor local mínimo que usa `Jugar.bat`.
 - `js/interfaz.js`: menú, pausa, ayuda, barra rápida, teclado y mouse.
 
 ## Ideas para seguir

@@ -56,3 +56,5 @@ button.mini{font:600 14px Rubik,sans-serif;padding:6px 14px;min-height:36px;marg
 .card small{font-size:13px;color:#9fe3a8}
 #ov{align-items:start}
 #ovc{padding-block:10px}
+.stage{height:min(68vh,640px);min-height:340px}
+.stage canvas#cv{width:100%;height:100%;min-height:0}

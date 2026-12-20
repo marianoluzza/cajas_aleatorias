@@ -1,5 +1,5 @@
 // Motor del juego: estado, mapa actual, colisiones, sonido, marcas en el piso y el bucle de actualización.
-const cv=document.getElementById('cv'),cx=cv.getContext('2d');
+const cv=document.getElementById('cv');
 const $=id=>document.getElementById(id);
 const CELL=40,GW=W/CELL,GH=H/CELL;
 const R=(a,b)=>a+Math.random()*(b-a);

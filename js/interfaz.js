@@ -75,14 +75,14 @@ function renderHelp(){
   document.querySelectorAll('.card canvas').forEach(cvs=>{
     const c=cvs.getContext('2d'),it=cards[+cvs.dataset.i];
     c.scale(2,2);c.translate(36,36);
-    if(it.icon)icon(c,it.icon,54);
-    else{const s=Math.min(1.4,24/it.z.r);c.scale(s,s);zombieSprite(c,it.z,0,0,-Math.PI/2,{preview:true})}
+    if(it.icon)pintarTextura(c,'it_'+it.icon,58);
+    else pintarTextura(c,it.z.boss?'jefe_'+it.z.d.id:'z_'+it.z.t,it.z.boss?130:115,-Math.PI/2);
   });
   document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{ayudaTab=b.dataset.tab;renderHelp();document.querySelector(`[data-tab="${ayudaTab}"]`)?.focus()});
   $('volver').onclick=()=>{ayudaAbierta=false;ayudaVolver()};
   $('volver').focus();
 }
-function toggleHelp(){
+function toggleHelp(){if(!g)return;
   if(ayudaAbierta){ayudaAbierta=false;ayudaVolver();return}
   if(g.state==='play'){if(!g.paused){g.paused=true;g.down=false}showHelp(renderPause)}
   else if(g.state==='menu')showHelp(showMenu);
@@ -93,14 +93,14 @@ $('helpBtn').onclick=()=>{toggleHelp();$('helpBtn').blur()};
 const bar=$('bar');
 bar.innerHTML=Array.from({length:10},(_,i)=>`<div class="slot" data-i="${i}"><b>${(i+1)%10}</b><canvas width="64" height="64"></canvas><i></i><u><s></s></u></div>`).join('');
 const slots=[...bar.children];
-slots.forEach((s,i)=>s.onclick=()=>{g.sel=i;g.dirty=true});
+slots.forEach((s,i)=>s.onclick=()=>{if(g){g.sel=i;g.dirty=true}});
 // durabilidad: número (balas, golpes) y barrita de lo que queda
 function renderBar(){
   slots.forEach((s,i)=>{
     const it=g.bar[i],def=it&&ITEMS[it];
     s.classList.toggle('on',i===g.sel);
     const c=s.querySelector('canvas').getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,64,64);
-    if(it){c.translate(32,32);icon(c,it,56)}
+    if(it){c.translate(32,32);pintarTextura(c,'it_'+it,58)}
     s.querySelector('i').textContent=def&&def.usos>1&&!def.barra?Math.ceil(g.uses[i]):'';
     const u=s.querySelector('u'),f=def&&def.usos>1?g.uses[i]/def.usos:-1;
     u.hidden=f<0;if(f>=0){u.firstChild.style.width=Math.max(0,f*100)+'%';u.firstChild.style.background=f<.25?'#e63946':f<.5?'#f2c94c':'#3ddc84'}
@@ -118,7 +118,7 @@ function updateName(){
 
 /* ---------- entrada ---------- */
 const keys={};
-addEventListener('keydown',e=>{
+addEventListener('keydown',e=>{if(!g)return;
   if(e.code==='KeyH'){toggleHelp();return}
   if(e.code==='KeyP'){togglePause();return}
   if(e.code==='Escape'&&ayudaAbierta){toggleHelp();return}
@@ -131,27 +131,32 @@ addEventListener('keydown',e=>{
   if(e.code==='KeyF'&&!e.repeat)throwIt();
 });
 addEventListener('keyup',e=>{keys[e.code]=false});
-addEventListener('blur',()=>{for(const k in keys)keys[k]=false;g.down=false;if(g.state==='play'&&!g.paused)togglePause()});
+addEventListener('blur',()=>{if(!g)return;for(const k in keys)keys[k]=false;g.down=false;if(g.state==='play'&&!g.paused)togglePause()});
 cv.addEventListener('mousemove',e=>{const r=cv.getBoundingClientRect();mouse.sx=e.clientX-r.left;mouse.sy=e.clientY-r.top});
-cv.addEventListener('mousedown',e=>{if(e.button!==0||g.state!=='play'||g.paused)return;g.down=true;use()});
+cv.addEventListener('mousedown',e=>{if(!g||e.button!==0||g.state!=='play'||g.paused)return;g.down=true;use()});
 addEventListener('mouseup',()=>{if(g)g.down=false});
 cv.addEventListener('contextmenu',e=>e.preventDefault());
-addEventListener('wheel',e=>{if(g.state!=='play'||g.paused||!cv.matches(':hover'))return;e.preventDefault();g.sel=(g.sel+(e.deltaY>0?1:9))%10;g.dirty=true},{passive:false});
+addEventListener('wheel',e=>{if(!g||g.state!=='play'||g.paused||!cv.matches(':hover'))return;e.preventDefault();g.sel=(g.sel+(e.deltaY>0?1:9))%10;g.dirty=true},{passive:false});
 
-/* ---------- bucle ---------- */
-let last=performance.now();
-function loop(t){
-  const dt=Math.min(.05,(t-last)/1000);last=t;
-  if(g.state==='play'&&!g.paused)update(dt);
-  draw();
+/* ---------- arranque ---------- */
+// La escena de Phaser llama a hudTick() en cada cuadro para actualizar la parte HTML
+function hudTick(){
   if(g.dirty)renderBar();
   updateName();
   $('hpb').style.width=g.p.hp+'%';
   $('arw').hidden=!(g.p.armor>0);$('arb').style.width=g.p.armor/AJUSTES.chalecoPuntos*100+'%';
   $('wv').textContent=g.wave;$('zc').textContent=g.zs.length+g.toSpawn;$('sc').textContent=g.score;
-  requestAnimationFrame(loop);
 }
-usarMapa('barrio');newGame();showMenu();
+let mapaInicial='barrio';
+function arrancarJuego(){usarMapa(mapaInicial);newGame();showMenu();g.dirty=true}
 window.claude?.hot?.snapshot?.(()=>({mapa:mapaId}));
-const boot=d=>{if(d&&MAPAS[d.mapa]&&d.mapa!==mapaId){usarMapa(d.mapa);newGame();showMenu()}requestAnimationFrame(loop)};
-window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
+const crearJuego=d=>{
+  if(d&&MAPAS[d.mapa])mapaInicial=d.mapa;
+  new Phaser.Game({
+    type:Phaser.WEBGL,canvas:cv,backgroundColor:'#22252b',banner:false,
+    scale:{mode:Phaser.Scale.RESIZE,parent:'stage'},
+    input:{keyboard:false,gamepad:false},
+    scene:[Escena]
+  });
+};
+window.claude?.hot?.ready?window.claude.hot.ready(crearJuego):crearJuego(window.claude?.hot?.data??{});

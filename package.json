@@ -1,0 +1,14 @@
+{
+  "name": "cajas-aleatorias",
+  "version": "0.4.0",
+  "description": "Juego de cajas aleatorias y zombies (Phaser 4)",
+  "main": "servidor.js",
+  "scripts": {
+    "start": "node servidor.js"
+  },
+  "type": "commonjs",
+  "dependencies": {
+    "phaser": "^4.3.0"
+  },
+  "private": true
+}

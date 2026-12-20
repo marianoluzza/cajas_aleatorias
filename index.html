@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cajas Aleatorias</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Crect x=%221%22 y=%221%22 width=%2214%22 height=%2214%22 rx=%222%22 fill=%22%23c8833f%22/%3E%3Ctext x=%228%22 y=%2213%22 font-size=%2212%22 text-anchor=%22middle%22 fill=%22%23fff%22%3E%3F%3C/text%3E%3C/svg%3E">
 <meta name="claude:search" content="Juego de acción top-down para PC: sobrevivís a oleadas de zombies en tres mapas (un barrio, una fábrica con cintas transportadoras y una trinchera con helicóptero) mientras recogés cajas sorpresa con objetos al azar que se gastan: katana, pistolas, escopeta, lanzallamas, granadas, minas, teletransportes, telequinesis, un traje de superhéroe, zanahorias y un auto que atropella zombies. Powerups de radar y chaleco antibalas. Se juega con WASD, mouse, E, F, P y una barra de 10 espacios. Estilo arcade de supervivencia por oleadas con humor absurdo.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -24,7 +25,7 @@
     <button id="helpBtn" class="mini">Ayuda (H)</button>
   </div>
 </header>
-<div class="stage">
+<div class="stage" id="stage">
   <canvas id="cv"></canvas>
   <div id="msg" style="opacity:0"></div>
   <div id="banner" style="opacity:0"></div>
@@ -34,12 +35,17 @@
 <div id="name"></div>
 <p class="help">Las armas se gastan: mirá la barrita de cada espacio y seguí buscando cajas. Apretá <kbd>H</kbd> para ver todas las armas, powerups, enemigos y jefes.</p>
 </main>
+<!-- Phaser 4: la copia local (npm install); si no está, se baja de internet -->
+<script src="node_modules/phaser/dist/phaser.min.js"></script>
+<script>window.Phaser||document.write('<script src="https://cdn.jsdelivr.net/npm/phaser@4.3.0/dist/phaser.min.js"><\/script>')</script>
 <script src="js/config.js"></script>
+<script src="assets/manifest.js"></script>
 <script src="js/mapas.js"></script>
 <script src="js/motor.js"></script>
 <script src="js/armas.js"></script>
 <script src="js/enemigos.js"></script>
 <script src="js/dibujo.js"></script>
+<script src="js/escena.js"></script>
 <script src="js/interfaz.js"></script>
 </body>
 </html>
