@@ -144,12 +144,13 @@ function person(c,x,y,a,body,skin,r,walk,arms,hand,lift=0,sombra=true){
   c.restore();
 }
 // Dibuja cualquier zombie o jefe (también lo usa la pantalla de Ayuda)
+// o.sinSombra: sin la sombra (en el juego la pinta escena.js en el piso, porque el dibujo gira con el zombie)
 function zombieSprite(c,z,x,y,ang,o={}){
-  const d=z.d,r=z.r,lift=o.lift||0,fl=o.flash,ph=z.ph||0;
+  const d=z.d,r=z.r,lift=o.lift||0,fl=o.flash,ph=z.ph||0,ss=!!o.sinSombra;
   const shirt=fl?'#fff':d.shirt,skin=fl?'#fff':d.skin;
   if(z.t==='lobo'){
     c.save();c.translate(x,y);
-    c.fillStyle='#0004';c.beginPath();c.ellipse(4,5+lift,r*1.4,r*.75,ang,0,7);c.fill();
+    if(!ss){c.fillStyle='#0004';c.beginPath();c.ellipse(4,5+lift,r*1.4,r*.75,ang,0,7);c.fill()}
     c.translate(0,-lift);c.rotate(ang);
     const sw=Math.sin(ph)*r*.35;
     c.fillStyle='#4a4c50';for(const [lx,ly,s] of [[r*.7,-r*.6,1],[r*.7,r*.6,-1],[-r*.6,-r*.6,-1],[-r*.6,r*.6,1]])c.fillRect(lx+sw*s-3,ly-3,7,6);
@@ -165,12 +166,12 @@ function zombieSprite(c,z,x,y,ang,o={}){
   if(z.boss&&d.id==='helicoptero'){heliSWAT(c,z,x,y,ang,o);return}
   if(z.boss&&d.id==='gusano'){gusanoCabeza(c,r,fl,x,y,ang);return}
   if(z.boss&&d.id==='platillo'){platillo(c,r,fl,x,y);return}
-  if(z.t==='gris_psiquico'||z.t==='gris_rayo'){gris(c,z,x,y,ang,fl);return}
-  if(z.t==='gusanito'){gusanito(c,z,x,y,ang,fl);return}
-  if(z.t==='huevo'){huevoGusano(c,r,x,y,fl);return}
+  if(z.t==='gris_psiquico'||z.t==='gris_rayo'){gris(c,z,x,y,ang,fl,ss);return}
+  if(z.t==='gusanito'){gusanito(c,z,x,y,ang,fl,ss);return}
+  if(z.t==='huevo'){huevoGusano(c,r,x,y,fl,ss);return}
   if(z.boss&&d.id==='brujo'&&z.rage){c.fillStyle='#ff3b3b33';circ(c,x,y-lift,r*1.7)}
   if(z.boss&&d.id==='carnicero'&&z.state==='carga'){c.strokeStyle='#ff3b3b';c.lineWidth=4;c.beginPath();c.arc(x,y,r+10+Math.sin(performance.now()/40)*4,0,7);c.stroke()}
-  person(c,x,y,ang,shirt,skin,r,ph,'zombie',null,lift);
+  person(c,x,y,ang,shirt,skin,r,ph,'zombie',null,lift,!ss);
   c.save();c.translate(x,y-lift);c.rotate(ang);
   if(z.t==='swat'){
     c.fillStyle=fl?'#fff':'#111a2b';c.beginPath();c.arc(r*.1,0,r*.6,Math.PI*.5,Math.PI*1.5);c.fill();
@@ -276,19 +277,19 @@ function brazoGusano(c,r){
   c.fillStyle='#ffd23f';circ(c,r*1.25,ty,2.5);
 }
 // Gusano mutante chiquito: segmentos que se menean
-function gusanito(c,z,x,y,ang,fl){
+function gusanito(c,z,x,y,ang,fl,ss=false){
   const r=z.r,ph=z.ph||0;
   c.save();c.translate(x,y);c.rotate(ang);
-  c.fillStyle='#0003';c.beginPath();c.ellipse(-r*.8+3,4,r*2,r*.8,0,0,7);c.fill();
+  if(!ss){c.fillStyle='#0003';c.beginPath();c.ellipse(-r*.8+3,4,r*2,r*.8,0,0,7);c.fill();}
   for(let i=4;i>=0;i--){const px=r*.9-i*r*.6,py=Math.sin(ph*1.5-i*1.1)*r*.35;c.fillStyle=fl?'#fff':i%2?'#a8505e':'#d98c95';circ(c,px,py,r*(.8-i*.08))}
   c.fillStyle='#3a0f18';circ(c,r*1.35,Math.sin(ph*1.5)*r*.35,r*.25);
   c.fillStyle='#ffd23f';circ(c,r*1.05,Math.sin(ph*1.5)*r*.35-r*.4,2);circ(c,r*1.05,Math.sin(ph*1.5)*r*.35+r*.4,2);
   c.restore();
 }
 // Huevo de gusano: blanco con manchas verdes
-function huevoGusano(c,r,x,y,fl){
+function huevoGusano(c,r,x,y,fl,ss=false){
   c.save();c.translate(x,y);
-  c.fillStyle='#0003';c.beginPath();c.ellipse(3,5,r*.9,r*.6,0,0,7);c.fill();
+  if(!ss){c.fillStyle='#0003';c.beginPath();c.ellipse(3,5,r*.9,r*.6,0,0,7);c.fill();}
   c.fillStyle=fl?'#fff':'#efe3c2';c.strokeStyle='#c9b98a';c.lineWidth=2;c.beginPath();c.ellipse(0,0,r*.85,r,0,0,7);c.fill();c.stroke();
   c.fillStyle='#9fd35699';for(const [px,py,rr] of [[-.3,-.4,.22],[.3,-.1,.18],[-.1,.35,.25],[.35,.5,.12]])circ(c,px*r,py*r,rr*r);
   c.restore();
@@ -309,10 +310,10 @@ function platillo(c,r,fl,x=0,y=0){
   c.restore();
 }
 // Gris: flaquito, cabezón, ojos negros grandes. El psíquico tiene marcas violetas; el otro, un arma de energía.
-function gris(c,z,x,y,ang,fl){
+function gris(c,z,x,y,ang,fl,ss=false){
   const r=z.r,psi=z.t==='gris_psiquico',piel=fl?'#fff':'#b8bec6',sw=Math.sin(z.ph||0)*r*.25;
   c.save();c.translate(x,y);
-  c.fillStyle='#0004';c.beginPath();c.ellipse(3,4,r*.9,r*.8,0,0,7);c.fill();
+  if(!ss){c.fillStyle='#0004';c.beginPath();c.ellipse(3,4,r*.9,r*.8,0,0,7);c.fill();}
   c.rotate(ang);
   c.fillStyle=piel;c.beginPath();c.arc(r*.4+sw,-r*.62,r*.18,0,7);c.arc(r*.4-sw,r*.62,r*.18,0,7);c.fill(); // manitos
   if(!psi){c.fillStyle='#2a2f38';c.fillRect(r*.45,r*.45,r*.85,r*.26);c.fillStyle='#5ce1e6';c.fillRect(r*1.2,r*.49,r*.18,r*.18)} // arma de energía

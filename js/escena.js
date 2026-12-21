@@ -15,8 +15,8 @@ function texturaProvisoria(sc,key,w,h,paint,res=2){
 }
 function crearTexturas(sc){
   for(const k of [...Object.keys(ITEMS),...Object.keys(POWERUPS),'caja'])texturaProvisoria(sc,'it_'+k,48,48,c=>icon(c,k,44));
-  for(const [t,d] of Object.entries(ZT))texturaProvisoria(sc,'z_'+t,d.r*5,d.r*5,c=>zombieSprite(c,{t,d,r:d.r},0,0,0,{preview:true}));
-  for(const d of JEFES)texturaProvisoria(sc,'jefe_'+d.id,d.r*5,d.r*5,c=>zombieSprite(c,{t:'jefe',boss:true,d,r:d.r},0,0,0,{preview:true}));
+  for(const [t,d] of Object.entries(ZT))texturaProvisoria(sc,'z_'+t,d.r*5,d.r*5,c=>zombieSprite(c,{t,d,r:d.r},0,0,0,{preview:true,sinSombra:true}));
+  for(const d of JEFES)texturaProvisoria(sc,'jefe_'+d.id,d.r*5,d.r*5,c=>zombieSprite(c,{t:'jefe',boss:true,d,r:d.r},0,0,0,{preview:true,sinSombra:true}));
   texturaProvisoria(sc,'z_brazo',110,110,c=>brazoGusano(c,BRAZO_GUSANO.r));
   for(const d of JEFES)if(d.id==='helicoptero')texturaProvisoria(sc,'rotor_jefe',d.r*4.4,d.r*4.4,c=>rotorJefe(c,d.r*2.2));
   for(const m of ['normal','chaleco','superheroe'])texturaProvisoria(sc,'jugador_'+m,70,70,c=>jugadorSprite(c,m,14));
@@ -226,6 +226,10 @@ function render(sc,dt){
         if(on){const x0=z.x+c*(z.r+10),y0=z.y+sn*(z.r+10),x1=z.x+c*L,y1=z.y+sn*L;GH.lineStyle(fija?12:8,0xff3b3b,.25).lineBetween(x0,y0,x1,y1);GT.lineStyle(fija?4:3,0xff3b3b,fija?1:.75).lineBetween(x0,y0,x1,y1);GT.fillStyle(0xff3b3b,1).fillCircle(x1,y1,fija?6:4)}
       }
       if(z.baja>0){GT.lineStyle(3,0x8a6a3a,1).lineBetween(z.x,z.y,z.x+30,z.y+40);GT.fillStyle(0x8a6a3a,1).fillCircle(z.x+30,z.y+40,4)}
+    }
+    if(!vuela&&!z.bajo&&!z.parte&&!(z.boss&&z.d.id==='gusano')){ // sombra en el piso (no gira con el zombie); más lejos si lo levantás con la telequinesis
+      const k=z.t==='lobo'||z.t==='gusanito'?1.25:1;
+      GS.fillStyle(0,.25).fillEllipse(z.x+4+lift*.4,z.y+5+lift,z.r*2*k,z.r*1.7);
     }
     const s=spr('z',z,key,vuela?17:z.held?16:10);
     s.setPosition(z.x,z.y-lift).setRotation(z.held?z.ang+Math.sin(now*11)*.6:z.giro>0?z.ang+(.8-z.giro)*16:z.ang); // gira al resbalarse con una cáscara
