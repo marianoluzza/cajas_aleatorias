@@ -197,8 +197,9 @@ function updateCajas(dt){
   if(g.boxT<=0){
     g.boxT=R(4,7);
     if(g.boxes.length<7){
-      if(mapa.belts.length&&Math.random()<.65){
-        const b=mapa.belts[Math.floor(Math.random()*mapa.belts.length)];
+      const maq=mapa.belts.filter(b=>!b.rodante); // las cintas rodantes del shopping no largan cajas
+      if(maq.length&&Math.random()<.65){
+        const b=maq[Math.floor(Math.random()*maq.length)];
         g.boxes.push(newBox({x:b.sx,y:b.y+b.h/2}));g.fx.push({k:'poof',x:b.sx,y:b.y+b.h/2,t:.35,c:'#f2c94c'});
       }else g.boxes.push(newBox(freeSpot(150,750,22)));
     }

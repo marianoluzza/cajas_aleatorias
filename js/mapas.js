@@ -8,7 +8,8 @@ const MAPAS={
   barrio:{nombre:'El Barrio',desc:'Calles y casas para esconderte y despistar zombies.',semilla:11,crear:crearBarrio},
   fabrica:{nombre:'La Fábrica',desc:'Las cajas salen de las máquinas por cintas transportadoras.',semilla:23,crear:crearFabrica},
   trinchera:{nombre:'La Trinchera',desc:'Pasillos estrechos y un helicóptero que tira cajas.',semilla:37,crear:crearTrinchera},
-  bosque:{nombre:'El Bosque',desc:'Ríos con corriente, lagunas que te frenan, cabañas y muchos árboles.',semilla:53,crear:crearBosque}
+  bosque:{nombre:'El Bosque',desc:'Ríos con corriente, lagunas que te frenan, cabañas y muchos árboles.',semilla:53,crear:crearBosque},
+  shopping:{nombre:'El Shopping',desc:'Locales para esconderte, cintas rodantes, una fuente que te frena y un súper con góndolas.',semilla:71,crear:crearShopping}
 };
 
 function choca(obs,x,y,r=0){
@@ -287,4 +288,121 @@ function crearBosque(m,c){
     }
   }
   m.spawn=centro;
+}
+
+/* ---------- El Shopping ---------- */
+// Locales arriba y abajo (con puerta y vidriera), patio de comidas, fuente en el medio (te frena como una laguna),
+// un súper con góndolas y dos cintas rodantes en los pasillos (te llevan como las cintas de La Fábrica, pero no largan cajas).
+function crearShopping(m,c){
+  const o=m.obs,E=28,T=18,PROF=300,PUERTA=130,NL=8,LW=(W-2*E)/NL;
+  const LOCALES=[['JUGUETERÍA','#e63946'],['ZAPAS','#3d5a80'],['HELADOS','#f4a3c0'],['CELUS','#2a9d8f'],['ROPA','#8e5572'],['LIBROS','#a0703c'],
+    ['MASCOTAS','#e9b44c'],['DEPORTES','#2f6b2f'],['VIDEOJUEGOS','#6c3fc0'],['GOLOSINAS','#ff8c1a'],['FARMACIA','#3fa34d'],['MÚSICA','#22223b'],
+    ['DISFRACES','#c8553d'],['BICIS','#5c6b7a'],['ANTEOJOS','#4f92c4'],['COTILLÓN','#d6336c']];
+  for(let i=LOCALES.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[LOCALES[i],LOCALES[j]]=[LOCALES[j],LOCALES[i]]}
+  o.push({x:0,y:0,w:W,h:E,k:'pared'},{x:0,y:H-E,w:W,h:E,k:'pared'},{x:0,y:0,w:E,h:H,k:'pared'},{x:W-E,y:0,w:E,h:H,k:'pared'});
+  const locales=[];
+  for(const arriba of [true,false])for(let i=0;i<NL;i++){
+    const x=E+i*LW,fy=arriba?PROF:H-PROF-T,[nombre,col]=LOCALES[locales.length];
+    const l={x,y:arriba?E:fy+T,w:LW,h:PROF-E,arriba,nombre,col};locales.push(l);
+    if(i>0)o.push({x:x-T/2,y:arriba?E:fy,w:T,h:PROF-E+T,k:'pared'});
+    const px=x+LW/2-PUERTA/2;
+    o.push({x,y:fy,w:px-x,h:T,k:'vidrio'},{x:px+PUERTA,y:fy,w:x+LW-px-PUERTA,h:T,k:'vidrio'});
+    // estante contra la pared del fondo y a veces una isla en el medio
+    const ey=arriba?E+10:H-E-40;
+    o.push({x:x+24,y:ey,w:LW-48,h:30,k:'estante',col});
+    if(rnd()<.75){const iw=90+rnd()*40;o.push({x:x+LW/2-iw/2+(rnd()-.5)*60,y:arriba?E+130:H-E-170,w:iw,h:40,k:'estante',col})}
+  }
+  // patio de comidas (izquierda)
+  const PUESTOS=[['PIZZA','#e63946'],['PANCHOS','#e9b44c'],['SUSHI','#2a9d8f']];
+  PUESTOS.forEach(([nombre,col],i)=>o.push({x:E,y:520+i*200,w:100,h:150,k:'puesto',nombre,col}));
+  for(const x of [250,410,570])for(const y of [560,700,840,980])if(rnd()<.8)o.push({x:x-24,y:y-24,w:48,h:48,k:'mesa'});
+  // la fuente del centro (se puede meter uno, pero frena) con una estatua
+  m.lagunas.push({x:1200,y:800,rx:170,ry:120});
+  o.push({x:1175,y:775,w:50,h:50,k:'estatua'});
+  for(const [x,y] of [[860,540],[1540,540],[860,1060],[1540,1060]])o.push({x:x-30,y:y-30,w:60,h:60,k:'maceta'});
+  o.push({x:1145,y:520,w:110,h:30,k:'banco'},{x:1145,y:1050,w:110,h:30,k:'banco'});
+  // el súper (derecha): puerta grande del lado izquierdo y góndolas
+  const SX=1760,SY=500,SB=1100;
+  o.push({x:SX,y:SY,w:W-E-SX,h:T,k:'pared'},{x:SX,y:SB-T,w:W-E-SX,h:T,k:'pared'},
+    {x:SX,y:SY,w:T,h:200,k:'vidrio'},{x:SX,y:SB-200,w:T,h:200,k:'vidrio'});
+  for(const gx of [1870,2000,2130,2260])for(const [y0,y1] of [[590,760],[840,1010]])o.push({x:gx,y:y0,w:40,h:y1-y0,k:'gondola'});
+  // cintas rodantes en los dos pasillos largos, una para cada lado
+  m.belts.push({x:640,y:PROF+T+47,w:1120,h:56,dir:1,rodante:true},{x:640,y:H-PROF-T-47-56,w:1120,h:56,dir:-1,rodante:true});
+
+  // piso de baldosas
+  c.fillStyle='#e9e4d8';c.fillRect(0,0,W,H);
+  c.fillStyle='#ded8c9';for(let x=0;x<W;x+=80)for(let y=0;y<H;y+=80)if((x+y)/80%2)c.fillRect(x,y,80,80);
+  c.fillStyle='#ffffff2a';for(let k=0;k<30;k++){const x=rnd()*W,y=rnd()*H;c.beginPath();c.moveTo(x,y);c.lineTo(x+60,y);c.lineTo(x+20,y+60);c.lineTo(x-40,y+60);c.fill()} // brillos
+  // piso de cada local con su color
+  for(const l of locales){
+    c.fillStyle=l.col+'33';c.fillRect(l.x,l.y,l.w,l.h);
+    c.fillStyle=l.col+'22';for(let y=l.y;y<l.y+l.h;y+=40)for(let x=l.x;x<l.x+l.w;x+=40)if((x+y)/40%2)c.fillRect(x,y,40,40);
+    c.fillStyle='#b9a56a';c.fillRect(l.x+l.w/2-PUERTA/2+10,l.arriba?l.y+l.h-34:l.y+4,PUERTA-20,30); // felpudo
+  }
+  c.fillStyle='#d9e6dd';c.fillRect(SX+T,SY+T,W-E-SX-T,SB-SY-2*T); // piso del súper
+  c.fillStyle='#cddbd1';for(let y=SY+T;y<SB-T;y+=40)for(let x=SX+T;x<W-E;x+=40)if(((x-SX-T)+(y-SY-T))/40%2)c.fillRect(x,y,40,40);
+  // patio de comidas: piso de madera
+  c.fillStyle='#c9a77a';c.fillRect(E,490,680,620);
+  c.strokeStyle='#b8956a';c.lineWidth=2;for(let y=490;y<1110;y+=20){c.beginPath();c.moveTo(E,y);c.lineTo(E+680,y);c.stroke()}
+  // fuente: borde de piedra y agua
+  for(const l of m.lagunas){
+    c.fillStyle='#0003';c.beginPath();c.ellipse(l.x+8,l.y+8,l.rx+16,l.ry+16,0,0,7);c.fill();
+    c.fillStyle='#b8b2a6';c.beginPath();c.ellipse(l.x,l.y,l.rx+16,l.ry+16,0,0,7);c.fill();
+    c.fillStyle='#3e9fd0';c.beginPath();c.ellipse(l.x,l.y,l.rx,l.ry,0,0,7);c.fill();
+    c.fillStyle='#5cb8e6';c.beginPath();c.ellipse(l.x-l.rx*.1,l.y-l.ry*.1,l.rx*.7,l.ry*.65,0,0,7);c.fill();
+    c.fillStyle='#ffd23f';for(let k=0;k<14;k++){const a=rnd()*7,d=.3+rnd()*.6;c.beginPath();c.arc(l.x+Math.cos(a)*l.rx*d,l.y+Math.sin(a)*l.ry*d,3,0,7);c.fill()} // monedas
+  }
+  for(const b of o)bloqueShopping(c,b);
+  // nombres de los locales, adentro, cerca de la vidriera
+  c.textAlign='center';c.textBaseline='middle';c.font='bold 26px sans-serif';
+  for(const l of locales){const ty=l.arriba?l.y+l.h-70:l.y+70;c.strokeStyle='#fffc';c.lineWidth=6;c.lineJoin='round';c.strokeText(l.nombre,l.x+l.w/2,ty);c.fillStyle=l.col;c.fillText(l.nombre,l.x+l.w/2,ty)}
+  c.font='bold 40px sans-serif';c.fillStyle='#2a9d8f';c.fillText('SÚPER',(SX+W-E)/2,SY+50);
+  m.spawn={x:960,y:800};
+}
+function bloqueShopping(c,b){
+  const k=b.k;
+  if(k==='pared'){c.fillStyle='#0003';c.fillRect(b.x+6,b.y+6,b.w,b.h);c.fillStyle='#5a5f66';c.fillRect(b.x,b.y,b.w,b.h);c.fillStyle='#71767e';c.fillRect(b.x,b.y,b.w,Math.min(5,b.h));return}
+  if(k==='vidrio'){
+    c.fillStyle='#9fd3e6cc';c.fillRect(b.x,b.y,b.w,b.h);
+    c.strokeStyle='#5a5f66';c.lineWidth=3;c.strokeRect(b.x+1.5,b.y+1.5,b.w-3,b.h-3);
+    c.strokeStyle='#ffffffaa';c.lineWidth=2;c.beginPath();
+    const L=Math.max(b.w,b.h);for(let d=20;d<L;d+=60){if(b.w>b.h){c.moveTo(b.x+d,b.y+b.h-3);c.lineTo(b.x+d+10,b.y+3)}else{c.moveTo(b.x+3,b.y+d+10);c.lineTo(b.x+b.w-3,b.y+d)}}
+    c.stroke();return;
+  }
+  c.fillStyle='#0004';
+  if(k==='mesa'){
+    const x=b.x+b.w/2,y=b.y+b.h/2;
+    c.fillStyle='#e63946';for(let a=0;a<4;a++){c.beginPath();c.arc(x+Math.cos(a*1.571+.785)*34,y+Math.sin(a*1.571+.785)*34,10,0,7);c.fill()} // sillas
+    c.fillStyle='#0004';c.beginPath();c.arc(x+5,y+5,26,0,7);c.fill();
+    c.fillStyle='#f2efe8';c.beginPath();c.arc(x,y,26,0,7);c.fill();
+    c.fillStyle='#ff8c1a';c.beginPath();c.arc(x-8,y-4,6,0,7);c.fill();c.fillStyle='#ffd23f';c.beginPath();c.arc(x+8,y+5,5,0,7);c.fill();
+    return;
+  }
+  if(k==='maceta'){
+    const x=b.x+b.w/2,y=b.y+b.h/2;
+    c.fillRect(b.x+6,b.y+6,b.w,b.h);c.fillStyle='#8a8378';c.fillRect(b.x,b.y,b.w,b.h);c.fillStyle='#5b4632';c.fillRect(b.x+6,b.y+6,b.w-12,b.h-12);
+    c.fillStyle='#2f6b2f';c.beginPath();c.arc(x,y,26,0,7);c.fill();c.fillStyle='#3f8a3a';c.beginPath();c.arc(x-6,y-6,15,0,7);c.fill();
+    return;
+  }
+  if(k==='estatua'){
+    const x=b.x+b.w/2,y=b.y+b.h/2;
+    c.fillStyle='#8a8378';c.fillRect(b.x,b.y,b.w,b.h);c.fillStyle='#d6d0c4';c.beginPath();c.arc(x,y,17,0,7);c.fill();
+    c.fillStyle='#cfe8ff';c.beginPath();c.arc(x,y,7,0,7);c.fill(); // chorro de agua
+    return;
+  }
+  c.fillRect(b.x+6,b.y+6,b.w,b.h);
+  if(k==='banco'){c.fillStyle='#6e4524';c.fillRect(b.x,b.y,b.w,b.h);c.fillStyle='#9a6a3a';for(let y=b.y+3;y<b.y+b.h-3;y+=9)c.fillRect(b.x+3,y,b.w-6,6);return}
+  if(k==='puesto'){
+    c.fillStyle='#f2efe8';c.fillRect(b.x,b.y,b.w,b.h);
+    c.fillStyle=b.col;for(let y=b.y;y<b.y+b.h;y+=30)c.fillRect(b.x+b.w-26,y,26,15); // toldo a rayas
+    c.fillStyle='#5a5f66';c.fillRect(b.x+b.w-30,b.y,4,b.h);
+    c.save();c.translate(b.x+38,b.y+b.h/2);c.rotate(-Math.PI/2);c.textAlign='center';c.textBaseline='middle';c.font='bold 18px sans-serif';c.fillStyle=b.col;c.fillText(b.nombre,0,0);c.restore();
+    return;
+  }
+  // estantes y góndolas: mueble con productos de colores
+  const col=k==='gondola'?'#7d8b99':'#8a6a4a';
+  c.fillStyle=col;c.fillRect(b.x,b.y,b.w,b.h);
+  c.strokeStyle='#0004';c.lineWidth=2;c.strokeRect(b.x+1,b.y+1,b.w-2,b.h-2);
+  const P=['#e63946','#ffd23f','#2a9d8f','#f2efe8','#3d5a80','#ff8c1a',b.col||'#8e5572'];
+  for(let y=b.y+5;y<b.y+b.h-9;y+=12)for(let x=b.x+5;x<b.x+b.w-9;x+=12){c.fillStyle=P[Math.floor(rnd()*P.length)];c.fillRect(x,y,9,9)}
 }

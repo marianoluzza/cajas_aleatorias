@@ -32,6 +32,12 @@ function crearTexturas(sc){
     c.strokeStyle='#f2c94c66';c.lineWidth=4;c.beginPath();c.moveTo(-8,-14);c.lineTo(8,0);c.lineTo(-8,14);c.stroke();
     c.fillStyle='#f2c94c';c.fillRect(-60,-32,120,5);c.fillRect(-60,27,120,5);
   },1);
+  texturaProvisoria(sc,'rodante',120,56,c=>{ // cinta rodante del shopping
+    c.fillStyle='#9aa3ad';c.fillRect(-60,-28,120,56);
+    c.fillStyle='#b8c0c8';for(let x=-60;x<60;x+=12)c.fillRect(x,-22,6,44);
+    c.strokeStyle='#ffffffaa';c.lineWidth=4;c.beginPath();c.moveTo(-8,-12);c.lineTo(6,0);c.lineTo(-8,12);c.stroke();
+    c.fillStyle='#2f3a46';c.fillRect(-60,-28,120,6);c.fillRect(-60,22,120,6);
+  },1);
 }
 // Pinta una textura de Phaser en un canvas común (barra rápida y Ayuda), así los PNG también se ven ahí
 function pintarTextura(c,key,size,rot=0){
@@ -126,7 +132,7 @@ function syncMapa(sc){
   if(!sc.textures.exists(key))sc.textures.addCanvas(key,mapa.canvas);
   sc.fondo.setTexture(key);
   for(const c of sc.cintas)c.destroy();
-  sc.cintas=mapa.belts.map(b=>{const ts=sc.add.tileSprite(b.x+b.w/2,b.y+b.h/2,b.w,b.h,'cinta').setDepth(1);ts.setFlipX(b.dir<0);return ts});
+  sc.cintas=mapa.belts.map(b=>{const ts=sc.add.tileSprite(b.x+b.w/2,b.y+b.h/2,b.w,b.h,b.rodante?'rodante':'cinta').setDepth(1);ts.setFlipX(b.dir<0);return ts});
 }
 
 /* ---------- dibujar un cuadro ---------- */
@@ -143,7 +149,7 @@ function render(sc,dt){
   cam.setScroll(sx,sy);
   const {gDecals:GD,gSombra:GS,gLow:GL,gHalo:GH,gFire:GF,gRayo:GR,gTop:GT,gMira:GM,gUI:GU}=sc;
   for(const G of [GD,GS,GL,GH,GF,GR,GT,GM,GU])G.clear();
-  if(mapa.rios.length)dibujarAgua(GD,GL,now);
+  if(mapa.rios.length||mapa.lagunas.length)dibujarAgua(GD,GL,now);
 
   // marcas en el piso
   for(const d of g.decals){
@@ -382,7 +388,7 @@ function render(sc,dt){
   for(let i=ti;i<textos.length;i++)textos[i].setVisible(false);
 }
 
-// El Bosque: rayitas que corren con el agua de los ríos y ondas alrededor de quien está en el agua
+// El Bosque y la fuente del Shopping: rayitas que corren con el agua de los ríos y ondas alrededor de quien está en el agua
 function dibujarAgua(GD,GL,now){
   const V=AJUSTES.rioVelocidad;
   GD.lineStyle(2,0xcfe8ff,.35);
