@@ -289,7 +289,7 @@ function render(sc,dt){
       GH.fillStyle(0xb98cff,.25+Math.sin(now*14)*.1).fillCircle(z.x,z.y,z.r*1.3);
     }
     if(z.mochila&&z.mochila.length)texto(z.x+18,z.y-z.r-26-lift,'+'+z.mochila.length,{size:13,color:'#c9a0ff',stroke:true});
-    if(z.item==='superheroe')GL.fillStyle(0xffd23f,.25).fillCircle(z.x,z.y,z.r*1.6);
+    if(z.item==='superheroe')GL.fillStyle(0xb98cff,.3).fillCircle(z.x,z.y,z.r*1.6);
     if(z.item){const y=z.y-z.r-18-lift;GT.fillStyle(0,.65).fillCircle(z.x,y,13);const ic=spr('zitem',z,'it_'+z.item,16);ic.setPosition(z.x,y);tam(ic,'it_'+z.item,20/48)}
   }
   // jugador
@@ -302,6 +302,7 @@ function render(sc,dt){
       GH.lineStyle(2+f*15,0x8ff3ff,.55+Math.sin(now*8)*.2+f*2).strokeCircle(p.x,p.y,p.r+22+ond);
       GH.lineStyle(2,0xffffff,.5);arco(GH,p.x,p.y,p.r+17,-2.4,-1.6);
     }
+    if(!(p.jet>0||p.aterriza)&&!oculto)GS.fillStyle(0,.25).fillEllipse(p.x+4,p.y+5,p.r*2*(suit?1.1:1),p.r*1.7*(suit?1.1:1)); // sombra en el piso (no gira con la mira)
     if((p.jet>0||p.aterriza)&&!oculto){ // jetpack: sombra lejos (vas alto), mochila atrás y llamitas al moverte
       const c=Math.cos(p.ang),s=Math.sin(p.ang),bx=p.x-c*p.r*1.15,by=p.y-s*p.r*1.15;
       GS.fillStyle(0,.28).fillEllipse(p.x+14,p.y+20,p.r*2.2,p.r*1.3);
@@ -452,7 +453,7 @@ function dibujarBrazo(z,now){
 // Powerups y efectos activos, arriba a la izquierda, con su barrita de tiempo
 function dibujarEstados(G){
   const p=g.p,list=[];
-  if(p.suit>0)list.push(['superheroe',p.suit/AJUSTES.superheroeSegundos,0xffd23f]);
+  if(p.suit>0)list.push(['superheroe',p.suit/AJUSTES.superheroeSegundos,0xb98cff]);
   if(p.armor>0)list.push([p.armorTipo,p.armor/(p.armorMax||1),p.armorTipo==='campo'?0x5ce1e6:0x5b7bb0]);
   if(p.clari>0)list.push(['clarividencia',p.clari/AJUSTES.clarividenciaSegundos,0xc9a0ff]);
   if(p.speed>0)list.push(['velocidad',p.speed/AJUSTES.velocidadSegundos,0x5ce1e6]);
