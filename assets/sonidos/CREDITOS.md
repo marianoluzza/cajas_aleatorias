@@ -4,7 +4,7 @@ Disparos de pistola y escopeta (disparo_*.ogg, escopeta_*.ogg): recortes de **Th
 
 Helicóptero (helicoptero.ogg): bucle armado con el tercer sonido de "helicopter.mp3", de https://opengameart.org/content/helicopter-sounds. Licencia **CC0** (dominio público).
 
-Bombardero, bombas y sonidos de enemigos (bombardero.ogg, bomba_*.ogg, lobo_salto_*.ogg, carga_*.ogg, refuerzos_*.ogg, gusano_huevos_*.ogg, helicoptero_soga_*.ogg, brujo_enojado_*.ogg, super_cerebro_*.ogg, platillo_sobrecarga_*.ogg, acido_siseo.ogg): generados en la PC con **Stable Audio 3 small SFX** (Stability AI) usando audio-studio-mcp. Las descripciones y semillas están en los .json de su carpeta outputs/.
+Bombardero, bombas y sonidos de enemigos (bombardero.ogg, bomba_*.ogg, lobo_salto_*.ogg, carga_*.ogg, refuerzos_*.ogg, gusano_huevos_*.ogg, jetpack_*.ogg, resbalon_*.ogg,  helicoptero_soga_*.ogg, brujo_enojado_*.ogg, super_cerebro_*.ogg, platillo_sobrecarga_*.ogg, acido_siseo.ogg): generados en la PC con **Stable Audio 3 small SFX** (Stability AI) usando audio-studio-mcp. Las descripciones y semillas están en los .json de su carpeta outputs/.
 
 El resto de los sonidos son de **Kenney** (www.kenney.nl), licencia **CC0** (dominio público: se pueden usar y modificar libremente).
 
@@ -15,3 +15,5 @@ El resto de los sonidos son de **Kenney** (www.kenney.nl), licencia **CC0** (dom
 - Impact Sounds y Casino Audio: descargados de kenney.nl
 
 Para agregar un sonido nuevo, poné el archivo en esta carpeta y agregá la clave en `assets/manifest.js`.
+
+Cascabeles del trineo (trineo_jingle_bells.ogg): "Soft Jingle Bells 03" de Dragon Studio, descargado de pixabay.com (licencia de contenido de Pixabay: uso libre, sin atribución obligatoria). Recortado a 2,9 s con fundido al final.

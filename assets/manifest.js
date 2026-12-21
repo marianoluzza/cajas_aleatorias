@@ -24,12 +24,12 @@ const ASSETS={
     bomba:{archivos:['assets/sonidos/bomba_explosion_1.ogg','assets/sonidos/bomba_explosion_2.ogg','assets/sonidos/bomba_explosion_3.ogg','assets/sonidos/bomba_explosion_4.ogg'],vol:0.55}, // cada bomba del ataque aéreo
     katana:{archivos:['assets/sonidos/knifeSlice.ogg','assets/sonidos/knifeSlice2.ogg'],vol:0.6},
     pina:{archivos:['assets/sonidos/impactPunch_medium_000.ogg','assets/sonidos/impactPunch_medium_001.ogg','assets/sonidos/impactPunch_medium_002.ogg'],vol:0.6},
-    saitama:{archivos:['assets/sonidos/impactPunch_heavy_000.ogg','assets/sonidos/impactPunch_heavy_001.ogg','assets/sonidos/impactPunch_heavy_002.ogg'],vol:0.8},
+    superheroe:{archivos:['assets/sonidos/impactPunch_heavy_000.ogg','assets/sonidos/impactPunch_heavy_001.ogg','assets/sonidos/impactPunch_heavy_002.ogg'],vol:0.8},
     traje:{archivos:['assets/sonidos/forceField_000.ogg'],vol:0.6},
     lanzar:{archivos:['assets/sonidos/cloth2.ogg','assets/sonidos/cloth3.ogg','assets/sonidos/cloth4.ogg'],vol:0.6},
     mina:{archivos:['assets/sonidos/impactTin_medium_000.ogg'],vol:0.5},
     helicoptero:{archivos:['assets/sonidos/helicoptero.ogg'],vol:.6,alcance:1400}, // suena en bucle mientras cruza; alcance = distancia a la que deja de oírse
-    fiat:{archivos:['assets/sonidos/engineCircular_001.ogg'],vol:.5,max:1.6},
+    auto:{archivos:['assets/sonidos/engineCircular_001.ogg'],vol:.5,max:1.6},
     teleport:{archivos:['assets/sonidos/laserRetro_003.ogg','assets/sonidos/laserRetro_004.ogg'],vol:0.45},
     tk_agarrar:{archivos:['assets/sonidos/forceField_002.ogg'],vol:0.5},
     tk_soltar:{archivos:['assets/sonidos/forceField_003.ogg'],vol:0.5},
@@ -53,6 +53,9 @@ const ASSETS={
     brujo_enojado:{archivos:['assets/sonidos/brujo_enojado_v3.ogg'],vol:0.6},
     super_cerebro:{archivos:['assets/sonidos/super_cerebro_v1.ogg'],vol:0.55}, // al Súper Evolucionado se le hincha el cerebro
     platillo_sobrecarga:{archivos:['assets/sonidos/platillo_sobrecarga_v2.ogg'],vol:0.55},
+    jetpack:{archivos:['assets/sonidos/jetpack_v1.ogg'],vol:.35}, // propulsor en bucle mientras tenés el jetpack (más fuerte cuando te movés)
+    resbalon:{archivos:['assets/sonidos/resbalon_v3.ogg'],vol:.6}, // un zombie pisó una cáscara de banana
+    trineo:{archivos:['assets/sonidos/trineo_jingle_bells.ogg'],vol:.6}, // cascabeles del trineo de Papá Noel // cascabeles del trineo de Papá Noel
     acido_siseo:{archivos:['assets/sonidos/acido_siseo.ogg'],vol:.3}, // siseo en bucle mientras estés parado en ácido (pises los charcos que pises)
     robo:{archivos:['assets/sonidos/glitch_002.ogg'],vol:0.5},
     oleada:{archivos:['assets/sonidos/jingles_NES00.ogg'],vol:0.4},

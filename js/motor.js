@@ -112,8 +112,8 @@ function randItem(){const ks=Object.keys(ITEMS);let tot=0;for(const k of ks)tot+
 function newBox(pos,extra){return{x:pos.x,y:pos.y,t:Math.random()*6,vx:0,vy:0,fall:0,item:randItem(),...extra}}
 function newGame(){
   const s=mapa.spawn;
-  g={p:{x:s.x,y:s.y,r:14,hp:100,ang:0,inv:0,cd:0,hurt:0,swing:0,walk:0,suit:0,armor:0,armorMax:0,armorTipo:null,radar:0,clari:0,speed:0},
-     zs:[],boxes:[],proj:[],eproj:[],cars:[],fx:[],decals:[],nades:[],mines:[],strikes:[],planes:[],pus:[],cargas:[],fuegos:[],det:[],spin:0,
+  g={p:{x:s.x,y:s.y,r:14,hp:100,ang:0,inv:0,cd:0,hurt:0,swing:0,walk:0,suit:0,armor:0,armorMax:0,armorTipo:null,radar:0,clari:0,speed:0,jet:0,volando:false,aterriza:null},
+     zs:[],boxes:[],proj:[],eproj:[],cars:[],fx:[],decals:[],nades:[],mines:[],cascaras:[],strikes:[],planes:[],pus:[],cargas:[],fuegos:[],det:[],spin:0,
      puT:R(...AJUSTES.powerupCada)*.6,bar:Array(10).fill(null),uses:Array(10).fill(0),sel:0,
      wave:0,toSpawn:0,spawnT:0,boxT:3,between:null,score:0,boss:null,bossPending:false,
      state:'play',paused:false,flowT:0,mx:s.x+100,my:s.y,down:false,dirty:true,tk:null,beam:null,
@@ -137,7 +137,7 @@ function update(dt){
   const p=g.p;
   p.cd=Math.max(0,p.cd-dt);p.inv=Math.max(0,p.inv-dt);p.hurt=Math.max(0,p.hurt-dt);p.swing=Math.max(0,p.swing-dt);
   g.shake=Math.max(0,g.shake-dt);
-  for(const [k,msg] of [['suit','Se terminó el Traje de Saitama'],['radar','Al radar se le acabó la batería'],['clari','Se terminó la clarividencia'],['speed','Se terminó la velocidad extra']])
+  for(const [k,msg] of [['suit','Se terminó el Traje de superhéroe'],['radar','Al radar se le acabó la batería'],['clari','Se terminó la clarividencia'],['speed','Se terminó la velocidad extra'],['jet','Se acabó el combustible del jetpack']])
     if(p[k]>0){p[k]-=dt;if(p[k]<=0){p[k]=0;say(msg)}}
   movePlayer(dt);
   g.flowT-=dt;if(g.flowT<=0){flow();g.flowT=.25}
@@ -153,16 +153,42 @@ function update(dt){
 
 function movePlayer(dt){
   const p=g.p,k=keys;
+  p.ang=Math.atan2(g.my-p.y,g.mx-p.x);
+  // jetpack: al acabarse, si quedaste arriba de algo, te lleva volando al lugar libre más cercano
+  if(p.volando&&!(p.jet>0)&&!p.aterriza){
+    p.volando=false;
+    if(hitsObs(p.x,p.y,p.r)){p.aterriza=lugarLibreCerca(p.x,p.y,p.r);say('¡Aterrizaje de emergencia!')}
+  }
+  if(p.jet>0)p.volando=true;
+  if(p.aterriza){
+    const a=p.aterriza,dx=a.x-p.x,dy=a.y-p.y,d=Math.hypot(dx,dy),st=AJUSTES.jetpackAterriza*dt;p.mov=true;
+    if(d<=st){p.x=a.x;p.y=a.y;p.aterriza=null;pushOut(p,p.r)}else{p.x+=dx/d*st;p.y+=dy/d*st}
+    return;
+  }
+  const vuela=p.jet>0;
   const mx=(k.KeyD?1:0)-(k.KeyA?1:0),my=(k.KeyS?1:0)-(k.KeyW?1:0);
-  const vel=210*(p.suit>0?1.2:1)*(p.speed>0?AJUSTES.velocidadExtra:1)*(g.spin>0&&g.bar[g.sel]==='minigun'?.55:1)*(enLaguna(p.x,p.y)?AJUSTES.lagunaLento:1); // con la minigun girando o en una laguna caminás más lento
+  const vel=210*(p.suit>0?1.2:1)*(p.speed>0?AJUSTES.velocidadExtra:1)*(vuela?AJUSTES.jetpackVelocidad:1)*(g.spin>0&&g.bar[g.sel]==='minigun'?.55:1)*(!vuela&&enLaguna(p.x,p.y)?AJUSTES.lagunaLento:1); // con la minigun girando o en una laguna caminás más lento
+  p.mov=!!(mx||my);
   if(mx||my){
     const l=Math.hypot(mx,my);p.x+=mx/l*vel*dt;p.y+=my/l*vel*dt;p.walk+=dt*12;
     if(p.speed>0){g.haloT=(g.haloT||0)-dt;if(g.haloT<=0){g.haloT=.03;g.fx.push({k:'halo',x:p.x,y:p.y,t:.45})}}
   }
+  if(vuela){p.x=Math.max(p.r,Math.min(W-p.r,p.x));p.y=Math.max(p.r,Math.min(H-p.r,p.y));return} // volando: ni paredes, ni agua, ni cintas
   const bp=enCinta(p.x,p.y);if(bp)p.x+=bp.dir*AJUSTES.cintaVelocidad*dt;
   const cr=corrienteEn(p.x,p.y);if(cr){p.x+=cr.vx*dt;p.y+=cr.vy*dt} // el río te lleva
   pushOut(p,p.r);
-  p.ang=Math.atan2(g.my-p.y,g.mx-p.x);
+}
+// El lugar libre (sin obstáculos) más cerca de (x,y), buscando en anillos cada vez más grandes
+function lugarLibreCerca(x,y,r){
+  for(let d=10;d<1500;d+=10){
+    let best=null,bd=1e9;
+    const n=Math.max(12,Math.ceil(d*6.283/12));
+    for(let i=0;i<n;i++){const a=i/n*6.283,px=x+Math.cos(a)*d,py=y+Math.sin(a)*d;
+      if(px<r||py<r||px>W-r||py>H-r||hitsObs(px,py,r+2))continue;
+      const q=Math.hypot(px-x,py-y);if(q<bd){bd=q;best={x:px,y:py}}}
+    if(best)return best;
+  }
+  return{...mapa.spawn};
 }
 
 function updatePowerups(dt){
@@ -187,6 +213,7 @@ function applyPowerup(k){
   }
   else if(k==='clarividencia')p.clari=AJUSTES.clarividenciaSegundos;
   else if(k==='velocidad')p.speed=AJUSTES.velocidadSegundos;
+  else if(k==='jetpack'){p.jet=AJUSTES.jetpackSegundos;p.aterriza=null}
   say('¡'+POWERUPS[k].name+'! '+POWERUPS[k].corto);
 }
 
@@ -257,6 +284,7 @@ function sonidosBucle(dt){
   const alc=ASSETS.sonidos.helicoptero?.alcance||1400,cerca=h=>h?Math.max(0,1-Math.hypot(h.x-p.x,h.y-p.y)/alc)**1.5:0;
   // suena el que esté más cerca: el de La Trinchera o el jefe Helicóptero SWAT
   bucle('helicoptero',jugando?Math.max(cerca(g.heli),cerca(g.boss&&g.boss.d.id==='helicoptero'&&g.boss)):0,jugando?dt:1);
+  bucle('jetpack',jugando&&(p.jet>0||p.aterriza)?(p.mov?1:.35):0,jugando?dt:1);
   bucle('acido_siseo',jugando&&g.decals.some(d=>d.k==='acido'&&Math.hypot(d.x-p.x,d.y-p.y)<d.r)?1:0,jugando?dt:1);
 }
 

@@ -16,9 +16,20 @@ function icon(c,t,s){
     c.strokeStyle='#d63fb0';c.lineWidth=2.2;c.beginPath();for(let i=0;i<=60;i++){const a=i/60*Math.PI*5,rr=i/60*11;c.lineTo(Math.cos(a)*rr,4+Math.sin(a)*rr)}c.stroke();
   }
   else if(t==='telequinesis'){c.strokeStyle='#b98cff';c.lineWidth=3;for(let i=1;i<=3;i++){c.globalAlpha=1-i*.22;c.beginPath();c.arc(0,0,i*7,0,7);c.stroke()}c.globalAlpha=1;c.fillStyle='#e9d8ff';c.beginPath();c.ellipse(0,0,7,5,0,0,7);c.fill();c.fillStyle='#5b2a99';circ(c,0,0,3)}
-  else if(t==='saitama'){c.fillStyle='#f4f4f4';c.beginPath();c.moveTo(-10,-14);c.lineTo(10,-14);c.lineTo(18,20);c.lineTo(-18,20);c.closePath();c.fill();c.fillStyle='#ffd23f';rr(c,-11,-16,22,30,7);c.fill();c.fillStyle='#222';c.fillRect(-11,2,22,4);c.fillStyle='#e63946';c.beginPath();c.arc(-15,-4,6,0,7);c.arc(15,-4,6,0,7);c.fill()}
+  else if(t==='superheroe'){c.fillStyle='#f4f4f4';c.beginPath();c.moveTo(-10,-14);c.lineTo(10,-14);c.lineTo(18,20);c.lineTo(-18,20);c.closePath();c.fill();c.fillStyle='#ffd23f';rr(c,-11,-16,22,30,7);c.fill();c.fillStyle='#222';c.fillRect(-11,2,22,4);c.fillStyle='#e63946';c.beginPath();c.arc(-15,-4,6,0,7);c.arc(15,-4,6,0,7);c.fill()}
   else if(t==='zanahoria'){c.rotate(.6);c.fillStyle='#ff8c1a';c.beginPath();c.moveTo(-8,-12);c.lineTo(8,-12);c.lineTo(0,22);c.closePath();c.fill();c.strokeStyle='#c4610c';c.lineWidth=2;c.beginPath();c.moveTo(-5,-4);c.lineTo(1,-4);c.moveTo(-2,6);c.lineTo(3,6);c.stroke();c.fillStyle='#3fa34d';c.beginPath();c.ellipse(-4,-18,3,8,-.4,0,7);c.ellipse(4,-18,3,8,.4,0,7);c.fill()}
-  else if(t==='fiat'){car(c,0,0,-Math.PI/2,.62)}
+  else if(t==='auto'){car(c,0,0,-Math.PI/2,.62)}
+  else if(t==='banana'){ // banana entera, curva
+    c.rotate(-.5);c.fillStyle='#e0b21c';c.beginPath();c.moveTo(-18,-6);c.quadraticCurveTo(0,22,20,-8);c.quadraticCurveTo(0,8,-18,-6);c.fill();
+    c.fillStyle='#ffe066';c.beginPath();c.moveTo(-16,-5);c.quadraticCurveTo(0,17,18,-7);c.quadraticCurveTo(0,4,-16,-5);c.fill();
+    c.fillStyle='#5b4632';c.fillRect(17,-11,5,5);c.fillRect(-20,-8,4,4);
+  }
+  else if(t==='cascara'){ // cáscara abierta: tres tiras que salen del cabito
+    c.fillStyle='#c9a227';for(const a of [-2.2,-.9,.4]){c.save();c.rotate(a);c.beginPath();c.moveTo(-4,0);c.quadraticCurveTo(-7,12,0,21);c.quadraticCurveTo(7,12,4,0);c.closePath();c.fill();
+      c.fillStyle='#ffe066';c.beginPath();c.moveTo(-2,2);c.quadraticCurveTo(-3,11,0,17);c.quadraticCurveTo(3,11,2,2);c.closePath();c.fill();c.fillStyle='#c9a227';c.restore()}
+    c.fillStyle='#e0b21c';circ(c,0,0,6);c.fillStyle='#5b4632';circ(c,0,0,2.5);
+  }
+  else if(t==='trineo'){trineo(c,0,0,-Math.PI/2,.34)}
   else if(t==='pistola'){c.rotate(-.5);c.fillStyle='#3a3d42';c.fillRect(-14,-9,30,10);c.fillStyle='#55595f';c.fillRect(-14,-9,30,3);c.fillStyle='#2a2c30';c.save();c.translate(-10,0);c.rotate(.25);c.fillRect(0,0,10,18);c.restore();c.fillStyle='#222';c.fillRect(-2,1,6,5)}
   else if(t==='laser'){const k='#5ce1e6';c.rotate(-.5);c.fillStyle='#e8eef5';rr(c,-16,-10,28,12,5);c.fill();c.fillStyle=k;c.fillRect(12,-7,8,6);c.globalAlpha=.5;circ(c,22,-4,6);c.globalAlpha=1;c.fillStyle='#9aa7b5';c.save();c.translate(-10,0);c.rotate(.25);c.fillRect(0,0,10,17);c.restore();c.fillStyle=k;c.fillRect(-10,-7,12,3)}
   else if(t==='laserrojo'){ // visor: marco oscuro con un lente rojo de cristal
@@ -66,6 +77,13 @@ function icon(c,t,s){
   else if(t==='chaleco'){c.fillStyle='#2e3d55';c.beginPath();c.moveTo(-16,-14);c.lineTo(-7,-18);c.lineTo(-4,-8);c.lineTo(4,-8);c.lineTo(7,-18);c.lineTo(16,-14);c.lineTo(16,18);c.lineTo(-16,18);c.closePath();c.fill();c.fillStyle='#41557a';c.fillRect(-13,-2,26,6);c.fillRect(-13,8,26,5);c.fillStyle='#c9d3e0';c.fillRect(-1,-6,2,24)}
   else if(t==='clarividencia'){c.strokeStyle='#e9d8ff';c.lineWidth=2;for(let i=0;i<8;i++){const a=i*Math.PI/4;c.beginPath();c.moveTo(Math.cos(a)*16,Math.sin(a)*16);c.lineTo(Math.cos(a)*22,Math.sin(a)*22);c.stroke()}c.fillStyle='#fff';c.beginPath();c.moveTo(-16,0);c.quadraticCurveTo(0,-14,16,0);c.quadraticCurveTo(0,14,-16,0);c.fill();c.fillStyle='#8e5bd6';circ(c,0,0,7);c.fillStyle='#1b1d22';circ(c,0,0,3)}
   else if(t==='velocidad'){c.fillStyle='#5ce1e6';c.globalAlpha=.35;circ(c,0,0,20);c.globalAlpha=1;c.fillStyle='#ffd23f';c.beginPath();c.moveTo(4,-20);c.lineTo(-10,3);c.lineTo(0,3);c.lineTo(-4,20);c.lineTo(11,-4);c.lineTo(1,-4);c.closePath();c.fill()}
+  else if(t==='jetpack'){ // mochila con dos tanques y llamitas
+    c.fillStyle='#ff8c1a';for(const x of [-8,8]){c.beginPath();c.moveTo(x-5,10);c.lineTo(x,22);c.lineTo(x+5,10);c.fill()}
+    c.fillStyle='#ffd23f';for(const x of [-8,8]){c.beginPath();c.moveTo(x-3,10);c.lineTo(x,17);c.lineTo(x+3,10);c.fill()}
+    c.fillStyle='#8a8d8f';rr(c,-15,-16,14,28,6);c.fill();rr(c,1,-16,14,28,6);c.fill();
+    c.fillStyle='#c9ced3';c.fillRect(-12,-12,4,20);c.fillRect(4,-12,4,20);
+    c.fillStyle='#e63946';c.fillRect(-16,-3,32,6);c.fillStyle='#4a4e53';c.fillRect(-13,12,10,3);c.fillRect(3,12,10,3);
+  }
   else if(t==='caja'){c.fillStyle='#d9a35b';rr(c,-18,-18,36,36,4);c.fill();c.fillStyle='#b9833f';c.fillRect(-18,-4,36,8);c.fillStyle='#1b1d22';c.font='800 22px Rubik,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('?',0,1)}
   c.restore();
 }
@@ -76,6 +94,26 @@ function car(c,x,y,a,s=1){
   c.fillStyle='#9fd3f0';rr(c,4,-12,12,24,3);c.fill();rr(c,-24,-11,8,22,3);c.fill();
   c.fillStyle='#ff4d5e';rr(c,-14,-11,16,22,3);c.fill();
   c.fillStyle='#ffe066';c.fillRect(27,-13,4,6);c.fillRect(27,7,4,6);
+  c.restore();
+}
+// Trineo de Papá Noel visto desde arriba, mirando a la derecha: dos renos adelante, Papá Noel y la bolsa de regalos
+function trineo(c,x,y,a,s=1){
+  c.save();c.translate(x,y);c.rotate(a);c.scale(s,s);
+  c.strokeStyle='#c9a227';c.lineWidth=2.5;c.beginPath();c.moveTo(-2,-10);c.lineTo(34,-12);c.moveTo(-2,10);c.lineTo(34,12);c.stroke(); // riendas
+  for(const ry of [-12,12]){ // renos
+    c.fillStyle='#8a5a32';c.beginPath();c.ellipse(40,ry,15,8,0,0,7);c.fill();
+    c.fillStyle='#a0703c';circ(c,56,ry,6);
+    c.strokeStyle='#5b4632';c.lineWidth=2.5;c.beginPath();c.moveTo(55,ry-4);c.lineTo(50,ry-12);c.moveTo(52,ry-8);c.lineTo(46,ry-9);c.moveTo(55,ry+4);c.lineTo(50,ry+12);c.moveTo(52,ry+8);c.lineTo(46,ry+9);c.stroke();
+    c.fillStyle=ry<0?'#e63946':'#1b1d22';circ(c,62,ry,2.6); // Rudolph adelante a la izquierda
+  }
+  c.fillStyle='#d9d4c7';c.fillRect(-40,-21,64,4);c.fillRect(-40,17,64,4);c.beginPath();c.arc(24,-17,4,-Math.PI/2,Math.PI/2);c.arc(24,17,4,-Math.PI/2,Math.PI/2);c.fill(); // patines
+  c.fillStyle='#b81d2c';rr(c,-36,-17,56,34,10);c.fill(); // trineo
+  c.fillStyle='#d7263d';rr(c,-32,-14,48,28,8);c.fill();
+  c.strokeStyle='#ffd23f';c.lineWidth=2;rr(c,-32,-14,48,28,8);c.stroke();
+  c.fillStyle='#8a6a4a';circ(c,-22,0,11);c.fillStyle='#a0805a';circ(c,-24,-3,6); // bolsa de regalos
+  c.fillStyle='#2a9d8f';c.fillRect(-30,6,8,8);c.fillStyle='#ffd23f';c.fillRect(-27,6,2,8);
+  c.fillStyle='#e63946';circ(c,2,0,10);c.fillStyle='#f2efe8';circ(c,7,0,6);c.fillStyle='#f1c27d';circ(c,9,0,3.5); // Papá Noel: gorro, barba, cara
+  c.fillStyle='#f2efe8';circ(c,-5,-3,3);
   c.restore();
 }
 function plane(c,x,y,a,s,col){
@@ -280,9 +318,9 @@ function gris(c,z,x,y,ang,fl){
   c.restore();
 }
 
-// Jugador visto desde arriba, mirando a la derecha (normal, con chaleco o con el Traje de Saitama)
+// Jugador visto desde arriba, mirando a la derecha (normal, con chaleco o con el Traje de superhéroe)
 function jugadorSprite(c,modo,r){
-  const suit=modo==='saitama';
+  const suit=modo==='superheroe';
   if(suit){c.fillStyle='#f4f4f4';c.beginPath();c.moveTo(-2,-r*.95);c.lineTo(-r*2.2,-r*1.2);c.lineTo(-r*2.3,r*1.2);c.lineTo(-2,r*.95);c.closePath();c.fill()}
   person(c,0,0,0,suit?'#ffd23f':modo==='chaleco'?'#2e3d55':'#1f6feb','#f1c27d',suit?r*1.1:r,0,null,suit?'#e63946':null);
   if(modo==='chaleco'){c.fillStyle='#41557a';c.fillRect(-r*.5,-r*.75,r*.35,r*1.5)}

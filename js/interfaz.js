@@ -62,7 +62,7 @@ function renderHelp(){
   let cards=[];
   if(ayudaTab==='armas')cards=Object.entries(ITEMS).filter(([k,v])=>!v.oculto).map(([k,v])=>({icon:k,name:v.name,desc:v.desc,extra:v.usos>1?`Dura: ${v.usos} ${v.unidad||'usos'}`:'Se usa una vez'}));
   if(ayudaTab==='powerups')cards=Object.entries(POWERUPS).map(([k,v])=>({icon:k,name:v.name,desc:v.desc,
-    extra:{radar:AJUSTES.radarSegundos+' s de batería',chaleco:'Aguanta '+AJUSTES.chalecoPuntos+' de daño',campo:'Aguanta '+AJUSTES.campoPuntos+' de daño y rebota disparos',clarividencia:AJUSTES.clarividenciaSegundos+' s',velocidad:AJUSTES.velocidadSegundos+' s'}[k]||''}));
+    extra:{radar:AJUSTES.radarSegundos+' s de batería',chaleco:'Aguanta '+AJUSTES.chalecoPuntos+' de daño',campo:'Aguanta '+AJUSTES.campoPuntos+' de daño y rebota disparos',clarividencia:AJUSTES.clarividenciaSegundos+' s',velocidad:AJUSTES.velocidadSegundos+' s',jetpack:AJUSTES.jetpackSegundos+' s'}[k]||''}));
   if(ayudaTab==='enemigos')cards=Object.entries(ZT).filter(([k,v])=>!v.oculto).map(([k,v])=>({z:{t:k,d:v,r:v.r},name:v.name,desc:v.desc,extra:(v.refuerzo?'Los trae '+v.de:`Desde la oleada ${v.desde}`)+` · Vida ${v.hp}`}));
   if(ayudaTab==='jefes')cards=JEFES.map((v,i)=>({z:{t:'jefe',boss:true,d:v,r:v.r},name:v.name,desc:v.desc,extra:`Oleada ${(i+1)*AJUSTES.jefeCada}, ${(i+1+JEFES.length)*AJUSTES.jefeCada}… · Vida ${v.hp}`}));
   $('ovc').innerHTML=`<h2>Ayuda</h2>
@@ -111,8 +111,8 @@ function renderBar(){
 let lastName='';
 function updateName(){
   const it=g.bar[g.sel],u=g.uses[g.sel],def=it&&ITEMS[it];
-  let n=it?def.name+(def.barra?` (${Math.round(u/def.usos*100)}%)`:def.usos?` (quedan ${Math.ceil(u)})`:''):g.p.suit>0?'Mano vacía: ¡piña de Saitama!':'Mano vacía (piña)';
-  if(g.p.suit>0)n+=` · Traje de Saitama: ${Math.ceil(g.p.suit)} s`;
+  let n=it?def.name+(def.barra?` (${Math.round(u/def.usos*100)}%)`:def.usos?` (quedan ${Math.ceil(u)})`:''):g.p.suit>0?'Mano vacía: ¡piña de superhéroe!':'Mano vacía (piña)';
+  if(g.p.suit>0)n+=` · Traje de superhéroe: ${Math.ceil(g.p.suit)} s`;
   if(n!==lastName){$('name').textContent=n;lastName=n}
 }
 

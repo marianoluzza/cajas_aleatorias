@@ -33,12 +33,18 @@ const ITEMS={
     desc:'Salto instantáneo hacia el mouse, incluso a través de paredes. Dos seguidos.'},
   telequinesis:{name:'Telequinesis',w:8,usos:3,unidad:'agarres',
     desc:'Mantené el clic sobre un zombie o una caja, arrastralo y soltalo para lanzarlo.'},
-  saitama:{name:'Traje de Saitama',w:6,
+  superheroe:{name:'Traje de superhéroe',w:6,
     desc:'Durante 15 segundos, tus piñas con la mano vacía eliminan de un golpe.'},
   zanahoria:{name:'Zanahoria',w:14,
     desc:'Clic para comerla (+25 de vida). Con F la tirás como proyectil.'},
-  fiat:{name:'Auto Fiat',w:7,
+  banana:{name:'Banana',w:12,
+    desc:'Clic para comerla (+25 de vida) y te queda la cáscara en la mano. Con F la tirás entera como proyectil.'},
+  cascara:{name:'Cáscara de banana',w:0,
+    desc:'Te queda cuando comés una banana. Clic o F para tirarla al piso: el zombie que la pisa se resbala, sale patinando y se lastima. Si se la pega contra una pared o contra otro zombie, más todavía.'},
+  auto:{name:'Auto',w:7,
     desc:'Sale a toda velocidad y atropella a todos los zombies del camino.'},
+  trineo:{name:'Trineo de Papá Noel',w:6,
+    desc:'Como el auto: cruza a toda velocidad atropellando zombies, pero suena con campanitas de Navidad y va dejando cajas de regalo por el camino.'},
   minigun:{name:'Minigun Vulcan',w:6,usos:150,unidad:'balas',auto:true,barra:true,fin:'Minigun sin balas',
     desc:'Seis cañones que giran: mantené el clic, tarda un poquito en arrancar y después escupe balas sin parar. Mientras dispara caminás más lento.'},
   c4:{name:'C4',w:7,
@@ -58,11 +64,13 @@ const POWERUPS={
   chaleco:{name:'Chaleco antibalas',corto:'Aguanta daño antes que tu vida.',
     desc:'Absorbe daño antes de que te baje la vida. Cuando se gasta, se rompe. Si agarrás un campo de fuerza, lo reemplaza (y al revés).'},
   campo:{name:'Campo de fuerza',corto:'Aguanta daño y rebota los disparos.',
-    desc:'Una burbuja de energía: absorbe daño antes que tu vida, como el chaleco, y además rebota los disparos enemigos (balas, rayitos, ácido, terrones, cohetes) hacia los zombies, que les pegan el doble. Si agarrás un chaleco, lo reemplaza (y al revés).'},
+    desc:'Una burbuja de energía: absorbe daño antes que tu vida, como el chaleco, y además rebota los disparos enemigos (balas, rayitos, ácido, terrones, cohetes) hacia los zombies, que les pegan el doble. Cada rebote también gasta el campo. Si agarrás un chaleco, lo reemplaza (y al revés).'},
   clarividencia:{name:'Clarividencia',corto:'Ves qué hay dentro de cada caja.',
     desc:'Durante un rato ves qué objeto hay adentro de cada caja antes de abrirla.'},
   velocidad:{name:'Velocidad extra',corto:'¡A correr!',
-    desc:'Corrés mucho más rápido y dejás un rastro de luz al moverte.'}
+    desc:'Corrés mucho más rápido y dejás un rastro de luz al moverte.'},
+  jetpack:{name:'Jetpack',corto:'¡Volás por encima de todo!',
+    desc:'Una mochila cohete con llamitas: vas un poco más rápido y volás por encima de casas, paredes, árboles y agua, como los enemigos que vuelan. Si se acaba el combustible arriba de algo, te lleva volando al lugar libre más cercano.'}
 };
 
 // ---------- Zombies ----------
@@ -80,7 +88,7 @@ const ZT={
   swat:{name:'Zombie SWAT',hp:70,sp:55,r:17,dps:16,pts:30,skin:'#7fb069',shirt:'#1d2b44',desde:3,peso:3,blindado:.5,
     desc:'Casco, escudo y chaleco: balas, rayos y explosiones le hacen la mitad. Los golpes cuerpo a cuerpo le hacen todo.'},
   evolucionado:{name:'Zombie evolucionado',hp:60,sp:75,r:16,dps:12,pts:50,skin:'#9b7fd1',shirt:'#3b2a5c',desde:4,peso:2,
-    desc:'Roba cajas y usa de verdad lo que le toca: pistola, escopeta, láser, lanzallamas, katana, minas, Fiat, telequinesis... Cuando lo gasta, va por otra caja. Si lo eliminás, suelta la caja.'},
+    desc:'Roba cajas y usa de verdad lo que le toca: pistola, escopeta, láser, lanzallamas, katana, minas, auto, telequinesis... Cuando lo gasta, va por otra caja. Si lo eliminás, suelta la caja.'},
   // refuerzo = no salen en las oleadas: los pone El Gusano Gigante
   gusanito:{name:'Gusano mutante',hp:18,sp:105,r:11,dps:8,pts:10,skin:'#d98c95',shirt:'#a8505e',desde:25,peso:0,refuerzo:true,de:'El Gusano Gigante',
     desc:'Sale de los huevos del Gusano Gigante. Chiquito y rápido, viene en grupo. Si rompés los huevos antes, no nacen.'},
@@ -112,7 +120,7 @@ const JEFES=[
 ];
 
 const AJUSTES={
-  saitamaSegundos:15,      // cuánto dura el traje
+  superheroeSegundos:15,      // cuánto dura el traje
   dobleAlcance:340,        // distancia máxima de cada salto del Doble Teleport
   telequinesisAlcance:520, // hasta dónde llega la telequinesis
   cintaVelocidad:80,       // velocidad de las cintas de La Fábrica
@@ -122,8 +130,12 @@ const AJUSTES={
   radarAlcance:1100,       // qué tan lejos ve el radar
   chalecoPuntos:60,        // daño que aguanta el chaleco antes de romperse
   campoPuntos:60,          // daño que aguanta el campo de fuerza antes de apagarse
+  campoRebote:1, campoReboteMin:3, campoReboteCohete:15, // cuánto gasta el campo cada rebote: el daño del tiro × campoRebote (mínimo campoReboteMin; un cohete gasta campoReboteCohete)
   clarividenciaSegundos:30,
   velocidadSegundos:15, velocidadExtra:1.6,
+  cascaraDanio:30, cascaraEmpuje:480, cascaraSegundos:45, // la cáscara: daño al resbalar, qué tan lejos sale patinando y cuánto dura en el piso
+  trineoCajas:3,           // cajas que deja el trineo al pasar
+  jetpackSegundos:15, jetpackVelocidad:1.25, jetpackAterriza:420, // el jetpack: cuánto dura y cuánto más rápido vas
   powerupCada:[14,24],     // cada cuántos segundos aparece un powerup (mínimo, máximo)
   granadaDanio:90, minaDanio:110, ataqueDanio:75,
   c4Danio:220, c4Radio:170,  // la explosión del C4 (también te lastima si estás cerca)

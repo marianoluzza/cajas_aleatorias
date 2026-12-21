@@ -73,8 +73,15 @@ function killZ(z){
 }
 function damagePlayer(amt){
   const p=g.p;if(p.inv>0||amt<=0)return;
-  if(p.armor>0){const a=Math.min(p.armor,amt);p.armor-=a;amt-=a;if(p.armor<=0){p.armor=0;say(p.armorTipo==='campo'?'¡Se apagó el campo de fuerza!':'¡Se rompió el chaleco!');sonar('chaleco_roto',200,.2,'square',.05,.4);p.armorTipo=null}}
+  amt-=gastarArmadura(amt);
   p.hp-=amt;p.hurt=.15;
+}
+// La armadura (chaleco o campo) se come hasta 'amt' de daño; devuelve cuánto absorbió
+function gastarArmadura(amt){
+  const p=g.p;if(!(p.armor>0))return 0;
+  const a=Math.min(p.armor,amt);p.armor-=a;
+  if(p.armor<=0){p.armor=0;say(p.armorTipo==='campo'?'¡Se apagó el campo de fuerza!':'¡Se rompió el chaleco!');sonar('chaleco_roto',200,.2,'square',.05,.4);p.armorTipo=null}
+  return a;
 }
 function knockPlayer(fromX,fromY,dist){
   const p=g.p,a=Math.atan2(p.y-fromY,p.x-fromX);
@@ -90,7 +97,7 @@ function enemyShot(z,kind,sp,dmg,color,r=4,desvio=.06,max=650){
 
 /* ---------- zombie evolucionado: usa de verdad el objeto que robó ---------- */
 // Cuántos usos le da cada objeto al zombie (si no está acá, usa los mismos que el jugador, o 1)
-const USOS_ZOMBIE={hipnosis:2,minigun:60,c4:1,katana:12,granada:3,ataque:1,fiat:2,piedra:3,zanahoria:1,saitama:AJUSTES.saitamaSegundos};
+const USOS_ZOMBIE={hipnosis:2,minigun:60,c4:1,katana:12,granada:3,ataque:1,auto:2,trineo:1,piedra:3,zanahoria:1,banana:1,superheroe:AJUSTES.superheroeSegundos};
 function usosZombie(it){return USOS_ZOMBIE[it]??ITEMS[it].usos??1}
 function gastarZ(z,n=1){
   z.usos-=n;
@@ -159,10 +166,10 @@ const ARMAS_ZOMBIE={
     }
     return{speedMul:1.3};
   },
-  saitama(z,dt,d,p){ // durante un rato corre mucho y da piñas que te mandan a volar
+  superheroe(z,dt,d,p){ // durante un rato corre mucho y da piñas que te mandan a volar
     if(d<z.r+p.r+30&&z.cd<=0){
       const a=Math.atan2(p.y-z.y,p.x-z.x);
-      g.fx.push({k:'pum',x:z.x+Math.cos(a)*30,y:z.y+Math.sin(a)*30,t:.4});sonar('saitama',70,.25,'square',.07,.4);
+      g.fx.push({k:'pum',x:z.x+Math.cos(a)*30,y:z.y+Math.sin(a)*30,t:.4});sonar('superheroe',70,.25,'square',.07,.4);
       damagePlayer(22);knockPlayer(z.x,z.y,130);g.shake=.3;z.cd=1.2;
     }
     gastarZ(z,dt);
@@ -186,15 +193,17 @@ const ARMAS_ZOMBIE={
     }
     return null;
   },
-  fiat(z,dt,d,p,ve){ // te manda el auto encima
+  auto(z,dt,d,p,ve,k='auto'){ // te manda el auto (o el trineo) encima
     if(ve&&d<550&&z.cd<=0){
-      const a=Math.atan2(p.y-z.y,p.x-z.x),c=Math.cos(a),s=Math.sin(a);
-      g.cars.push({x:z.x-c*60,y:z.y-s*60,a,vx:c*800,vy:s*800,t:1.8,hit:new Set(),enemy:true});
-      say('¡Cuidado, un zombie maneja el Fiat!');sonar('fiat',110,.6,'sawtooth',.06,3);
+      const a=Math.atan2(p.y-z.y,p.x-z.x),c=Math.cos(a),s=Math.sin(a),tri=k==='trineo';
+      g.cars.push({x:z.x-c*60,y:z.y-s*60,a,vx:c*800,vy:s*800,t:1.8,hit:new Set(),enemy:true,k,regalos:tri?AJUSTES.trineoCajas:0,regaloT:.35});
+      if(tri){say('¡Un zombie se robó el trineo de Papá Noel! (pero igual deja regalos)');sonar('trineo',1320,.5,'triangle',.05,1.5)}
+      else{say('¡Cuidado, un zombie maneja el auto!');sonar('auto',110,.6,'sawtooth',.06,3)}
       z.cd=4;gastarZ(z);
     }
     return null;
   },
+  trineo(z,dt,d,p,ve){return ARMAS_ZOMBIE.auto(z,dt,d,p,ve,'trineo')},
   piedra(z,dt,d,p){
     if(z.cd<=0&&d>220){const pos=spotNear(p.x,p.y,180,90);if(pos){saltoZ(z,pos);gastarZ(z)}z.cd=4.5}
     return null;
@@ -246,6 +255,9 @@ const ARMAS_ZOMBIE={
   },
   zanahoria(z){
     z.hp=z.max;g.fx.push({k:'txt',x:z.x,y:z.y-24,t:.8,s:'¡ñam!',c:'#c9a0ff'});sonar('comer',520,.12,'triangle',.05,1.6);gastarZ(z);return null;
+  },
+  banana(z){ // se la come y tira la cáscara para atrás (¡otro zombie se puede resbalar!)
+    ARMAS_ZOMBIE.zanahoria(z);ponerCascara(z.x-Math.cos(z.ang)*40,z.y-Math.sin(z.ang)*40);return null;
   }
 };
 
@@ -254,7 +266,7 @@ const ARMAS_ZOMBIE={
 const BRAZO_GUSANO={name:'Brazo del gusano',hp:1,sp:0,r:20,dps:0,pts:0,skin:'#c97b84',shirt:'#8e4a56',alcance:130,golpe:10,pasa:.7,terronVel:380,terronDanio:8}; // terrón = lo que tira si estás lejos
 
 // Con qué armas puede arrancar el Súper Evolucionado
-const ARMAS_SUPER=['pistola','escopeta','laser','laserrojo','lanzallamas','granada','minigun','lanzacohetes','telequinesis','fiat','ataque','katana'];
+const ARMAS_SUPER=['pistola','escopeta','laser','laserrojo','lanzallamas','granada','minigun','lanzacohetes','telequinesis','auto','ataque','katana'];
 
 /* ---------- aliados hipnotizados ---------- */
 // Va hacia el enemigo más cercano y se pelea con él (el enemigo le devuelve los golpes). Si no hay, te sigue.
@@ -704,7 +716,9 @@ function updateEnemigos(dt){
     if(campo&&Math.hypot(q.x-p.x,q.y-p.y)<p.r+24){ // ¡rebota!
       const a=Math.atan2(-q.vy,-q.vx)+R(-.15,.15),v=Math.hypot(q.vx,q.vy)*1.1;
       q.rebotado=true;q.vx=Math.cos(a)*v;q.vy=Math.sin(a)*v;q.x=p.x+Math.cos(a)*(p.r+26);q.y=p.y+Math.sin(a)*(p.r+26);q.go=0;q.max=700;delete q.tx;
-      p.campoFlash=.2;sonar('rebote',900,.05,'square',.03,1.5);continue;
+      p.campoFlash=.2;sonar('rebote',900,.05,'square',.03,1.5);
+      gastarArmadura(Math.max(q.k==='cohete'?AJUSTES.campoReboteCohete:q.dmg*AJUSTES.campoRebote,AJUSTES.campoReboteMin)); // rebotar también gasta el campo
+      continue;
     }
     const wall=(q.go>=(q.libre||0)&&hitsObs(q.x,q.y,3))||q.x<0||q.y<0||q.x>W||q.y>H,hit=Math.hypot(q.x-p.x,q.y-p.y)<p.r+q.r;
     if(!hit&&!wall&&q.go<q.max)continue;

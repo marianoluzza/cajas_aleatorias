@@ -19,9 +19,10 @@ function crearTexturas(sc){
   for(const d of JEFES)texturaProvisoria(sc,'jefe_'+d.id,d.r*5,d.r*5,c=>zombieSprite(c,{t:'jefe',boss:true,d,r:d.r},0,0,0,{preview:true}));
   texturaProvisoria(sc,'z_brazo',110,110,c=>brazoGusano(c,BRAZO_GUSANO.r));
   for(const d of JEFES)if(d.id==='helicoptero')texturaProvisoria(sc,'rotor_jefe',d.r*4.4,d.r*4.4,c=>rotorJefe(c,d.r*2.2));
-  for(const m of ['normal','chaleco','saitama'])texturaProvisoria(sc,'jugador_'+m,70,70,c=>jugadorSprite(c,m,14));
+  for(const m of ['normal','chaleco','superheroe'])texturaProvisoria(sc,'jugador_'+m,70,70,c=>jugadorSprite(c,m,14));
   texturaProvisoria(sc,'katana_mano',100,16,c=>{c.fillStyle='#dfe7ee';c.fillRect(14,-2,34,4);c.fillStyle='#c9a227';c.fillRect(12,-5,3,10);c.fillStyle='#2a2a2a';c.fillRect(4,-2,8,4)});
   texturaProvisoria(sc,'auto',80,44,c=>car(c,0,0,0,1.15));
+  texturaProvisoria(sc,'trineo',150,54,c=>trineo(c,-8,0,0,1));
   texturaProvisoria(sc,'avion',140,160,c=>{plane(c,0,0,0,1,'#6b7480');c.fillStyle='#e63946';c.fillRect(-14,-70,6,140)});
   texturaProvisoria(sc,'avion_sombra',140,160,c=>plane(c,0,0,0,1,'#000'));
   texturaProvisoria(sc,'heli',380,60,c=>{c.fillStyle='#000';c.beginPath();c.ellipse(0,0,70,26,0,0,7);c.fill();c.fillRect(-170,-7,110,14);c.fillRect(-180,-24,14,48)});
@@ -191,6 +192,9 @@ function render(sc,dt){
     else if(f.k==='trail'){GL.lineStyle(10,0x5ce1e6,f.t/.25).lineBetween(f.x0,f.y0,f.x1,f.y1)}
     else if(f.k==='halo'){const a=f.t/.45;GH.fillStyle(0x7ff3ff,a*.5).fillCircle(f.x,f.y,10+(1-a)*14);GH.fillStyle(0xffffff,a*.8).fillCircle(f.x,f.y,4*a)}
   }
+  for(const c of g.cascaras){ // cáscaras de banana en el piso (titilan cuando están por desaparecer)
+    const s=spr('cascara',c,'it_cascara',7);s.setPosition(c.x,c.y).setRotation(c.a).setAlpha(c.t<5&&Math.floor(c.t*6)%2?.35:1);tam(s,'it_cascara',26/48);
+  }
   for(const m of g.mines){
     const s=spr('mina',m,'it_minas',7);s.setPosition(m.x,m.y);tam(s,'it_minas',22/48);
     if(m.enemy)GL.lineStyle(2,0xb98cff,.35).strokeCircle(m.x,m.y,18);
@@ -224,7 +228,7 @@ function render(sc,dt){
       if(z.baja>0){GT.lineStyle(3,0x8a6a3a,1).lineBetween(z.x,z.y,z.x+30,z.y+40);GT.fillStyle(0x8a6a3a,1).fillCircle(z.x+30,z.y+40,4)}
     }
     const s=spr('z',z,key,vuela?17:z.held?16:10);
-    s.setPosition(z.x,z.y-lift).setRotation(z.held?z.ang+Math.sin(now*11)*.6:z.ang);
+    s.setPosition(z.x,z.y-lift).setRotation(z.held?z.ang+Math.sin(now*11)*.6:z.giro>0?z.ang+(.8-z.giro)*16:z.ang); // gira al resbalarse con una cáscara
     tam(s,key,1+(lift?.08:0)+Math.sin(z.ph||0)*.03);
     tinte(s,z.flash>0?0xffffff:(z.aliado>0?0x9fe3ff:z.boss&&z.rage?0xff9090:null),z.flash>0);
     if(z.aliado>0&&(z.aliado>4||Math.floor(now*6)%2)){ // espiral de hipnosis arriba de la cabeza y cuánto le queda
@@ -285,7 +289,7 @@ function render(sc,dt){
       GH.fillStyle(0xb98cff,.25+Math.sin(now*14)*.1).fillCircle(z.x,z.y,z.r*1.3);
     }
     if(z.mochila&&z.mochila.length)texto(z.x+18,z.y-z.r-26-lift,'+'+z.mochila.length,{size:13,color:'#c9a0ff',stroke:true});
-    if(z.item==='saitama')GL.fillStyle(0xffd23f,.25).fillCircle(z.x,z.y,z.r*1.6);
+    if(z.item==='superheroe')GL.fillStyle(0xffd23f,.25).fillCircle(z.x,z.y,z.r*1.6);
     if(z.item){const y=z.y-z.r-18-lift;GT.fillStyle(0,.65).fillCircle(z.x,y,13);const ic=spr('zitem',z,'it_'+z.item,16);ic.setPosition(z.x,y);tam(ic,'it_'+z.item,20/48)}
   }
   // jugador
@@ -298,7 +302,19 @@ function render(sc,dt){
       GH.lineStyle(2+f*15,0x8ff3ff,.55+Math.sin(now*8)*.2+f*2).strokeCircle(p.x,p.y,p.r+22+ond);
       GH.lineStyle(2,0xffffff,.5);arco(GH,p.x,p.y,p.r+17,-2.4,-1.6);
     }
-    const key='jugador_'+(suit?'saitama':p.armor>0&&p.armorTipo==='chaleco'?'chaleco':'normal');
+    if((p.jet>0||p.aterriza)&&!oculto){ // jetpack: sombra lejos (vas alto), mochila atrás y llamitas al moverte
+      const c=Math.cos(p.ang),s=Math.sin(p.ang),bx=p.x-c*p.r*1.15,by=p.y-s*p.r*1.15;
+      GS.fillStyle(0,.28).fillEllipse(p.x+14,p.y+20,p.r*2.2,p.r*1.3);
+      if(p.mov)for(const k of [-1,1]){
+        const fx=bx-s*k*7-c*4,fy=by+c*k*7-s*4,L=14+Math.random()*10,tx=fx-c*L,ty=fy-s*L;
+        GL.fillStyle(0xff5a1f,.95).fillTriangle(fx-s*5,fy+c*5,fx+s*5,fy-c*5,tx,ty);
+        GL.fillStyle(0xffd23f,1).fillTriangle(fx-s*2.8,fy+c*2.8,fx+s*2.8,fy-c*2.8,fx-c*L*.55,fy-s*L*.55);
+        GH.fillStyle(0xff8c1a,.25).fillCircle(fx-c*L*.4,fy-s*L*.4,7);
+      }
+      for(const k of [-1,1]){const tx=bx-s*k*7,ty=by+c*k*7;GL.fillStyle(0x3f4349,1).fillCircle(tx,ty,7.5);GL.fillStyle(0x8a8f96,1).fillCircle(tx,ty,6);GL.fillStyle(0xd9dde2,1).fillCircle(tx+c*1.5-s*1.5,ty+s*1.5+c*1.5,2.2)}
+      GL.fillStyle(0xe63946,1).fillCircle(bx+c*2,by+s*2,3);
+    }
+    const key='jugador_'+(suit?'superheroe':p.armor>0&&p.armorTipo==='chaleco'?'chaleco':'normal');
     const s=spr('jugador',p,key,11);s.setPosition(p.x,p.y).setRotation(p.ang).setVisible(!oculto);tam(s,key);
     tinte(s,p.hurt>0?0xff7070:null);
     if(it==='katana'){const k=spr('katana',p,'katana_mano',10.9);k.setPosition(p.x,p.y).setRotation(p.ang+(p.swing>0?(p.swing/.2-.5)*2.2:.5)).setVisible(!oculto);tam(k,'katana_mano')}
@@ -330,8 +346,10 @@ function render(sc,dt){
   // rayo del visor láser
   if(g.beam)rayoOjos(g.beam,14);
   for(const c of g.cars){
-    for(let i=1;i<4;i++)GL.fillStyle(0xffffff,.13).fillCircle(c.x-c.vx*.02*i,c.y-c.vy*.02*i,8-i*2);
-    const s=spr('auto',c,'auto',14);s.setPosition(c.x,c.y).setRotation(c.a);tam(s,'auto');
+    const key=c.k==='trineo'?'trineo':'auto';
+    if(key==='trineo')for(let i=0;i<6;i++){const d=20+i*14+Math.random()*10,j=(Math.random()-.5)*26,l=Math.hypot(c.vx,c.vy)||1,ux=c.vx/l,uy=c.vy/l;GH.fillStyle(i%2?0xffe066:0xffffff,.7-i*.1).fillCircle(c.x-ux*(d+50)-uy*j,c.y-uy*(d+50)+ux*j,3-i*.3)} // brillitos mágicos
+    else for(let i=1;i<4;i++)GL.fillStyle(0xffffff,.13).fillCircle(c.x-c.vx*.02*i,c.y-c.vy*.02*i,8-i*2);
+    const s=spr('auto',c,key,14);s.setPosition(c.x,c.y).setRotation(c.a);tam(s,key);
   }
   // telequinesis
   if(g.tk){
@@ -434,10 +452,11 @@ function dibujarBrazo(z,now){
 // Powerups y efectos activos, arriba a la izquierda, con su barrita de tiempo
 function dibujarEstados(G){
   const p=g.p,list=[];
-  if(p.suit>0)list.push(['saitama',p.suit/AJUSTES.saitamaSegundos,0xffd23f]);
+  if(p.suit>0)list.push(['superheroe',p.suit/AJUSTES.superheroeSegundos,0xffd23f]);
   if(p.armor>0)list.push([p.armorTipo,p.armor/(p.armorMax||1),p.armorTipo==='campo'?0x5ce1e6:0x5b7bb0]);
   if(p.clari>0)list.push(['clarividencia',p.clari/AJUSTES.clarividenciaSegundos,0xc9a0ff]);
   if(p.speed>0)list.push(['velocidad',p.speed/AJUSTES.velocidadSegundos,0x5ce1e6]);
+  if(p.jet>0)list.push(['jetpack',p.jet/AJUSTES.jetpackSegundos,0xff8c1a]);
   if(p.radar>0)list.push(['radar',p.radar/AJUSTES.radarSegundos,0x3ddc84]);
   list.forEach(([k,f,col],i)=>{
     const x=12,y=12+i*34;

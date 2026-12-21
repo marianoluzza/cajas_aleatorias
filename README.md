@@ -25,8 +25,8 @@ El juego usa [Phaser 4](https://phaser.io) para dibujar el mundo. Los menús, la
 Todo el detalle está en la pantalla de **Ayuda** del juego (tecla `H`), que se arma sola con los datos de `js/config.js`.
 
 - **Mapas:** El Barrio, La Fábrica (cintas transportadoras), La Trinchera (helicóptero que tira cajas) El Bosque (ríos con corriente, lagunas que te frenan, cabañas y muchos árboles) y El Shopping (locales con puerta para esconderte, cintas rodantes, fuente que te frena, patio de comidas y súper).
-- **Armas y objetos:** katana, pistola, pistola de energía, visor láser, escopeta, lanzallamas, minigun Vulcan, lanzacohetes Flashazo, granada, minas, C4 (con detonador), ataque aéreo, piedra de teleport, doble teleport, telequinesis, hipnosis (el zombie pelea de tu lado un rato), traje de Saitama, zanahoria y auto Fiat. Las armas se gastan (barrita en cada espacio).
-- **Powerups:** radar, chaleco antibalas, campo de fuerza (como el chaleco, pero además rebota los disparos; uno reemplaza al otro), clarividencia (ves qué hay en las cajas) y velocidad extra (rastro de luz). Aparecen en el mapa y se agarran pasando por encima.
+- **Armas y objetos:** katana, pistola, pistola de energía, visor láser, escopeta, lanzallamas, minigun Vulcan, lanzacohetes Flashazo, granada, minas, C4 (con detonador), ataque aéreo, piedra de teleport, doble teleport, telequinesis, hipnosis (el zombie pelea de tu lado un rato), traje de superhéroe, zanahoria, banana (al comerla te queda la cáscara: tirala y el zombie que la pisa se resbala), auto y trineo de Papá Noel (como el auto, con campanitas y dejando cajas de regalo). Las armas se gastan (barrita en cada espacio).
+- **Powerups:** radar, chaleco antibalas, campo de fuerza (como el chaleco, pero además rebota los disparos, y cada rebote lo gasta; uno reemplaza al otro), clarividencia (ves qué hay en las cajas), velocidad extra (rastro de luz) y jetpack (volás por encima de todo; si se acaba arriba de algo, te lleva al lugar libre más cercano). Aparecen en el mapa y se agarran pasando por encima.
 - **Enemigos:** común, corredor, lobo (salta), grandote, SWAT (blindado contra disparos y explosiones) y evolucionado (roba cajas y usa lo que le toca). Algunos jefes traen sus propios refuerzos: gusanos mutantes y grises.
 - **Jefes (cada 3 oleadas, van rotando):**
   - El Carnicero Gigante: embiste y da pisotones.
@@ -59,7 +59,7 @@ El panel en realidad arma parámetros en la dirección del juego, que también s
 
 Se pueden juntar con `&`: `http://localhost:8080/?mapa=trinchera&jefe=helicoptero&dios&armas=minigun&infinito`
 
-Nombres: jefes `carnicero`, `reina`, `brujo`, `helicoptero`, `super`, `gusano`, `platillo`; mapas `barrio`, `fabrica`, `trinchera`, `bosque`, `shopping`; zombies `comun`, `corredor`, `lobo`, `grandote`, `swat`, `evolucionado`, `gusanito`, `huevo`, `gris_psiquico`, `gris_rayo`; powerups `radar`, `chaleco`, `clarividencia`, `velocidad`. Las armas son las claves de `ITEMS` en `js/config.js`. Si un nombre está mal escrito, avisa en pantalla y la consola del navegador (F12) muestra la lista.
+Nombres: jefes `carnicero`, `reina`, `brujo`, `helicoptero`, `super`, `gusano`, `platillo`; mapas `barrio`, `fabrica`, `trinchera`, `bosque`, `shopping`; zombies `comun`, `corredor`, `lobo`, `grandote`, `swat`, `evolucionado`, `gusanito`, `huevo`, `gris_psiquico`, `gris_rayo`; powerups `radar`, `chaleco`, `clarividencia`, `velocidad`, `jetpack`. Las armas son las claves de `ITEMS` en `js/config.js`. Si un nombre está mal escrito, avisa en pantalla y la consola del navegador (F12) muestra la lista.
 
 ## Archivos
 

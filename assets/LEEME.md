@@ -14,14 +14,14 @@ La imagen se estira al tamaño que ya tenía el dibujo, así que conviene que se
 
 | Clave | Qué es | Tamaño en el juego |
 |---|---|---|
-| `jugador_normal`, `jugador_chaleco`, `jugador_saitama` | El jugador | 70×70 |
+| `jugador_normal`, `jugador_chaleco`, `jugador_superheroe` | El jugador | 70×70 |
 | `katana_mano` | Katana en la mano (empuñadura en el centro, hoja hacia la derecha) | 100×16 |
 | `z_comun`, `z_corredor`, `z_lobo`, `z_grandote`, `z_swat`, `z_evolucionado` | Zombies | 5 veces su radio (65 a 115) |
 | `jefe_carnicero`, `jefe_reina`, `jefe_brujo` | Jefes | 130 a 200 |
 | `it_caja` | Caja sorpresa | 48×48 |
-| `it_katana`, `it_pistola`, `it_laser`, `it_laserrojo`, `it_escopeta`, `it_lanzallamas`, `it_granada`, `it_minas`, `it_ataque`, `it_piedra`, `it_doble`, `it_telequinesis`, `it_saitama`, `it_zanahoria`, `it_fiat`, `it_minigun`, `it_c4`, `it_detonador`, `it_lanzacohetes` | Íconos de objetos (barra, mano, proyectiles) | 48×48 |
+| `it_katana`, `it_pistola`, `it_laser`, `it_laserrojo`, `it_escopeta`, `it_lanzallamas`, `it_granada`, `it_minas`, `it_ataque`, `it_piedra`, `it_doble`, `it_telequinesis`, `it_superheroe`, `it_zanahoria`, `it_auto`, `it_minigun`, `it_c4`, `it_detonador`, `it_lanzacohetes` | Íconos de objetos (barra, mano, proyectiles) | 48×48 |
 | `it_radar`, `it_chaleco`, `it_clarividencia`, `it_velocidad` | Powerups | 48×48 |
-| `auto` | Auto Fiat | 80×44 |
+| `auto` | Auto | 80×44 |
 | `avion`, `avion_sombra` | Avión del ataque aéreo | 140×160 |
 | `heli`, `rotor` | Sombra del helicóptero | 380×60 y 270×270 |
 | `cinta` | Tramo de cinta transportadora (se repite) | 120×64 |

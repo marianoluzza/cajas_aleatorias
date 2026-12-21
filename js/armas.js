@@ -45,7 +45,7 @@ function flames(dt){
   spendUse(g.sel,dt);
 }
 // Largo de un rayo hasta la primera pared
-function rayLen(max,step){const p=g.p,c=Math.cos(p.ang),s=Math.sin(p.ang);let L=0;while(L<max&&!hitsObs(p.x+c*L,p.y+s*L,2))L+=step;return L}
+function rayLen(max,step){const p=g.p,c=Math.cos(p.ang),s=Math.sin(p.ang);let L=0;while(L<max&&hitsObs(p.x+c*L,p.y+s*L,2))L+=step;while(L<max&&!hitsObs(p.x+c*L,p.y+s*L,2))L+=step;return L} // con el jetpack arriba de algo, el rayo sale por encima
 function onRay(z,L){const p=g.p,c=Math.cos(p.ang),s=Math.sin(p.ang),t=Math.max(0,Math.min(L,(z.x-p.x)*c+(z.y-p.y)*s));return Math.hypot(p.x+c*t-z.x,p.y+s*t-z.y)<z.r+6}
 // Pistola de energía: rayitos cortos que atraviesan a los zombies y siguen hasta una pared
 function laser(){
@@ -111,7 +111,7 @@ function explotaCohete(x,y,enemy){
   g.fuegos.push({x,y,r:75,t:AJUSTES.fuegoSegundos,enemy});
   for(let i=0;i<5;i++)decal('hollin',x+R(-50,50),y+R(-50,50),R(14,26),12);
 }
-function shoot(kind,ang,sp,dmg,max){const p=g.p,c=Math.cos(ang),s=Math.sin(ang),q={k:kind,x:p.x+c*20,y:p.y+s*20,vx:c*sp,vy:s*sp,go:0,max,rot:ang,dmg,spin:0};g.proj.push(q);return q}
+function shoot(kind,ang,sp,dmg,max){const p=g.p,c=Math.cos(ang),s=Math.sin(ang),q={k:kind,x:p.x+c*20,y:p.y+s*20,vx:c*sp,vy:s*sp,go:0,max,rot:ang,dmg,spin:0,alto:hitsObs(p.x,p.y,2)};g.proj.push(q);return q}
 // Ataque aéreo: marca el lugar, pasa un avión y caen 6 bombas en línea
 function airStrike(){
   const p=g.p,x=Math.max(40,Math.min(W-40,g.mx)),y=Math.max(40,Math.min(H-40,g.my)),a=Math.random()*Math.PI*2;
@@ -128,7 +128,7 @@ function use(){
     if(p.suit>0){
       p.cd=.3;p.swing=.18;g.shake=.25;
       g.fx.push({k:'pum',x:p.x+Math.cos(p.ang)*42,y:p.y+Math.sin(p.ang)*42,t:.4});
-      melee(50,1.9,999,900);sonar('saitama',70,.25,'square',.08,.4);return;
+      melee(50,1.9,999,900);sonar('superheroe',70,.25,'square',.08,.4);return;
     }
     p.cd=.4;p.swing=.18;g.fx.push({k:'punch',x:p.x,y:p.y,a:p.ang,t:.15});melee(30,1.4,9,160);sonar('pina',300,.05,'triangle',.05,.5);return;
   }
@@ -142,12 +142,17 @@ function use(){
   if(it==='lanzacohetes'){p.cd=.45;cohete();spendUse(g.sel);return}
   if(it==='ataque'){airStrike();return}
   if(it==='zanahoria'){p.cd=.3;p.hp=Math.min(100,p.hp+25);consume();say('¡Ñam! +25 de vida');sonar('comer',520,.12,'triangle',.06,1.6);g.fx.push({k:'txt',x:p.x,y:p.y-24,t:.8,s:'+25',c:'#7dff8a'});return}
+  if(it==='banana'){ // como la zanahoria, pero te queda la cáscara en la mano
+    p.cd=.3;p.hp=Math.min(100,p.hp+25);g.bar[g.sel]='cascara';g.uses[g.sel]=1;g.dirty=true;
+    say('¡Ñam! +25 de vida. Te quedó la cáscara: tirala con clic o F');sonar('comer',520,.12,'triangle',.06,1.6);g.fx.push({k:'txt',x:p.x,y:p.y-24,t:.8,s:'+25',c:'#7dff8a'});return;
+  }
+  if(it==='cascara'){tirarCascara();return}
   if(it==='doble'){blink();return}
   if(it==='telequinesis'){tkGrab();return}
   if(it==='hipnosis'){hipnotizar();return}
-  if(it==='saitama'){
-    p.suit=AJUSTES.saitamaSegundos;p.cd=.3;consume();
-    banner('¡Modo Saitama!');say('Con la mano vacía, tus piñas eliminan de un golpe');
+  if(it==='superheroe'){
+    p.suit=AJUSTES.superheroeSegundos;p.cd=.3;consume();
+    banner('¡Modo superhéroe!');say('Con la mano vacía, tus piñas eliminan de un golpe');
     sonar('traje',260,.4,'sawtooth',.06,3);g.fx.push({k:'poof',x:p.x,y:p.y,t:.4,c:'#ffd23f'});return;
   }
   throwIt();
@@ -157,8 +162,9 @@ function throwIt(){
   const p=g.p,it=g.bar[g.sel];
   if(p.cd>0)return;
   if(!it){say('No tenés nada en la mano');return}
-  if(it==='doble'||it==='saitama'||it==='detonador'){use();return}
+  if(it==='doble'||it==='superheroe'||it==='detonador'){use();return}
   if(it==='c4'){ponerC4(true);return}
+  if(it==='cascara'){tirarCascara();return}
   if(it==='minigun'||it==='lanzacohetes'){consume();say('Soltaste: '+ITEMS[it].name);return}
   if(it==='ataque'){airStrike();return}
   if(it==='telequinesis'){if(g.tk)return;consume();say('Soltaste la Telequinesis');return}
@@ -169,17 +175,41 @@ function throwIt(){
     say('Mina colocada: se activa en un segundo');spendUse(g.sel);return;
   }
   if(it==='granada'){throwNade(p.x,p.y,g.mx,g.my,false);consume();return}
-  if(it==='fiat'){
-    g.cars.push({x:p.x-c*60,y:p.y-s*60,a,vx:c*950,vy:s*950,t:1.6,hit:new Set()});
-    say('¡Ahí va el Fiat!');sonar('fiat',110,.6,'sawtooth',.06,3);
+  if(it==='auto'||it==='trineo'){
+    g.cars.push({x:p.x-c*60,y:p.y-s*60,a,vx:c*950,vy:s*950,t:1.6,hit:new Set(),k:it,regalos:it==='trineo'?AJUSTES.trineoCajas:0,regaloT:.35});
+    if(it==='trineo'){say('¡Jo, jo, jo! ¡Ahí va el trineo!');sonar('trineo',1320,.5,'triangle',.05,1.5)}else{say('¡Ahí va el auto!');sonar('auto',110,.6,'sawtooth',.06,3)}
   }else if(it==='piedra'){
     const td=Math.min(480,Math.max(60,Math.hypot(g.mx-p.x,g.my-p.y)));
-    g.proj.push({k:'piedra',x:p.x+c*18,y:p.y+s*18,vx:c*720,vy:s*720,go:0,max:td,rot:0});sonar('lanzar',600,.1,'triangle',.05,.6);
+    g.proj.push({k:'piedra',x:p.x+c*18,y:p.y+s*18,vx:c*720,vy:s*720,go:0,max:td,rot:0,alto:hitsObs(p.x,p.y,2)});sonar('lanzar',600,.1,'triangle',.05,.6);
   }else{
     const sp=it==='katana'?760:820;
-    g.proj.push({k:it,x:p.x+c*18,y:p.y+s*18,vx:c*sp,vy:s*sp,go:0,max:650,rot:0,dmg:it==='katana'?60:22});sonar('lanzar',500,.08,'triangle',.05,.6);
+    g.proj.push({k:it,x:p.x+c*18,y:p.y+s*18,vx:c*sp,vy:s*sp,go:0,max:650,rot:0,dmg:it==='katana'?60:22,alto:hitsObs(p.x,p.y,2)});sonar('lanzar',500,.08,'triangle',.05,.6);
   }
   consume();
+}
+// Cáscara de banana: vuela hasta donde apuntás (no muy lejos) y queda en el piso
+function tirarCascara(){
+  const p=g.p,a=p.ang,c=Math.cos(a),s=Math.sin(a),td=Math.min(320,Math.max(40,Math.hypot(g.mx-p.x,g.my-p.y)));
+  g.proj.push({k:'cascara',x:p.x+c*18,y:p.y+s*18,vx:c*620,vy:s*620,go:0,max:td,rot:0,alto:hitsObs(p.x,p.y,2)});
+  p.cd=.35;consume();sonar('lanzar',500,.08,'triangle',.05,.6);
+}
+function ponerCascara(x,y){
+  const pos=hitsObs(x,y,10)?lugarLibreCerca(x,y,10):{x,y};
+  g.cascaras.push({x:pos.x,y:pos.y,t:AJUSTES.cascaraSegundos,a:Math.random()*6.28});
+}
+// El zombie que pisa una cáscara sale patinando (como cuando lo tirás con la telequinesis) y se lastima
+function updateCascaras(dt){
+  for(const z of g.zs)if(z.giro>0)z.giro-=dt;
+  for(const c of [...g.cascaras]){
+    c.t-=dt;if(c.t<=0){g.cascaras.splice(g.cascaras.indexOf(c),1);continue}
+    const z=g.zs.find(z=>!z.d.vuela&&!z.bajo&&!z.parte&&!z.held&&!(z.fly>0)&&Math.hypot(z.x-c.x,z.y-c.y)<z.r+10);
+    if(!z)continue;
+    g.cascaras.splice(g.cascaras.indexOf(c),1);
+    hurtZ(z,AJUSTES.cascaraDanio,0,0);if(!g.zs.includes(z))continue;
+    const E=AJUSTES.cascaraEmpuje*(z.boss?.6:1);
+    z.fly=.8;z.hits=new Set();z.kx=Math.cos(z.ang)*E;z.ky=Math.sin(z.ang)*E;z.giro=.8;
+    g.fx.push({k:'txt',x:z.x,y:z.y-28,t:.9,s:'¡zas!',c:'#ffe066'});sonar('resbalon',700,.25,'sine',.05,.3);
+  }
 }
 // Granada (también la usan el Brujo y los zombies evolucionados: enemy=true)
 function throwNade(x,y,tx,ty,enemy){
@@ -257,6 +287,7 @@ function updateArmas(dt){
   else if(g.down&&(!enMano||ITEMS[enMano].auto))use();
   if(!(g.down&&enMano==='minigun')){g.spin=Math.max(0,g.spin-dt*1.5);g.mgT=0}
 
+  updateCascaras(dt);
   // C4: si lo tiraste vuela un ratito; la lucecita titila
   for(const c of g.cargas){
     c.t+=dt;
@@ -314,7 +345,9 @@ function updateArmas(dt){
   // proyectiles del jugador
   for(const q of [...g.proj]){
     const sx=q.vx*dt,sy=q.vy*dt;q.x+=sx;q.y+=sy;q.go+=Math.hypot(sx,sy);if(q.spin!==0)q.rot+=dt*14;
-    const wall=hitsObs(q.x,q.y,6)||q.x<0||q.y<0||q.x>W||q.y>H;
+    if(q.alto&&!hitsObs(q.x,q.y,6))q.alto=false; // tirado desde el jetpack arriba de algo: pasa por encima hasta salir
+    const wall=(!q.alto&&hitsObs(q.x,q.y,6))||q.x<0||q.y<0||q.x>W||q.y>H;
+    if(q.k==='cascara'){if(wall||q.go>=q.max){if(wall){q.x-=sx;q.y-=sy}ponerCascara(q.x,q.y);g.proj.splice(g.proj.indexOf(q),1)}continue}
     if(q.k==='piedra'){
       if(wall||q.go>=q.max){
         if(wall){q.x-=sx;q.y-=sy}
@@ -339,14 +372,21 @@ function updateArmas(dt){
       continue;
     }
     if(!gone)for(const z of g.zs)if(Math.hypot(z.x-q.x,z.y-q.y)<z.r+8){const kb=q.spin===0?.12:.4;hurtZ(z,q.dmg,q.vx*kb,q.vy*kb);gone=true;break}
-    if(gone){g.proj.splice(g.proj.indexOf(q),1);if(q.k==='zanahoria')splat(q.x,q.y,'#ff8c1a',6);else if(q.spin===0&&wall)splat(q.x-sx,q.y-sy,'#ffe066',3)}
+    if(gone){g.proj.splice(g.proj.indexOf(q),1);if(q.k==='zanahoria')splat(q.x,q.y,'#ff8c1a',6);else if(q.k==='banana')splat(q.x,q.y,'#ffe066',6);else if(q.spin===0&&wall)splat(q.x-sx,q.y-sy,'#ffe066',3)}
   }
   // auto
   for(const c of [...g.cars]){
     c.x+=c.vx*dt;c.y+=c.vy*dt;c.t-=dt;
-    if(c.enemy){ // Fiat de un zombie: te atropella a vos
+    if(c.enemy){ // Auto de un zombie: te atropella a vos
       if(!c.hitP&&Math.hypot(p.x-c.x,p.y-c.y)<p.r+30){c.hitP=true;damagePlayer(30);knockPlayer(c.x-c.vx,c.y-c.vy,110);g.shake=.3;sonar('atropello',80,.15,'square',.06)}
     }else for(const z of [...g.zs])if(!c.hit.has(z)&&Math.hypot(z.x-c.x,z.y-c.y)<z.r+30){c.hit.add(z);hurtZ(z,90,c.vx*.6,c.vy*.6);sonar('atropello',80,.15,'square',.06)}
+    if(c.regalos>0){ // el trineo va dejando cajas de regalo (donde haya lugar)
+      c.regaloT-=dt;
+      if(c.regaloT<=0){
+        if(c.x>40&&c.y>40&&c.x<W-40&&c.y<H-40&&!hitsObs(c.x,c.y,22)){g.boxes.push(newBox({x:c.x,y:c.y},{fall:.5}));c.regalos--;c.regaloT=.4}
+        else c.regaloT=.05;
+      }
+    }
     if(c.t<=0||c.x<-200||c.y<-200||c.x>W+200||c.y>H+200)g.cars.splice(g.cars.indexOf(c),1);
   }
 }
