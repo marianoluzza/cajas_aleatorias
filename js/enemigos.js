@@ -320,7 +320,7 @@ const HABILIDADES={
       for(let i=0;i<2;i++)z.mochila.push(ks.splice(Math.floor(Math.random()*ks.length),1)[0]);
       z.cd4=4;
     }
-    if(!z.rage&&z.hp<z.max/2){z.rage=true;z.sp*=1.3;banner('¡Al Súper Evolucionado se le hinchó el cerebro!');sonar('brujo_enojado',120,.6,'sawtooth',.08,2)}
+    if(!z.rage&&z.hp<z.max/2){z.rage=true;z.sp*=1.3;banner('¡Al Súper Evolucionado se le hinchó el cerebro!');sonar('super_cerebro',120,.6,'sawtooth',.08,2)}
     // con la mente se trae la caja más cercana (hasta tener 4 cosas)
     const b=z.atrae;
     if(b){
@@ -406,7 +406,7 @@ const HABILIDADES={
     }else if(z.estado==='huevos'){
       z.st-=dt;
       if(!z.puso&&z.st<1.1){
-        z.puso=true;say('¡El Gusano puso huevos! Rompelos antes de que se abran');sonar('refuerzos',150,.4,'sawtooth',.05,2);
+        z.puso=true;say('¡El Gusano puso huevos! Rompelos antes de que se abran');sonar('gusano_huevos',150,.4,'sawtooth',.05,2);
         for(let i=0;i<3;i++){const pos=spotNear(z.x,z.y,110,z.r+15);if(pos){g.zs.push(makeZombie('huevo',pos,{incuba:R(4,5.5),sp:0,hp:ZT.huevo.hp,max:ZT.huevo.hp}));g.fx.push({k:'poof',x:pos.x,y:pos.y,t:.4,c:'#efe3c2'})}}
       }
       if(z.st<=0)z.estado='entra';
@@ -459,7 +459,7 @@ const HABILIDADES={
   platillo(z,dt,d){ // flota alrededor tuyo, junta energía, dispara un rayo que te sigue y baja grises
     const p=g.p;
     if(z.estado===undefined){z.estado='vuela';z.vx=z.vy=0;z.cd=2.5;z.cd2=7;z.orb=Math.atan2(z.y-p.y,z.x-p.x);z.sentido=1;z.aa=0}
-    if(!z.rage&&z.hp<z.max/3){z.rage=true;banner('¡El platillo está sobrecargado!');sonar('brujo_enojado',120,.6,'sawtooth',.08,2)}
+    if(!z.rage&&z.hp<z.max/3){z.rage=true;banner('¡El platillo está sobrecargado!');sonar('platillo_sobrecarga',120,.6,'sawtooth',.08,2)}
     const ap=z.rage?1.4:1,haciaVos=Math.atan2(p.y-z.y,p.x-z.x);
     z.snd=(z.snd||0)-dt;if(z.snd<=0){z.snd=.45;if(d<900)snd(140+Math.sin(performance.now()/300)*30,.45,'sine',.025*(1-d/900))} // zumbido
     let quieto=false;
@@ -618,7 +618,7 @@ const HABILIDADES={
       }
     }else if(z.cd3<=0){
       z.cd3=z.rage?11:15;
-      if(g.zs.filter(o=>o.t==='swat').length<6){z.baja=1.7;z.bajados=0;say('¡El helicóptero baja zombies SWAT por la soga!');sonar('refuerzos',150,.4,'sawtooth',.05,2)}
+      if(g.zs.filter(o=>o.t==='swat').length<6){z.baja=1.7;z.bajados=0;say('¡El helicóptero baja zombies SWAT por la soga!');sonar('helicoptero_soga',150,.4,'sawtooth',.05,2)}
     }
     return{vx:z.vx,vy:z.vy,ang:z.mira};
   }

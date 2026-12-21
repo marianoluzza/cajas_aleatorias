@@ -47,8 +47,12 @@ const ASSETS={
     acido:{archivos:['assets/sonidos/slime_000.ogg'],vol:.5},
     lobo_salto:{archivos:['assets/sonidos/lobo_salto_v3.ogg'],vol:0.55},
     carga:{archivos:['assets/sonidos/carga_v1.ogg'],vol:0.6},
-    refuerzos:{archivos:['assets/sonidos/refuerzos_v2.ogg'],vol:0.5},
+    refuerzos:{archivos:['assets/sonidos/refuerzos_v2.ogg'],vol:0.5}, // la Reina llama a la horda
+    gusano_huevos:{archivos:['assets/sonidos/gusano_huevos_v2.ogg'],vol:0.55},
+    helicoptero_soga:{archivos:['assets/sonidos/helicoptero_soga_v1.ogg'],vol:0.55}, // SWAT bajando por la soga
     brujo_enojado:{archivos:['assets/sonidos/brujo_enojado_v3.ogg'],vol:0.6},
+    super_cerebro:{archivos:['assets/sonidos/super_cerebro_v1.ogg'],vol:0.55}, // al Súper Evolucionado se le hincha el cerebro
+    platillo_sobrecarga:{archivos:['assets/sonidos/platillo_sobrecarga_v2.ogg'],vol:0.55},
     acido_siseo:{archivos:['assets/sonidos/acido_siseo.ogg'],vol:.3}, // siseo en bucle mientras estés parado en ácido (pises los charcos que pises)
     robo:{archivos:['assets/sonidos/glitch_002.ogg'],vol:0.5},
     oleada:{archivos:['assets/sonidos/jingles_NES00.ogg'],vol:0.4},
