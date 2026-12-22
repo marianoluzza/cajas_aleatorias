@@ -6,3 +6,6 @@ node_modules/
 
 # Packs originales (zips) para tener a mano, no se suben
 recursos/
+
+# Pruebas de arte conceptual, el juego no las usa (los gráficos van en assets/img/)
+/arte/
