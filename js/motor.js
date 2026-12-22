@@ -30,11 +30,12 @@ const enLaguna=(x,y)=>mapa.lagunas.some(l=>((x-l.x)/l.rx)**2+((y-l.y)/l.ry)**2<1
 
 /* ---------- campo de persecución (los zombies esquivan obstáculos) ---------- */
 const cellOf=(x,y)=>Math.min(GH-1,Math.max(0,(y/CELL)|0))*GW+Math.min(GW-1,Math.max(0,(x/CELL)|0));
-function flow(){
-  dist.fill(-1);const s=cellOf(g.p.x,g.p.y);let h=0,t=0;Q[t++]=s;dist[s]=0;
+// Distancia en celdas a (ox,oy) esquivando paredes: al jugador, o a un cebo (con su propio campo D)
+function flow(ox=g.p.x,oy=g.p.y,D=dist){
+  D.fill(-1);const s=cellOf(ox,oy);let h=0,t=0;Q[t++]=s;D[s]=0;
   while(h<t){const c=Q[h++],x=c%GW,y=(c/GW)|0;
     if(x>0)visit(c-1,c);if(x<GW-1)visit(c+1,c);if(y>0)visit(c-GW,c);if(y<GH-1)visit(c+GW,c);}
-  function visit(n,c){if(!blocked[n]&&dist[n]<0){dist[n]=dist[c]+1;Q[t++]=n}}
+  function visit(n,c){if(!blocked[n]&&D[n]<0){D[n]=D[c]+1;Q[t++]=n}}
 }
 
 function pushOut(o,r){
@@ -87,8 +88,9 @@ function sonar(clave,...pitido){
   if(s&&typeof escena!=='undefined'&&escena&&escena.cache.audio.exists(clave+'_0')){
     const t=performance.now()/1000;if(s.cada&&t-(ultimoSonido[clave]||0)<s.cada)return;ultimoSonido[clave]=t;
     try{
-      const so=escena.sound.add(clave+'_'+Math.floor(Math.random()*s.archivos.length));
-      so.once('complete',()=>so.destroy());so.play({volume:s.vol??.5,detune:R(-120,120)});
+      const n=s.orden?(s.turno=((s.turno??-1)+1)%s.archivos.length):Math.floor(Math.random()*s.archivos.length); // orden = los toca uno atrás del otro, sin desafinar
+      const so=escena.sound.add(clave+'_'+n);
+      so.once('complete',()=>so.destroy());so.play({volume:s.vol??.5,detune:s.orden?0:R(-120,120)});
       if(s.max)setTimeout(()=>{if(so.isPlaying){so.stop();so.destroy()}},s.max*1000);
     }catch(e){}
     return;
@@ -112,17 +114,17 @@ function randItem(){const ks=Object.keys(ITEMS);let tot=0;for(const k of ks)tot+
 function newBox(pos,extra){return{x:pos.x,y:pos.y,t:Math.random()*6,vx:0,vy:0,fall:0,item:randItem(),...extra}}
 function newGame(){
   const s=mapa.spawn;
-  g={p:{x:s.x,y:s.y,r:14,hp:100,ang:0,inv:0,cd:0,hurt:0,swing:0,walk:0,suit:0,armor:0,armorMax:0,armorTipo:null,radar:0,clari:0,speed:0,jet:0,volando:false,aterriza:null},
-     zs:[],boxes:[],proj:[],eproj:[],cars:[],fx:[],decals:[],nades:[],mines:[],cascaras:[],strikes:[],planes:[],pus:[],cargas:[],fuegos:[],det:[],spin:0,
+  g={p:{x:s.x,y:s.y,r:14,hp:100,ang:0,inv:0,cd:0,hurt:0,swing:0,walk:0,suit:0,armor:0,armorMax:0,armorTipo:null,radar:0,clari:0,speed:0,jet:0,efectos:{},talla:1,volando:false,aterriza:null},
+     zs:[],boxes:[],proj:[],eproj:[],cars:[],fx:[],decals:[],nades:[],mines:[],cascaras:[],cebos:[],charcos:[],gancho:null,hielo:null,chorro:null,orbita:0,strikes:[],planes:[],pus:[],cargas:[],fuegos:[],det:[],spin:0,
      puT:R(...AJUSTES.powerupCada)*.6,bar:Array(10).fill(null),uses:Array(10).fill(0),sel:0,
      wave:0,toSpawn:0,spawnT:0,boxT:3,between:null,score:0,boss:null,bossPending:false,
      state:'play',paused:false,flowT:0,mx:s.x+100,my:s.y,down:false,dirty:true,tk:null,beam:null,
-     heli:null,heliT:R(8,14),shake:0};
+     heli:null,heliT:R(8,14),shake:0,clones:[],clima:{tormenta:0,meteoritos:0},climaT:{},caidas:[],relampago:0};
   for(let i=0;i<2;i++)g.boxes.push(newBox(freeSpot(120,320,22)));
   flow();
 }
 
-function say(t){const m=$('msg');m.textContent=t;m.style.opacity=1;clearTimeout(say.t);say.t=setTimeout(()=>m.style.opacity=0,2200)}
+function say(t){if(g?.callado)return;const m=$('msg');m.textContent=t;m.style.opacity=1;clearTimeout(say.t);say.t=setTimeout(()=>m.style.opacity=0,2200)}
 function banner(t){const b=$('banner');b.textContent=t;b.style.opacity=1;clearTimeout(banner.t);banner.t=setTimeout(()=>b.style.opacity=0,2000)}
 function splat(x,y,c,n=8){for(let i=0;i<n;i++){const a=Math.random()*7,s=R(40,180);g.fx.push({k:'p',x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,t:.5,c})}}
 
@@ -135,7 +137,7 @@ function decal(k,x,y,r,max){
 /* ---------- actualizar ---------- */
 function update(dt){
   const p=g.p;
-  p.cd=Math.max(0,p.cd-dt);p.inv=Math.max(0,p.inv-dt);p.hurt=Math.max(0,p.hurt-dt);p.swing=Math.max(0,p.swing-dt);
+  p.cd=Math.max(0,p.cd-dt);p.inv=Math.max(0,p.inv-dt);p.hurt=Math.max(0,p.hurt-dt);p.swing=Math.max(0,p.swing-dt);p.lento=Math.max(0,(p.lento||0)-dt);
   g.shake=Math.max(0,g.shake-dt);
   for(const [k,msg] of [['suit','Se terminó el Traje de superhéroe'],['radar','Al radar se le acabó la batería'],['clari','Se terminó la clarividencia'],['speed','Se terminó la velocidad extra'],['jet','Se acabó el combustible del jetpack']])
     if(p[k]>0){p[k]-=dt;if(p[k]<=0){p[k]=0;say(msg)}}
@@ -143,6 +145,7 @@ function update(dt){
   g.flowT-=dt;if(g.flowT<=0){flow();g.flowT=.25}
   updateArmas(dt);
   updatePowerups(dt);
+  updatePoderes(dt); // poderes.js: clon, clima y píldora
   updateOleadas(dt);
   updateCajas(dt);
   updateHeli(dt);
@@ -165,9 +168,10 @@ function movePlayer(dt){
     if(d<=st){p.x=a.x;p.y=a.y;p.aterriza=null;pushOut(p,p.r)}else{p.x+=dx/d*st;p.y+=dy/d*st}
     return;
   }
+  if(g.gancho?.estado==='sube')return; // el gancho de escalada te está llevando
   const vuela=p.jet>0;
   const mx=(k.KeyD?1:0)-(k.KeyA?1:0),my=(k.KeyS?1:0)-(k.KeyW?1:0);
-  const vel=210*(p.suit>0?1.2:1)*(p.speed>0?AJUSTES.velocidadExtra:1)*(vuela?AJUSTES.jetpackVelocidad:1)*(g.spin>0&&g.bar[g.sel]==='minigun'?.55:1)*(!vuela&&enLaguna(p.x,p.y)?AJUSTES.lagunaLento:1); // con la minigun girando o en una laguna caminás más lento
+  const vel=210*(p.suit>0?1.2:1)*(p.speed>0?AJUSTES.velocidadExtra:1)*(vuela?AJUSTES.jetpackVelocidad:1)*(g.spin>0&&g.bar[g.sel]==='minigun'?.55:1)*(p.lento>0?.5:1)*(!vuela&&enLaguna(p.x,p.y)?AJUSTES.lagunaLento:1); // con la minigun girando o en una laguna caminás más lento
   p.mov=!!(mx||my);
   if(mx||my){
     const l=Math.hypot(mx,my);p.x+=mx/l*vel*dt;p.y+=my/l*vel*dt;p.walk+=dt*12;
@@ -203,7 +207,7 @@ function updatePowerups(dt){
   }
 }
 function spawnPowerup(pos,k){const ks=Object.keys(POWERUPS);g.pus.push({...pos,k:k||ks[Math.floor(Math.random()*ks.length)],t:0})}
-function applyPowerup(k){
+function applyPowerup(k,efecto){ // efecto: para elegir qué hace la píldora (modo prueba)
   const p=g.p;
   if(k==='radar')p.radar=AJUSTES.radarSegundos;
   else if(k==='chaleco'||k==='campo'){ // las armaduras se reemplazan unas a otras
@@ -214,6 +218,10 @@ function applyPowerup(k){
   else if(k==='clarividencia')p.clari=AJUSTES.clarividenciaSegundos;
   else if(k==='velocidad')p.speed=AJUSTES.velocidadSegundos;
   else if(k==='jetpack'){p.jet=AJUSTES.jetpackSegundos;p.aterriza=null}
+  else if(k==='clon'){const c=nuevoClon(),it=c.bar[c.sel];say('¡Un clon tuyo! '+(it?'Arranca con: '+ITEMS[it].name:'Va a buscar una caja'));return}
+  else if(k==='tormenta')empezarClima(k,AJUSTES.tormentaSegundos);
+  else if(k==='meteoritos')empezarClima(k,AJUSTES.meteoritosSegundos);
+  else if(k==='pildora'){tomarPildora(efecto);return}
   say('¡'+POWERUPS[k].name+'! '+POWERUPS[k].corto);
 }
 
@@ -285,13 +293,16 @@ function sonidosBucle(dt){
   // suena el que esté más cerca: el de La Trinchera o el jefe Helicóptero SWAT
   bucle('helicoptero',jugando?Math.max(cerca(g.heli),cerca(g.boss&&g.boss.d.id==='helicoptero'&&g.boss)):0,jugando?dt:1);
   bucle('jetpack',jugando&&(p.jet>0||p.aterriza)?(p.mov?1:.35):0,jugando?dt:1);
+  for(const k in CHORROS)bucle(k,jugando&&g.chorro?.k===k?1:0,jugando?dt:1);
+  bucle('lluvia',jugando&&g.clima.tormenta>0?1:0,jugando?dt/4:1);
+  bucle('electro',jugando&&conEfecto('electrostatica')?1:0,jugando?dt:1);
   bucle('acido_siseo',jugando&&g.decals.some(d=>d.k==='acido'&&Math.hypot(d.x-p.x,d.y-p.y)<d.r)?1:0,jugando?dt:1);
 }
 
 function updateFx(dt){
   for(let i=g.fx.length-1;i>=0;i--){
     const f=g.fx[i];f.t-=dt;
-    if(f.k==='fire'){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vx*=.93;f.vy*=.93;if(hitsObs(f.x,f.y,0)){f.vx=f.vy=0}}
+    if(f.k==='fire'||f.k==='espuma'){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vx*=.93;f.vy*=.93;if(hitsObs(f.x,f.y,0)){f.vx=f.vy=0}}
     else if(f.k==='p'){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vx*=.9;f.vy*=.9}
     else if(f.k==='txt')f.y-=30*dt;
     else if(f.k==='smoke'){f.y-=18*dt;f.r+=10*dt}

@@ -54,7 +54,23 @@ const ITEMS={
   lanzacohetes:{name:'Lanzacohetes Flashazo',w:5,usos:4,unidad:'cohetes',auto:true,fin:'Se acabaron los cohetes',
     desc:'Cuatro tubos, cuatro cohetes incendiarios, como en las pelis de acción de los 80. Cada cohete vuela hasta el mouse, explota y deja el piso en llamas.'},
   hipnosis:{name:'Hipnosis',w:7,usos:3,unidad:'hipnotismos',fin:'Se acabó la hipnosis',
-    desc:'Un reloj que se balancea: hacé clic sobre un zombie y queda hipnotizado peleando de tu lado un rato. Va a buscar a los otros zombies. No funciona con los jefes.'}
+    desc:'Un reloj que se balancea: hacé clic sobre un zombie y queda hipnotizado peleando de tu lado un rato. Va a buscar a los otros zombies. No funciona con los jefes.'},
+  cebo:{name:'Cebo (cerebro)',w:8,
+    desc:'Un cerebro fresco. Clic: lo dejás en el piso; con F lo tirás. Los zombies se olvidan de vos y van a comérselo; cuantos más lo muerden, menos dura. A los jefes no les interesa. Con una mina o un C4 al lado, ¡fiesta!'},
+  bidon:{name:'Bidón de combustible',w:8,usos:6,unidad:'segundos de combustible',auto:true,barra:true,fin:'El bidón quedó vacío',
+    desc:'Mantené el clic y caminá para dejar un chorro en el piso. Con F lo tirás y revienta en un charco grande. Después prendelo con algo de fuego: lanzallamas, visor láser, cohetes, explosiones o un zombie en llamas. ¡El fuego corre por todo el chorro!'},
+  congelador:{name:'Rayo congelador',w:7,usos:6,unidad:'segundos de energía',auto:true,barra:true,fin:'El rayo congelador se quedó sin frío',
+    desc:'Mantené el clic: primero los frena y después los deja hechos un cubito. Congelados no se mueven ni te lastiman, y los golpes les hacen más daño. A los jefes solo los frena. El fuego los descongela.'},
+  boomerang:{name:'Boomerang',w:9,
+    desc:'Va y vuelve girando, y golpea a todos los zombies que cruza, a la ida y a la vuelta. Si lo atrapás, lo tenés de nuevo. Pero ojo: cada tanto lo tirás y no vuelve.'},
+  guitarra:{name:'Guitarra eléctrica',w:9,usos:20,unidad:'guitarrazos',auto:true,fin:'¡Se rompió la guitarra! Eso es rock.',
+    desc:'¡Suena cada vez que pegás! Golpe ancho que los manda lejos. Con F la tirás.'},
+  gancho:{name:'Gancho de escalada',w:8,usos:8,unidad:'tiros',fin:'Se cortó la soga del gancho',
+    desc:'A los zombies comunes los elimina; a los demás los lastima y te los trae, un ratito mareados. También trae cajas. Si se clava en una casa, una pared o un árbol, te lleva volando hasta ahí. A los jefes los lastima, pero no los puede traer.'},
+  shuriken:{name:'Shurikens místicos',w:8,usos:3,unidad:'shurikens',
+    desc:'Tres estrellas mágicas que giran alrededor tuyo hasta que las lanzás (no lastiman por estar cerca). Clic: tirás una. F: todas juntas en abanico. Doblan un poquito hacia los zombies y atraviesan a varios.'},
+  matafuegos:{name:'Matafuegos',w:7,usos:5,unidad:'segundos de espuma',auto:true,barra:true,fin:'Matafuegos vacío',
+    desc:'Mantené el clic: la espuma apaga el fuego, lastima y deja lentos a los zombies. Lo mejor es tirarlo con F: pega un golpazo y revienta en una nube de espuma.'}
 };
 
 // ---------- Powerups (aparecen brillando en el mapa; se agarran pasando por encima) ----------
@@ -70,7 +86,23 @@ const POWERUPS={
   velocidad:{name:'Velocidad extra',corto:'¡A correr!',
     desc:'Corrés mucho más rápido y dejás un rastro de luz al moverte.'},
   jetpack:{name:'Jetpack',corto:'¡Volás por encima de todo!',
-    desc:'Una mochila cohete con llamitas: vas un poco más rápido y volás por encima de casas, paredes, árboles y agua, como los enemigos que vuelan. Si se acaba el combustible arriba de algo, te lleva volando al lugar libre más cercano.'}
+    desc:'Una mochila cohete con llamitas: vas un poco más rápido y volás por encima de casas, paredes, árboles y agua, como los enemigos que vuelan. Si se acaba el combustible arriba de algo, te lleva volando al lugar libre más cercano.'},
+  clon:{name:'ADN clon',corto:'Un clon tuyo pelea de tu lado.',
+    desc:'Aparece un clon tuyo que arranca con una copia de una de tus armas. Pelea a tu lado, distrae a los zombies y abre cajas para conseguir más armas. Dura poco, y cada golpe que recibe le saca tiempo. No te saca las cajas que tenés cerca, y lo que no llega a usar te lo deja.'},
+  tormenta:{name:'Tormenta',corto:'Llevá a los zombies a las marcas: ¡ahí caen los rayos!',
+    desc:'Se oscurece, llueve y caen rayos cerca tuyo. Antes de cada uno se marca el lugar en el piso: llevá a la horda para ahí. El rayo lastima, deja mareados a los zombies y prende el combustible. ¡No te quedes en la marca!'},
+  meteoritos:{name:'Meteoritos',corto:'¡Llevá a los zombies a las marcas y alejate!',
+    desc:'Llueven piedras del espacio cerca tuyo. Como en la tormenta, primero se marca dónde caen. Son menos que los rayos, pero explotan más grande y dejan cráter y fuego.'},
+  pildora:{name:'Píldora extraña',corto:'¿Qué hará?',
+    desc:'Nadie sabe qué hace hasta que la toma. Puede ser: regeneración leve, gigantismo (golpes más fuertes y más largos), electrostática (lastima a los que se acercan), cuerpo óleo (vas dejando combustible al caminar) o transparencia intermitente (desaparecés un segundo y te pierden de vista).'}
+};
+// Lo que puede hacer la píldora extraña (toca uno al azar)
+const PILDORA={
+  regeneracion:{name:'Regeneración leve',segundos:20,color:'#7dff8a',desc:'recuperás vida de a poquito'},
+  gigantismo:{name:'Gigantismo',segundos:18,color:'#ff9f1c',desc:'tus golpes pegan mucho más fuerte'},
+  electrostatica:{name:'Electrostática',segundos:18,color:'#8fd8ff',desc:'los zombies que se te acercan reciben descargas'},
+  oleo:{name:'Cuerpo óleo',segundos:18,color:'#c98a2b',desc:'dejás combustible al caminar. ¡Prendelo con fuego!'},
+  transparencia:{name:'Transparencia intermitente',segundos:20,color:'#d6e4f0',desc:'cada tanto desaparecés y no te siguen'}
 };
 
 // ---------- Zombies ----------
@@ -137,10 +169,24 @@ const AJUSTES={
   trineoCajas:3,           // cajas que deja el trineo al pasar
   jetpackSegundos:15, jetpackVelocidad:1.25, jetpackAterriza:420, // el jetpack: cuánto dura y cuánto más rápido vas
   powerupCada:[14,24],     // cada cuántos segundos aparece un powerup (mínimo, máximo)
+  clonSegundos:30, clonVelocidad:200, clonMaximo:2, clonDistrae:230, clonTeDeja:130, // ADN clon: cuánto dura si no lo tocan (cada golpe le saca tiempo), cuántos a la vez, desde dónde distrae zombies y a qué distancia tuya no toca las cajas
+  climaCerca:130, climaLejos:270, // a qué distancia tuya caen los rayos y los meteoritos
+  tormentaSegundos:22, rayoCada:[.8,1.4], rayoAviso:1.4, rayoRadio:85, rayoDanio:85, rayoTeDuele:12, // rayoTeDuele = daño si te quedás en la marca (0 = nada)
+  meteoritosSegundos:20, meteoritoCada:[1.2,2], meteoritoAviso:1.7, meteoritoRadio:110, meteoritoDanio:130, meteoritoTeDuele:20,
+  regeneracionVida:2, gigantismoTalla:1.5, gigantismoDanio:2.5, gigantismoAlcance:1.4, electroRadio:125, electroDanio:40, // píldora: vida y daño por segundo
+  transparenciaSegundos:1, transparenciaCada:3, // desaparecés 1 segundo de cada 3
   granadaDanio:90, minaDanio:110, ataqueDanio:75,
   c4Danio:220, c4Radio:170,  // la explosión del C4 (también te lastima si estás cerca)
   coheteDanio:70, fuegoSegundos:4, // cohetes del Flashazo y cuánto dura el fuego que dejan
   hipnosisSegundos:25, hipnosisAlcance:450, // cuánto dura un aliado hipnotizado y desde qué distancia
+  ceboSegundos:14, ceboAlcance:650, ceboMordida:.12, // el cebo: cuánto dura, desde qué distancia lo huelen y cuánto más rápido se gasta por cada zombie que lo muerde
+  naftaDura:60, naftaFuego:5, naftaDanio:22, // combustible derramado: cuánto queda en el piso, cuánto arde y daño por segundo
+  congeladorAlcance:430, congeladorRapidez:1.5, congeladorDanio:12, hieloSegundos:4, hieloFragil:1.6, // rayo congelador (rapidez más alta = congela antes; frágil = daño extra a un congelado)
+  boomerangDanio:34, boomerangPierde:.12, // boomerang: daño y probabilidad de que no vuelva (0.12 = 12 de cada 100)
+  guitarraDanio:30,
+  ganchoAlcance:480, ganchoDanio:25, ganchoMareo:1,
+  shurikenDanio:50, shurikenAtraviesa:3,
+  matafuegosDanio:14, matafuegosGolpe:70, matafuegosNube:130,
   jefeCada:3,              // cada cuántas oleadas aparece un jefe
   marcasSegundos:45,       // cuánto duran los cráteres
   quemaduraSegundos:6,     // cuánto tardan en apagarse las marcas del visor láser

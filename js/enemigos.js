@@ -45,6 +45,7 @@ function hurtZ(z,amt,kx,ky,melee=false,porBrazo=false){
     if(!(z.avisoT>0)){z.avisoT=1;g.fx.push({k:'txt',x:z.x,y:z.y-30,t:.8,s:'¡está bajo tierra!',c:'#e0b97a'})}
     return;
   }
+  if(z.hielo>0)amt*=AJUSTES.hieloFragil; // congelado se rompe más fácil
   if(z.d.blindado&&!melee){amt*=z.d.blindado;kx*=.3;ky*=.3}
   if(z.boss){amt=Math.min(amt,150);kx*=.15;ky*=.15}
   z.hp-=amt;z.kx+=kx;z.ky+=ky;z.flash=.12;splat(z.x,z.y,z.d.chispas||'#4e7a2c',4);
@@ -53,6 +54,7 @@ function hurtZ(z,amt,kx,ky,melee=false,porBrazo=false){
 }
 function quietHurt(z,amt){if(!g.zs.includes(z)||z.parte||z.bajo||z.aliado>0)return;if(z.d.blindado)amt*=z.d.blindado;z.hp-=amt;if(z.hp<=0)killZ(z)}
 function killZ(z){
+  if(z.hielo>0){splat(z.x,z.y,'#bfefff',22);sonar('hielo_rompe',1500,.2,'triangle',.05,.4)}
   g.zs.splice(g.zs.indexOf(z),1);
   g.score+=z.d.pts;splat(z.x,z.y,z.d.chispas||'#4e7a2c',14);
   g.fx.push({k:'txt',x:z.x,y:z.y-20,t:.8,s:'+'+z.d.pts});
@@ -149,6 +151,7 @@ const ARMAS_ZOMBIE={
       for(let n=0;n<2;n++){const a=z.aa+R(-.28,.28),s=R(320,440);g.fx.push({k:'fire',x:z.x+Math.cos(z.aa)*20,y:z.y+Math.sin(z.aa)*20,vx:Math.cos(a)*s,vy:Math.sin(a)*s,t:.38})}
       let da=Math.atan2(p.y-z.y,p.x-z.x)-z.aa;da=Math.atan2(Math.sin(da),Math.cos(da));
       if(d<175+p.r&&Math.abs(da)<.45)damagePlayer(24*dt);
+      for(const t of [45,100,150])prenderCerca(z.x+Math.cos(z.aa)*t,z.y+Math.sin(z.aa)*t,12+t*.18,true);
       if(Math.random()<dt*8){const t=R(60,160),a=z.aa+R(-.3,.3);decal('hollin',z.x+Math.cos(a)*t,z.y+Math.sin(a)*t,R(12,20),8)}
       z.snd=(z.snd||0)-dt;if(z.snd<=0){z.snd=.09;sonar('fuego',R(90,140),.1,'sawtooth',.025,.6)}
       if(z.llama<=0)z.cd=1.5;
@@ -636,6 +639,18 @@ const HABILIDADES={
   }
 };
 
+// Próximo punto del camino que marca el campo D (ver flow) para ir de (px,py) a (tx,ty) esquivando paredes
+function pasoHacia(D,px,py,tx,ty){
+  const c=cellOf(px,py),dd=D[c];
+  if(dd<=2)return[tx,ty];
+  const x=c%GW,y=(c/GW)|0;let bd=dd,bc=-1;
+  for(let oy=-1;oy<=1;oy++)for(let ox=-1;ox<=1;ox++){
+    if(!ox&&!oy)continue;const nx=x+ox,ny=y+oy;if(nx<0||ny<0||nx>=GW||ny>=GH)continue;
+    if(ox&&oy&&(blocked[y*GW+nx]||blocked[ny*GW+x]))continue;
+    const n=ny*GW+nx;if(D[n]>=0&&D[n]<bd){bd=D[n];bc=n}
+  }
+  return bc>=0?[(bc%GW+.5)*CELL,(((bc/GW)|0)+.5)*CELL]:[tx,ty];
+}
 function updateEnemigos(dt){
   const p=g.p,cinta=AJUSTES.cintaVelocidad;
   for(const z of [...g.zs])if(z.burn>0){z.burn-=dt;quietHurt(z,10*dt)}
@@ -643,30 +658,25 @@ function updateEnemigos(dt){
     if(!g.zs.includes(z))continue;
     z.flash=Math.max(0,z.flash-dt);
     if(z.held)continue;
-    const d=Math.hypot(p.x-z.x,p.y-z.y);
+    if(updateFrio(z,dt))continue; // congelado o mareado
+    const d=Math.hypot(p.x-z.x,p.y-z.y),cebo=ceboPara(z),D=cebo?cebo.campo:dist;
     const hab=z.aliado>0?aliado:HABILIDADES[z.boss?z.d.id:z.t];
-    const r=hab?hab(z,dt,d):null;
+    let r=cebo?irAlCebo(z,cebo):noTeVe(z)?deambular(z):hab?hab(z,dt,d):null; // si sos invisible, te pierde
+    if(!g.zs.includes(z))continue;
+    if(!cebo&&(!r||(r.speedMul&&r.tx===undefined))){const c=clonPara(z,d);if(c)r={...r,tx:c.x,ty:c.y}} // tu clon lo distrae
     let vx,vy;
     if(r&&r.vx!==undefined){vx=r.vx;vy=r.vy;z.ang=r.ang??Math.atan2(vy,vx)}
     else if(r&&r.stop){vx=vy=0;z.ang=r.ang??Math.atan2(p.y-z.y,p.x-z.x)}
     else{
-      let tx=p.x,ty=p.y;
+      let tx=cebo?cebo.x:p.x,ty=cebo?cebo.y:p.y;
       if(r&&r.tx!==undefined){tx=r.tx;ty=r.ty}
       else{
-        const c=cellOf(z.x,z.y),dd=dist[c];
-        if(dd>2){
-          const x=c%GW,y=(c/GW)|0;let bd=dd,bc=-1;
-          for(let oy=-1;oy<=1;oy++)for(let ox=-1;ox<=1;ox++){
-            if(!ox&&!oy)continue;const nx=x+ox,ny=y+oy;if(nx<0||ny<0||nx>=GW||ny>=GH)continue;
-            if(ox&&oy&&(blocked[y*GW+nx]||blocked[ny*GW+x]))continue;
-            const n=ny*GW+nx;if(dist[n]>=0&&dist[n]<bd){bd=dist[n];bc=n}
-          }
-          if(bc>=0){tx=(bc%GW+.5)*CELL;ty=(((bc/GW)|0)+.5)*CELL}
-        }
+        [tx,ty]=pasoHacia(D,z.x,z.y,tx,ty);
       }
       const dx=tx-z.x,dy=ty-z.y,l=Math.hypot(dx,dy)||1,sp=z.sp*(r&&r.speedMul||1)*(z.fly>0?.2:1);
       vx=dx/l*sp;vy=dy/l*sp;z.ang=Math.atan2(dy,dx);
     }
+    const len=lentitud(z);vx*=len;vy*=len; // frío y espuma
     if(!z.d.vuela&&!z.bajo&&!z.parte){ // agua de El Bosque: la laguna frena y el río arrastra
       if(enLaguna(z.x,z.y)){vx*=AJUSTES.lagunaLento;vy*=AJUSTES.lagunaLento}
       const cr=corrienteEn(z.x,z.y);if(cr){vx+=cr.vx;vy+=cr.vy}
@@ -694,9 +704,9 @@ function updateEnemigos(dt){
     if(z.d.vuela||z.bajo){z.x=Math.max(z.r,Math.min(W-z.r,z.x));z.y=Math.max(z.r,Math.min(H-z.r,z.y));continue} // vuela: no choca paredes ni te pega de cerca
     const ox=z.x,oy=z.y;pushOut(z,z.r);
     if(z.fly>0&&Math.hypot(z.kx,z.ky)>300&&Math.abs(ox-z.x)+Math.abs(oy-z.y)>.5){z.fly=0;z.kx=z.ky=0;g.shake=.15;hurtZ(z,35,0,0);continue}
-    if(z.held)continue;
+    if(z.held||z.hielo>0||z.aturde>0)continue;
     const d=Math.hypot(z.x-p.x,z.y-p.y);
-    if(d<z.r+p.r+3&&p.inv<=0&&!(z.aliado>0)){
+    if(d<z.r+p.r+3&&p.inv<=0&&!(z.aliado>0)&&!noTeVe(z)){
       damagePlayer(z.d.dps*dt);if(Math.random()<dt*4)sonar('golpe_jugador',90,.08,'square',.04);
     }
   }
@@ -704,6 +714,9 @@ function updateEnemigos(dt){
   const campo=p.armor>0&&p.armorTipo==='campo';p.campoFlash=Math.max(0,(p.campoFlash||0)-dt);
   for(const q of [...g.eproj]){
     const sx=q.vx*dt,sy=q.vy*dt;q.x+=sx;q.y+=sy;q.go+=Math.hypot(sx,sy);
+    if(q.vuelve&&!q.rebotado&&q.go>=q.max&&g.zs.includes(q.vuelve)){ // boomerang de un zombie: pega la vuelta
+      const z=q.vuelve,l=Math.hypot(z.x-q.x,z.y-q.y)||1,v=Math.hypot(q.vx,q.vy);q.vx=(z.x-q.x)/l*v;q.vy=(z.y-q.y)/l*v;q.go=0;q.max=l;q.vuelve=null;
+    }
     if(q.rebotado){ // disparo rebotado por el campo de fuerza: ahora les pega a los zombies
       const zh=g.zs.find(z=>!(z.aliado>0)&&!z.bajo&&Math.hypot(z.x-q.x,z.y-q.y)<z.r+q.r);
       const pared=hitsObs(q.x,q.y,3)||q.x<0||q.y<0||q.x>W||q.y>H;

@@ -9,6 +9,7 @@ function spendUse(i,n=1){
 
 function melee(range,arc,dmg,kb){
   const p=g.p;
+  if(p.efectos?.gigantismo>0){range*=AJUSTES.gigantismoAlcance;dmg*=AJUSTES.gigantismoDanio;kb*=1.4;g.shake=Math.max(g.shake,.15)}
   for(const z of [...g.zs]){
     const dx=z.x-p.x,dy=z.y-p.y,d=Math.hypot(dx,dy);
     if(d>range+z.r)continue;
@@ -29,6 +30,7 @@ function explode(x,y,rad,dmg,o={}){
   }
   if(o.player){const p=g.p,d=Math.hypot(p.x-x,p.y-y);if(d<rad+p.r)damagePlayer(o.player*(1-Math.min(1,d/rad)*.5))}
   for(const m of g.mines)if(!m.boom&&Math.hypot(m.x-x,m.y-y)<rad)m.boom=.12;
+  prenderCerca(x,y,rad*.8,o.zombies===false); // el combustible derramado se prende
 }
 
 // Lanzallamas: cono de fuego mientras mantenés el clic (deja hollín en el piso)
@@ -40,6 +42,7 @@ function flames(dt){
     let da=Math.atan2(dy,dx)-p.ang;da=Math.atan2(Math.sin(da),Math.cos(da));
     if(Math.abs(da)<.45){z.burn=2;z.flash=.05;quietHurt(z,45*dt)}
   }
+  for(const t of [45,100,155])prenderCerca(p.x+Math.cos(p.ang)*t,p.y+Math.sin(p.ang)*t,12+t*.18);
   if(Math.random()<dt*10){const t=R(80,180),a=p.ang+R(-.3,.3);decal('hollin',p.x+Math.cos(a)*t,p.y+Math.sin(a)*t,R(12,22),8)}
   g.flameSnd=(g.flameSnd||0)-dt;if(g.flameSnd<=0){g.flameSnd=.09;sonar('fuego',R(90,140),.1,'sawtooth',.03,.6)}
   spendUse(g.sel,dt);
@@ -58,6 +61,7 @@ function thermal(dt){
   const x1=p.x+c*L,y1=p.y+s*L;
   g.beam={x0:p.x+c*8,y0:p.y+s*8,x1,y1,t:.06};
   for(const z of [...g.zs])if(onRay(z,L)){z.flash=.04;z.kx=c*260;z.ky=s*260;quietHurt(z,60*dt)}
+  for(const q of g.charcos)if(onRay(q,L))prender(q);
   g.burnT=(g.burnT||0)-dt;
   if(g.burnT<=0){g.burnT=.06;decal('quemadura',x1+R(-5,5),y1+R(-5,5),R(6,11),AJUSTES.quemaduraSegundos)}
   g.beamSnd=(g.beamSnd||0)-dt;if(g.beamSnd<=0){g.beamSnd=.08;sonar('termico',R(200,240),.09,'sawtooth',.025)}
@@ -137,6 +141,7 @@ function use(){
   if(it==='laser'){p.cd=.3;laser();spendUse(g.sel);return}
   if(it==='escopeta'){p.cd=.8;g.shake=.12;for(let n=0;n<7;n++)shoot('perdigon',p.ang+R(-.3,.3),R(850,1050),10,380);sonar('escopeta',160,.2,'sawtooth',.09,.3);spendUse(g.sel);return}
   if(it==='lanzallamas'||it==='laserrojo'||it==='minigun')return; // se manejan en updateArmas() mientras mantenés el clic
+  if(usarEspecial(it))return; // especiales.js
   if(it==='c4'){ponerC4(false);return}
   if(it==='detonador'){detonar();return}
   if(it==='lanzacohetes'){p.cd=.45;cohete();spendUse(g.sel);return}
@@ -152,7 +157,7 @@ function use(){
   if(it==='hipnosis'){hipnotizar();return}
   if(it==='superheroe'){
     p.suit=AJUSTES.superheroeSegundos;p.cd=.3;consume();
-    banner('¡Modo superhéroe!');say('Con la mano vacía, tus piñas eliminan de un golpe');
+    if(!p.esClon)banner('¡Modo superhéroe!');say('Con la mano vacía, tus piñas eliminan de un golpe');
     sonar('traje',260,.4,'sawtooth',.06,3);g.fx.push({k:'poof',x:p.x,y:p.y,t:.4,c:'#ffd23f'});return;
   }
   throwIt();
@@ -163,6 +168,7 @@ function throwIt(){
   if(p.cd>0)return;
   if(!it){say('No tenés nada en la mano');return}
   if(it==='doble'||it==='superheroe'||it==='detonador'){use();return}
+  if(lanzarEspecial(it))return;
   if(it==='c4'){ponerC4(true);return}
   if(it==='cascara'){tirarCascara();return}
   if(it==='minigun'||it==='lanzacohetes'){consume();say('Soltaste: '+ITEMS[it].name);return}
@@ -182,9 +188,10 @@ function throwIt(){
     const td=Math.min(480,Math.max(60,Math.hypot(g.mx-p.x,g.my-p.y)));
     g.proj.push({k:'piedra',x:p.x+c*18,y:p.y+s*18,vx:c*720,vy:s*720,go:0,max:td,rot:0,alto:hitsObs(p.x,p.y,2)});sonar('lanzar',600,.1,'triangle',.05,.6);
   }else{
-    const sp=it==='katana'?760:820;
-    g.proj.push({k:it,x:p.x+c*18,y:p.y+s*18,vx:c*sp,vy:s*sp,go:0,max:650,rot:0,dmg:it==='katana'?60:22,alto:hitsObs(p.x,p.y,2)});sonar('lanzar',500,.08,'triangle',.05,.6);
+    const sp=it==='katana'?760:820,golpe=it==='katana'||it==='guitarra';
+    g.proj.push({k:it,x:p.x+c*18,y:p.y+s*18,vx:c*sp,vy:s*sp,go:0,max:650,rot:0,dmg:golpe?60:22,alto:hitsObs(p.x,p.y,2)});sonar('lanzar',500,.08,'triangle',.05,.6);
   }
+  if(it==='guitarra')sonar('guitarra',165,.45,'sawtooth',.06);
   consume();
 }
 // Cáscara de banana: vuela hasta donde apuntás (no muy lejos) y queda en el piso
@@ -251,7 +258,7 @@ function hipnotizar(){
   if(!z){say('Apuntá a un zombie (más cerca)');return}
   if(z.boss||z.parte){say('¡Es demasiado poderoso para hipnotizarlo!');return}
   if(z.t==='huevo'){say('Los huevos no se pueden hipnotizar');return}
-  z.aliado=AJUSTES.hipnosisSegundos;z.rayo=null;z.tk=0;z.llama=0;z.giro=0;z.leap=0;z.hipno=0;z.huye=0;
+  cortarAtaque(z);z.aliado=AJUSTES.hipnosisSegundos;z.giro=0;z.hielo=0;z.frio=0;z.lento=0;
   g.fx.push({k:'hipno',x0:p.x,y0:p.y,x1:z.x,y1:z.y,t:.5});g.fx.push({k:'poof',x:z.x,y:z.y,t:.5,c:'#ff7ad9'});
   sonar('hipnosis',300,.5,'sine',.05,2.5);say('¡'+z.d.name+' ahora pelea de tu lado!');
   p.cd=.5;spendUse(g.sel);
@@ -284,10 +291,11 @@ function updateArmas(dt){
   if(g.down&&enMano==='lanzallamas')flames(dt);
   else if(g.down&&enMano==='laserrojo')thermal(dt);
   else if(g.down&&enMano==='minigun')minigun(dt);
+  else if(g.down&&CHORROS[enMano])CHORROS[enMano](dt);
   else if(g.down&&(!enMano||ITEMS[enMano].auto))use();
   if(!(g.down&&enMano==='minigun')){g.spin=Math.max(0,g.spin-dt*1.5);g.mgT=0}
 
-  updateCascaras(dt);
+  updateCascaras(dt);updateEspeciales(dt);
   // C4: si lo tiraste vuela un ratito; la lucecita titila
   for(const c of g.cargas){
     c.t+=dt;
@@ -301,6 +309,7 @@ function updateArmas(dt){
   for(const f of [...g.fuegos]){
     f.t-=dt;if(f.t<=0){g.fuegos.splice(g.fuegos.indexOf(f),1);continue}
     if(Math.random()<dt*14){const a=Math.random()*7,r=Math.sqrt(Math.random())*f.r;g.fx.push({k:'fire',x:f.x+Math.cos(a)*r,y:f.y+Math.sin(a)*r,vx:R(-20,20),vy:R(-60,-20),t:.38})}
+    prenderCerca(f.x,f.y,f.r*.8,f.enemy);
     if(!f.enemy)for(const z of g.zs)if(Math.hypot(z.x-f.x,z.y-f.y)<f.r+z.r)z.burn=Math.max(z.burn||0,1.5);
     if(f.enemy&&Math.hypot(p.x-f.x,p.y-f.y)<f.r+p.r)damagePlayer(12*dt);
   }
@@ -347,6 +356,7 @@ function updateArmas(dt){
     const sx=q.vx*dt,sy=q.vy*dt;q.x+=sx;q.y+=sy;q.go+=Math.hypot(sx,sy);if(q.spin!==0)q.rot+=dt*14;
     if(q.alto&&!hitsObs(q.x,q.y,6))q.alto=false; // tirado desde el jetpack arriba de algo: pasa por encima hasta salir
     const wall=(!q.alto&&hitsObs(q.x,q.y,6))||q.x<0||q.y<0||q.x>W||q.y>H;
+    if(moverEspecial(q,wall,sx,sy,dt))continue;
     if(q.k==='cascara'){if(wall||q.go>=q.max){if(wall){q.x-=sx;q.y-=sy}ponerCascara(q.x,q.y);g.proj.splice(g.proj.indexOf(q),1)}continue}
     if(q.k==='piedra'){
       if(wall||q.go>=q.max){

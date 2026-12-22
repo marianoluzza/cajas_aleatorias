@@ -5,6 +5,7 @@
 //   ?armas=minigun,c4,lanzacohetes&infinito  esas armas en la barra y nunca se gastan
 //   ?oleada=12&powerups=todos              empieza en la oleada 12 con todos los powerups
 //   ?zombies=evolucionado:4,swat:2         aparecen esos zombies al empezar
+//   ?powerups=pildora&pildora=gigantismo   la píldora extraña hace siempre ese efecto
 //   ?cajas=telequinesis                    todas las cajas traen eso
 //   ?sinzombies                            no vienen oleadas (para probar armas tranquilo)
 // La lista de nombres (jefes, armas, zombies, powerups, mapas) sale en la consola del navegador (F12).
@@ -19,6 +20,7 @@ const DEBUG=(()=>{
     armas:lista('armas',Object.keys(ITEMS).filter(k=>!ITEMS[k].oculto)),
     cajas:lista('cajas',[]),
     powerups:lista('powerups',Object.keys(POWERUPS)),
+    pildora:q.get('pildora'),
     zombies:lista('zombies',[]).map(s=>{const [t,n]=s.split(':');return[t,+n||1]}),
     dios:q.has('dios'),
     infinito:q.has('infinito'),
@@ -27,7 +29,7 @@ const DEBUG=(()=>{
   // avisa en la consola si algún nombre está mal escrito
   const errores=[];
   const mal=(tipo,v,ok)=>{if(v&&!ok.includes(v)){errores.push(`${tipo} "${v}"`);console.warn(`[prueba] ${tipo} "${v}" no existe. Opciones: ${ok.join(', ')}`)}};
-  mal('mapa',d.mapa,Object.keys(MAPAS));mal('jefe',d.jefe,JEFES.map(j=>j.id));
+  mal('mapa',d.mapa,Object.keys(MAPAS));mal('jefe',d.jefe,JEFES.map(j=>j.id));mal('efecto de la píldora',d.pildora,Object.keys(PILDORA));
   for(const a of [...d.armas,...d.cajas])mal('arma',a,Object.keys(ITEMS));
   for(const p of d.powerups)mal('powerup',p,Object.keys(POWERUPS));
   for(const [t] of d.zombies)mal('zombie',t,Object.keys(ZT));
@@ -48,6 +50,7 @@ if(DEBUG){
   const despertar=()=>{try{if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}};
   addEventListener('pointerdown',despertar);addEventListener('keydown',despertar);
 
+  if(PILDORA[DEBUG.pildora]){const tomar=tomarPildora;tomarPildora=()=>tomar(DEBUG.pildora)}
   if(DEBUG.dios){damagePlayer=function(){}}
   if(DEBUG.infinito){spendUse=function(){}}
   if(DEBUG.cajas.length){const ok=DEBUG.cajas.filter(k=>ITEMS[k]);if(ok.length)randItem=()=>ok[Math.floor(Math.random()*ok.length)]}
