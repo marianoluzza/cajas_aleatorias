@@ -23,7 +23,7 @@ function ponerCebo(x,y){
 }
 // El cebo que tienta a este zombie (null si no hay). A los jefes, los que vuelan y tus aliados no les interesa.
 function ceboPara(z){
-  if(!g.cebos.length||z.boss||z.parte||z.d.vuela||z.aliado>0||z.t==='huevo')return null;
+  if(!g.cebos.length||z.boss||z.parte||z.d.vuela||z.aliado>0||z.d.inerte)return null;
   let m=null,md=AJUSTES.ceboAlcance;
   for(const c of g.cebos){const d=Math.hypot(c.x-z.x,c.y-z.y);if(d<md){md=d;m=c}}
   if(m&&z.cebo!==m)cortarAtaque(z);

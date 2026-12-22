@@ -1,7 +1,7 @@
 // Zombie rugbier, viscosidad y cuervo: cómo se comportan. Los datos (vida, velocidad, daño...) están en ZT y AJUSTES (config.js).
 
 /* ---------- viscosidad ---------- */
-const seLaCome=(z,o)=>o!==z&&!o.boss&&!o.parte&&!o.d.vuela&&!o.bajo&&!o.held&&!(o.aliado>0)&&o.t!=='huevo'&&o.t!=='viscosidad'&&o.hp<o.max*AJUSTES.viscosaHerido;
+const seLaCome=(z,o)=>o!==z&&!o.boss&&!o.parte&&!o.d.vuela&&!o.bajo&&!o.held&&!(o.aliado>0)&&!o.d.inerte&&o.t!=='viscosidad'&&o.hp<o.max*AJUSTES.viscosaHerido;
 function comerZombie(z,o){
   g.zs.splice(g.zs.indexOf(o),1);
   if(o.item){const pos=spotNear(o.x,o.y,60);if(pos)g.boxes.push(newBox(pos,{item:o.item}))}
@@ -11,7 +11,7 @@ function comerZombie(z,o){
   z.digiere=.8;
   splat(o.x,o.y,'#c98a2b',14);g.fx.push({k:'txt',x:z.x,y:z.y-z.r-14,t:1,s:'¡glup!',c:'#e8b04a'});sonar('viscosa',160,.3,'sine',.06,.4);
 }
-function morirViscosa(z){
+function morirInflamable(z){
   reventarBidon(z.x,z.y,Math.min(1,.2+(z.masa||0)*.13));
   if(z.burn>0)tocarPiso('fuego',z.x,z.y,20); // si murió quemada, el charco se prende
 }

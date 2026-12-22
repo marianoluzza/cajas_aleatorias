@@ -112,7 +112,7 @@ function herir(z,dano,o={}){
   if(z.d.empuje!==undefined&&tag!=='golpe'){kx*=z.d.empuje;ky*=z.d.empuje}
   if(z.boss){dano=Math.min(dano,150);kx*=.15;ky*=.15}
   z.hp-=dano;z.kx+=kx;z.ky+=ky;z.flash=.12;splat(z.x,z.y,z.d.chispas||'#4e7a2c',4);
-  if(z.d.vuela&&z.boss)sonar('golpe_metal',600,.04,'square',.03,.6);else sonar('zombie_herido',140,.06,'square',.04,.5);
+  if(z.d.mecanico)sonar('golpe_metal',600,.04,'square',.03,.6);else sonar('zombie_herido',140,.06,'square',.04,.5);
   if(z.hp<=0)killZ(z);else reac?.despues?.(z,o);
 }
 function killZ(z){
@@ -120,8 +120,8 @@ function killZ(z){
   g.zs.splice(g.zs.indexOf(z),1);
   g.score+=z.d.pts;splat(z.x,z.y,z.d.chispas||'#4e7a2c',14);
   g.fx.push({k:'txt',x:z.x,y:z.y-20,t:.8,s:'+'+z.d.pts});
-  if(z.t==='viscosidad')morirViscosa(z);
-  if(z.d.vuela&&z.boss){ // el helicóptero se viene abajo: cráter y fuego
+  if(z.d.inflamable)morirInflamable(z);
+  if(z.d.mecanico){ // el helicóptero o el platillo se viene abajo: cráter y fuego
     decal('crater',z.x,z.y,z.r*1.6,AJUSTES.marcasSegundos);g.fuegos.push({x:z.x,y:z.y,r:80,t:AJUSTES.fuegoSegundos,enemy:true});
     for(let i=0;i<10;i++)g.fx.push({k:'smoke',x:z.x+R(-40,40),y:z.y+R(-40,40),r:R(14,26),t:R(.8,1.4),m:1.4});sonar('bomba',60,.6,'sawtooth',.1,.3);
   }else decal('mancha',z.x,z.y,z.r*1.3,AJUSTES.manchaSegundos);

@@ -148,10 +148,11 @@ function use(){
   if(it==='detonador'){detonar();return}
   if(it==='lanzacohetes'){p.cd=.45;cohete();spendUse(g.sel);return}
   if(it==='ataque'){airStrike();return}
-  if(it==='zanahoria'){p.cd=.3;p.hp=Math.min(100,p.hp+25);consume();say('¡Ñam! +25 de vida');sonar('comer',520,.12,'triangle',.06,1.6);g.fx.push({k:'txt',x:p.x,y:p.y-24,t:.8,s:'+25',c:'#7dff8a'});return}
-  if(it==='banana'){ // como la zanahoria, pero te queda la cáscara en la mano
-    p.cd=.3;p.hp=Math.min(100,p.hp+25);g.bar[g.sel]='cascara';g.uses[g.sel]=1;g.dirty=true;
-    say('¡Ñam! +25 de vida. Te quedó la cáscara: tirala con clic o F');sonar('comer',520,.12,'triangle',.06,1.6);g.fx.push({k:'txt',x:p.x,y:p.y-24,t:.8,s:'+25',c:'#7dff8a'});return;
+  const vida=ITEMS[it].comida;
+  if(vida){
+    p.cd=.3;p.hp=Math.min(100,p.hp+vida);let queda='';
+    if(it==='banana'){g.bar[g.sel]='cascara';g.uses[g.sel]=1;g.dirty=true;queda='. Te quedó la cáscara: tirala con clic o F'}else consume();
+    say('¡Ñam! +'+vida+' de vida'+queda);sonar('comer',520,.12,'triangle',.06,1.6);g.fx.push({k:'txt',x:p.x,y:p.y-24,t:.8,s:'+'+vida,c:'#7dff8a'});return;
   }
   if(it==='cascara'){tirarCascara();return}
   if(it==='doble'){blink();return}
@@ -258,7 +259,7 @@ function hipnotizar(){
   p.cd=.2;
   if(!z){say('Apuntá a un zombie (más cerca)');return}
   if(z.boss||z.parte){say('¡Es demasiado poderoso para hipnotizarlo!');return}
-  if(z.t==='huevo'){say('Los huevos no se pueden hipnotizar');return}
+  if(z.d.inerte){say('Los huevos no se pueden hipnotizar');return}
   cortarAtaque(z);z.aliado=AJUSTES.hipnosisSegundos;z.giro=0;z.hielo=0;z.frio=0;z.lento=0;
   g.fx.push({k:'hipno',x0:p.x,y0:p.y,x1:z.x,y1:z.y,t:.5});g.fx.push({k:'poof',x:z.x,y:z.y,t:.5,c:'#ff7ad9'});
   sonar('hipnosis',300,.5,'sine',.05,2.5);say('¡'+z.d.name+' ahora pelea de tu lado!');

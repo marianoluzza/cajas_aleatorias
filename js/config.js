@@ -8,6 +8,7 @@
 // auto = se sigue usando mientras mantenés apretado el clic
 // barra = se gasta de a poco (combustible, batería) en vez de a unidades
 // fin = mensaje cuando se gasta
+// comida = se come con clic y da esa vida
 const ITEMS={
   katana:{name:'Katana',w:16,usos:30,unidad:'golpes',auto:true,fin:'¡Se rompió la katana!',
     desc:'Corte rápido en arco hacia donde apuntás. Mantené el clic. Con F la tirás.'},
@@ -35,9 +36,9 @@ const ITEMS={
     desc:'Mantené el clic sobre un zombie o una caja, arrastralo y soltalo para lanzarlo.'},
   superheroe:{name:'Traje de superhéroe',w:6,
     desc:'Durante 15 segundos, tus piñas con la mano vacía eliminan de un golpe.'},
-  zanahoria:{name:'Zanahoria',w:14,
+  zanahoria:{name:'Zanahoria',w:14,comida:25,
     desc:'Clic para comerla (+25 de vida). Con F la tirás como proyectil.'},
-  banana:{name:'Banana',w:12,
+  banana:{name:'Banana',w:12,comida:25,
     desc:'Clic para comerla (+25 de vida) y te queda la cáscara en la mano. Con F la tirás entera como proyectil.'},
   cascara:{name:'Cáscara de banana',w:0,
     desc:'Te queda cuando comés una banana. Clic o F para tirarla al piso: el zombie que la pisa se resbala, sale patinando y se lastima. Si se la pega contra una pared o contra otro zombie, más todavía.'},
@@ -108,6 +109,8 @@ const PILDORA={
 // ---------- Zombies ----------
 // hp = vida, sp = velocidad, r = tamaño, dps = daño por segundo, pts = puntos
 // desde = oleada en la que empiezan a aparecer, peso = qué tan seguido aparecen
+// vuela = pasa por encima de las paredes y de lo que está en el piso. inflamable = al morir deja un charco de combustible.
+// inerte = no piensa: no se distrae, no se hipnotiza ni se lo comen. mecanico (jefes) = suena a metal y se cae prendido fuego.
 // dano = por cuánto se multiplica cada tipo de daño (menos de 1 resiste, más de 1 sufre; lo que no figura vale 1). Los tipos:
 //   balistica (balas y perdigones), energia (pistola de energía, visor láser), fuego, hielo, electrico (rayos y electrostática), espuma (chorro del matafuegos),
 //   explosion, golpe (cuerpo a cuerpo) e impacto (objetos tirados, boomerang, shurikens, autos, zombies revoleados...)
@@ -130,13 +133,13 @@ const ZT={
   cuervo:{name:'Cuervo',hp:14,sp:170,r:12,dps:0,pts:20,skin:'#23252d',shirt:'#17181d',desde:4,peso:3,vuela:true,chispas:'#2b2d36',
     desc:'Vuela en círculos alrededor tuyo por encima de todo. Grazna, se queda un instante quieto y se tira en picada a donde estabas: corréte y pegale cuando pasa. Tiene muy poca vida.'},
   // enfria = cuánto más rápido se congela, alBalazo = cartelito cuando le pega una bala
-  viscosidad:{name:'Viscosidad',hp:90,sp:46,r:19,dps:14,pts:40,skin:'#de9c30',shirt:'#6b4312',desde:5,peso:2,enfria:1.8,alBalazo:'¡blup!',chispas:'#c98a2b',
+  viscosidad:{name:'Viscosidad',hp:90,sp:46,r:19,dps:14,pts:40,skin:'#de9c30',shirt:'#6b4312',desde:5,peso:2,inflamable:true,enfria:1.8,alBalazo:'¡blup!',chispas:'#c98a2b',
     dano:{balistica:.35,fuego:1.8,hielo:1.8,electrico:1.8,energia:1.8,espuma:1.8},
     desc:'Un moco de combustible. Las balas se le hunden y casi no le hacen nada, pero el fuego, el hielo, los rayos y la energía le hacen mucho más. Escupe baba que te frena y se come a los zombies lastimados para crecer. Al morir deja un charco de combustible: ¡prendelo!'},
   // refuerzo = no salen en las oleadas: los pone El Gusano Gigante
   gusanito:{name:'Gusano mutante',hp:18,sp:105,r:11,dps:8,pts:10,skin:'#d98c95',shirt:'#a8505e',desde:25,peso:0,refuerzo:true,de:'El Gusano Gigante',
     desc:'Sale de los huevos del Gusano Gigante. Chiquito y rápido, viene en grupo. Si rompés los huevos antes, no nacen.'},
-  huevo:{name:'Huevo de gusano',hp:20,sp:0,r:13,dps:0,pts:5,skin:'#efe3c2',shirt:'#c9b98a',desde:25,peso:0,refuerzo:true,oculto:true,
+  huevo:{name:'Huevo de gusano',hp:20,sp:0,r:13,dps:0,pts:5,skin:'#efe3c2',shirt:'#c9b98a',desde:25,peso:0,refuerzo:true,oculto:true,inerte:true,
     desc:'Lo pone El Gusano Gigante. Al rato se abre y salen dos gusanos mutantes.'},
   gris_psiquico:{name:'Gris psíquico',hp:30,sp:70,r:15,dps:6,pts:20,skin:'#b8bec6',shirt:'#8a919b',desde:99,peso:0,refuerzo:true,de:'El Platillo Volador',
     desc:'Extraterrestre flaquito y cabezón. Te agarra con la mente y te arrastra hacia él.'},
@@ -153,13 +156,13 @@ const JEFES=[
   {id:'brujo',name:'El Brujo Teletransportador',hp:900,sp:70,r:26,dps:20,pts:300,skin:'#b39ddb',shirt:'#2a1745',
     desc:'Aparece y desaparece cerca tuyo y tira granadas. Con poca vida se enoja y lo hace más rápido.'},
   // vuela = pasa por encima de las paredes, no pisa minas y no te pega de cerca
-  {id:'helicoptero',name:'El Helicóptero SWAT',hp:1100,sp:170,r:34,dps:0,pts:350,skin:'#1d2b44',shirt:'#2c4270',vuela:true,enojo:'¡en llamas!',chispas:'#ffd23f',
+  {id:'helicoptero',name:'El Helicóptero SWAT',hp:1100,sp:170,r:34,dps:0,pts:350,skin:'#1d2b44',shirt:'#2c4270',vuela:true,mecanico:true,enojo:'¡en llamas!',chispas:'#ffd23f',
     desc:'Vuela por encima de las paredes dando vueltas a tu alrededor. Antes de disparar se queda quieto y te apunta con una mira láser roja: ¡corré para un costado o escondete! También tira cohetes que dejan fuego y baja zombies SWAT con una soga.'},
   {id:'super',name:'El Súper Evolucionado',hp:1200,sp:72,r:28,dps:25,pts:400,skin:'#9b7fd1',shirt:'#3b2a5c',enojo:'¡cerebro a full!',
     desc:'Un evolucionado con un cerebro gigante y gafas. Arranca con dos armas y con la mente se trae las cajas de lejos: junta hasta cuatro y las va usando una tras otra. Con media vida piensa más rápido. Si lo derrotás, suelta todo lo que juntó.'},
   {id:'gusano',name:'El Gusano Gigante',hp:1700,sp:150,r:34,dps:30,pts:400,skin:'#c97b84',shirt:'#8e4a56',enojo:'¡furioso!',
     desc:'Anda bajo tierra removiendo el piso, y ahí no le podés pegar. Saca brazos del suelo (el piso se agrieta antes) que se estiran para agarrarte, y si te alejás te tiran terrones: cuando se echan para atrás, esquivá y pegales. Cada tanto asoma la cabeza y escupe ácido, y pone huevos de donde salen gusanos mutantes.'},
-  {id:'platillo',name:'El Platillo Volador',hp:1500,sp:150,r:40,dps:0,pts:450,skin:'#aab4c0',shirt:'#6f7a86',vuela:true,enojo:'¡sobrecargado!',chispas:'#5ce1e6',
+  {id:'platillo',name:'El Platillo Volador',hp:1500,sp:150,r:40,dps:0,pts:450,skin:'#aab4c0',shirt:'#6f7a86',vuela:true,mecanico:true,enojo:'¡sobrecargado!',chispas:'#5ce1e6',
     desc:'Flota sobre las paredes. Se queda quieto juntando energía y dispara un rayo como el visor láser que te va siguiendo: ¡corré, que es más lento que vos! También baja grises con un haz de luz.'}
 ];
 

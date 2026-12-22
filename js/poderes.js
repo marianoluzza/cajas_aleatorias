@@ -63,7 +63,7 @@ function invisible(){
   return va%AJUSTES.transparenciaCada<AJUSTES.transparenciaSegundos;
 }
 // ¿Este zombie te perdió de vista? (a los jefes no los engañás)
-function noTeVe(z){return invisible()&&!z.boss&&!z.parte&&!(z.aliado>0)&&z.t!=='huevo'}
+function noTeVe(z){return invisible()&&!z.boss&&!z.parte&&!(z.aliado>0)&&!z.d.inerte}
 // Anda despacio para cualquier lado, buscándote
 function deambular(z){z.perdido??=z.ang+R(-1.4,1.4);return{vx:Math.cos(z.perdido)*z.sp*.35,vy:Math.sin(z.perdido)*z.sp*.35}}
 function updatePildora(dt){
@@ -149,7 +149,7 @@ function atacarClon(c,dt,e,d,ve){
     if(x&&g.cargas.includes(x)){g.cargas.splice(g.cargas.indexOf(x),1);explode(x.x,x.y,AJUSTES.c4Radio,AJUSTES.c4Danio,{sonido:'bomba'})}
     return;
   }
-  if((it==='zanahoria'||it==='banana')&&c.hp<=75){como(c,use);return}
+  if(ITEMS[it]?.comida&&c.hp<=75){como(c,use);return}
   if(!e)return;
   if(!A){if(d<c.r+e.r+24)como(c,use);return} // a las piñas (con el traje eliminan de un golpe)
   if(it==='superheroe'){if(d<A.d)como(c,use);return}
@@ -158,7 +158,7 @@ function atacarClon(c,dt,e,d,ve){
     return;
   }
   if(d>A.d+e.r||!ve)return;
-  if(A.sinJefes&&(e.boss||e.parte||e.t==='huevo')){c.bar[c.sel]=null;return} // con un jefe no le sirve: la descarta y va por otra
+  if(A.sinJefes&&(e.boss||e.parte||e.d.inerte)){c.bar[c.sel]=null;return} // con un jefe no le sirve: la descarta y va por otra
   if(A.chorro){como(c,()=>A.chorro(dt));return}
   if(c.cd>0)return;
   if(it==='telequinesis'){ // lo revolea contra lo que haya
@@ -200,7 +200,7 @@ function updateClon(c,dt){
   const d=e?Math.hypot(e.x-c.x,e.y-c.y):1e9;
   // si lo que tiene en la mano no le sirve ahora, cambia por lo otro que tenga
   const it0=c.bar[c.sel],otro=c.bar.findIndex((k,i)=>k&&i!==c.sel);
-  if(otro>=0&&it0!=='detonador'&&(!it0||it0==='piedra'||it0==='doble'||(e&&ARMAS_CLON[it0]?.sinJefes&&(e.boss||e.parte||e.t==='huevo'))))c.sel=otro;
+  if(otro>=0&&it0!=='detonador'&&(!it0||it0==='piedra'||it0==='doble'||(e&&ARMAS_CLON[it0]?.sinJefes&&(e.boss||e.parte||e.d.inerte))))c.sel=otro;
   const it=c.bar[c.sel],A=ARMAS_CLON[it],tiene=c.bar.filter(k=>k&&k!=='piedra'&&k!=='doble').length;
   // cajas: si está sin arma va a buscar una; si está tranquilo, junta otra de repuesto. No te saca las que tenés al lado
   let caja=null,bd=tiene?420:900;
@@ -239,7 +239,7 @@ function updateClon(c,dt){
 function herirClon(c,n){if(c.inv>0)return;c.hp-=n;c.hurt=.15}
 // El clon que distrae a este zombie: lo persigue si lo tiene cerca y más a mano que a vos
 function clonPara(z,d){
-  if(!g.clones.length||z.boss||z.parte||z.d.vuela||z.aliado>0||z.t==='huevo')return null;
+  if(!g.clones.length||z.boss||z.parte||z.d.vuela||z.aliado>0||z.d.inerte)return null;
   let m=null,md=Math.min(d,AJUSTES.clonDistrae);
   for(const c of g.clones){const n=Math.hypot(c.x-z.x,c.y-z.y);if(n<md&&lineFree(z.x,z.y,c.x,c.y)){md=n;m=c}}
   return m;

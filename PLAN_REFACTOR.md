@@ -1,6 +1,13 @@
 # Plan: daño con tags y blancos compartidos
 
-Para arrancar en un hilo nuevo. Objetivo: que las armas, los enemigos y los charcos se relacionen por **tags** (`fuego`, `hielo`, `balistica`…) en vez de programar cada combinación a mano. **El juego tiene que quedar jugando igual que antes**; las mecánicas nuevas van después.
+**Hecho (22/12/2026): los cuatro pasos.** Se comparó cuadro por cuadro con la versión anterior: juega igual, salvo los descuidos del paso 2. Queda como referencia, con lo que hubo que hacer distinto a lo planeado:
+
+- **Paso 1:** congelarse más rápido no sale de `dano.hielo` sino de `enfria`; si no, el SWAT (hielo .5) tardaba el doble en congelarse. Los rayitos rebotados y la nube del matafuegos tirado son `impacto`: a la viscosidad no le hacían daño extra.
+- **Paso 2, descuidos arreglados:** el fuego y el visor láser ya no prenden ni empujan a tus aliados ni al gusano enterrado, y el lanzallamas ya no acorta una quemadura más larga.
+- **Paso 2, diferencias que quedaron igual (como opciones de `blancos`):** tus aliados frenan tus tiros sin lastimarse, se resbalan con las cáscaras y hacen sonar el auto; los golpes cuerpo a cuerpo atraviesan paredes; el gancho, las minas y la electrostática saltean a los agarrados, y el resto no.
+- **Paso 4:** además de los tags previstos se agregó `inerte` (el huevo).
+
+Objetivo: que las armas, los enemigos y los charcos se relacionen por **tags** (`fuego`, `hielo`, `balistica`…) en vez de programar cada combinación a mano. **El juego tiene que quedar jugando igual que antes**; las mecánicas nuevas van después.
 
 ## Por qué
 

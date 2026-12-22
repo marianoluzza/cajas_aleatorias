@@ -73,7 +73,7 @@ Nombres: jefes `carnicero`, `reina`, `brujo`, `helicoptero`, `super`, `gusano`, 
 - `js/especiales.js`: cebo, bidón, rayo congelador, boomerang, guitarra, gancho, shurikens y matafuegos (también cuando los usa un zombie).
 - `js/bestias.js`: rugbier, cuervo y viscosidad.
 - `js/poderes.js`: powerups ADN clon, tormenta, meteoritos y píldora extraña.
-- `js/enemigos.js`: oleadas, comportamiento de cada zombie y de los jefes.
+- `js/enemigos.js`: oleadas, comportamiento de cada zombie y de los jefes, a quién le pega cada cosa (`blancos`) y el daño por tipo (`herir`).
 - `js/dibujo.js`: dibujos provisorios hechos con código (personajes, zombies, íconos). Se convierten en texturas de Phaser.
 - `js/escena.js`: la escena de Phaser que muestra el mundo: cámara, sprites, efectos, radar y barra del jefe.
 - `assets/manifest.js`: imágenes y sonidos propios. Un PNG con la clave de un dibujo lo reemplaza (lista de claves en `assets/LEEME.md`).
@@ -87,6 +87,7 @@ Nombres: jefes `carnicero`, `reina`, `brujo`, `helicoptero`, `super`, `gusano`, 
 `npm run probar` abre el juego en un Chrome sin ventana, prueba armas, powerups y enemigos, y juega partidas simuladas en cada mapa. Tarda unos 20 segundos. Conviene correrlo después de cada cambio.
 
 - `npm run probar -- fuego`: solo los casos con "fuego" en el nombre, con el detalle.
+- `npm run probar -- --solo=danio`: solo un archivo de `pruebas/casos/`.
 - `npm run probar -- --semilla=7`: lo mismo con otro azar.
 - `npm run probar -- --fotos`: además guarda capturas en `pruebas/fotos/`.
 
@@ -104,4 +105,4 @@ El código es [MIT](LICENSE). Los sonidos conservan la licencia de cada autor, d
 
 - Sprites y sonidos propios
 - Más mapas, zombies y jefes
-- Ordenar el código con tags de daño: ver `PLAN_REFACTOR.md`
+- Mecánicas nuevas con los tipos de daño: ver el final de `PLAN_REFACTOR.md`
