@@ -35,6 +35,33 @@ function updateOleadas(dt){
   }
 }
 
+/* ---------- a quién le pega ---------- */
+// Los enemigos que alcanza algo, en una de tres formas (siempre cuenta el tamaño del enemigo):
+//   blancos({x,y,r})                            círculo (sin r: todos)
+//   blancos({x,y,ang,abre,largo,cerca,pared})   cono: abre = radianes para cada lado, cerca = a esta distancia pega aunque esté de costado, pared:true = las paredes lo tapan
+//   blancos({x0,y0,x1,y1,ancho})                línea
+// No incluye a tus aliados, a los que están bajo tierra ni a los agarrados (telequinesis, gancho), salvo que lo pidas con aliados, bajo o agarrados:true.
+// Con vuelan:false saltea a los que vuelan (para lo que está en el piso) y con brazos:false a los brazos del gusano.
+const TODOS={aliados:true,bajo:true,agarrados:true};
+function blancos({x=0,y=0,r=Infinity,ang,abre,largo,cerca=-Infinity,pared=false,x0,y0,x1,y1,ancho=0,aliados=false,bajo=false,agarrados=false,vuelan=true,brazos=true}={}){
+  return g.zs.filter(z=>{
+    if((!aliados&&z.aliado>0)||(!bajo&&z.bajo)||(!agarrados&&z.held)||(!vuelan&&z.d.vuela)||(!brazos&&z.parte))return false;
+    if(x0!==undefined)return tocaLinea(z,{x0,y0,x1,y1},z.r+ancho);
+    const dx=z.x-x,dy=z.y-y,d=Math.hypot(dx,dy);
+    if(ang===undefined)return d<r+z.r;
+    if(d>largo+z.r)return false;
+    const da=Math.atan2(dy,dx)-ang;
+    return(Math.abs(Math.atan2(Math.sin(da),Math.cos(da)))<=abre||d<cerca+z.r)&&(!pared||chorroLlega({x,y},z.x,z.y,z.r));
+  });
+}
+// ¿Pasa la línea a menos de r del centro de o?
+function tocaLinea(o,{x0,y0,x1,y1},r){
+  const dx=x1-x0,dy=y1-y0,l2=dx*dx+dy*dy,t=l2?Math.max(0,Math.min(1,((o.x-x0)*dx+(o.y-y0)*dy)/l2)):0;
+  return Math.hypot(x0+dx*t-o.x,y0+dy*t-o.y)<r;
+}
+// El más cercano a (x,y) de una lista, a menos de max
+function masCercano(lista,x,y,max=Infinity){let m=null;for(const o of lista){const d=Math.hypot(o.x-x,o.y-y);if(d<max){max=d;m=o}}return m}
+
 /* ---------- daño ---------- */
 // Todo lo que lastima a un enemigo pasa por acá. tag = tipo de daño (ver 'dano' en ZT, config.js).
 // kx, ky = empujón. continuo = daño de a poquito en cada cuadro (fuego, rayos, chorros): sin empujón, sin sonido y sin el tope de los jefes.
@@ -283,10 +310,9 @@ function aliado(z,dt){
   const p=g.p;
   z.aliado-=dt;
   if(z.aliado<=0){z.aliado=0;g.fx.push({k:'txt',x:z.x,y:z.y-24,t:1,s:'¡se despertó!',c:'#ff7ad9'});return null}
-  let e=null,bd=700;
-  for(const o of g.zs){if(o===z||o.aliado>0||o.d.vuela||o.bajo||o.held)continue;const dd=Math.hypot(o.x-z.x,o.y-z.y);if(dd<bd){bd=dd;e=o}}
+  const e=masCercano(blancos({vuelan:false}),z.x,z.y,700);
   if(e){
-    const a=Math.atan2(e.y-z.y,e.x-z.x);
+    const bd=Math.hypot(e.x-z.x,e.y-z.y),a=Math.atan2(e.y-z.y,e.x-z.x);
     if(bd<z.r+e.r+6){
       z.golpeT=(z.golpeT||0)-dt;
       if(z.golpeT<=0){
@@ -704,7 +730,7 @@ function updateEnemigos(dt){
   // zombies lanzados con telequinesis: golpean a otros y se estrellan contra las paredes
   for(const z of [...g.zs]){
     if(z.fly<=0||Math.hypot(z.kx,z.ky)<300)continue;
-    for(const o of [...g.zs])if(o!==z&&!z.hits.has(o)&&Math.hypot(o.x-z.x,o.y-z.y)<o.r+z.r+4){z.hits.add(o);herir(o,30,{kx:z.kx*.5,ky:z.ky*.5});herir(z,10)}
+    for(const o of blancos({x:z.x,y:z.y,r:z.r+4,...TODOS}))if(o!==z&&!z.hits.has(o)){z.hits.add(o);herir(o,30,{kx:z.kx*.5,ky:z.ky*.5});herir(z,10)}
   }
   for(const z of [...g.zs]){
     if(z.d.vuela||z.bajo){z.x=Math.max(z.r,Math.min(W-z.r,z.x));z.y=Math.max(z.r,Math.min(H-z.r,z.y));continue} // vuela: no choca paredes ni te pega de cerca
@@ -724,7 +750,7 @@ function updateEnemigos(dt){
       const z=q.vuelve,l=Math.hypot(z.x-q.x,z.y-q.y)||1,v=Math.hypot(q.vx,q.vy);q.vx=(z.x-q.x)/l*v;q.vy=(z.y-q.y)/l*v;q.go=0;q.max=l;q.vuelve=null;
     }
     if(q.rebotado){ // disparo rebotado por el campo de fuerza: ahora les pega a los zombies
-      const zh=g.zs.find(z=>!(z.aliado>0)&&!z.bajo&&Math.hypot(z.x-q.x,z.y-q.y)<z.r+q.r);
+      const zh=blancos({x:q.x,y:q.y,r:q.r,agarrados:true})[0];
       const pared=hitsObs(q.x,q.y,3)||q.x<0||q.y<0||q.x>W||q.y>H;
       if(!zh&&!pared&&q.go<q.max)continue;
       g.eproj.splice(g.eproj.indexOf(q),1);

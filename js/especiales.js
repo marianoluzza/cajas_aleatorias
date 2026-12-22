@@ -70,7 +70,7 @@ function prender(c,enemy=false){if(c.fuego>0||c.mecha>0)return;c.mecha=.07;c.ene
 // Algo con fuego pasó por (x,y): prende los charcos que toque
 function prenderCerca(x,y,r,enemy=false){for(const c of g.charcos)if(Math.hypot(c.x-x,c.y-y)<r+c.r)prender(c,enemy)}
 function updateCharcos(dt){
-  const p=g.p,ardiendo=[];
+  const p=g.p,ardiendo=[],quemados=blancos({vuelan:false,aliados:true,agarrados:true}).filter(z=>z.burn>0);
   for(const c of [...g.charcos]){
     if(c.fuego>0){
       c.fuego-=dt;
@@ -82,12 +82,11 @@ function updateCharcos(dt){
       c.mecha-=dt;if(c.mecha<=0){c.fuego=AJUSTES.naftaFuego*R(.85,1.1);c.prop=0;sonar('prender',90,.3,'sawtooth',.04,.5)}
     }else{
       c.t-=dt;if(c.t<=0){g.charcos.splice(g.charcos.indexOf(c),1);continue}
-      if(g.zs.some(z=>z.burn>0&&!z.d.vuela&&!z.bajo&&Math.hypot(z.x-c.x,z.y-c.y)<c.r+z.r*.5))prender(c); // un zombie en llamas también lo prende
+      if(quemados.some(z=>Math.hypot(z.x-c.x,z.y-c.y)<c.r+z.r*.5))prender(c); // un zombie en llamas también lo prende
     }
   }
   if(!ardiendo.length)return;
-  for(const z of [...g.zs]){
-    if(z.d.vuela||z.bajo||z.held||z.aliado>0)continue;
+  for(const z of blancos({vuelan:false})){
     if(ardiendo.some(c=>Math.hypot(c.x-z.x,c.y-z.y)<c.r+z.r*.6)){z.burn=Math.max(z.burn||0,1.5);herir(z,AJUSTES.naftaDanio*dt,{tag:'fuego',continuo:true})}
   }
   if(!(p.jet>0)&&ardiendo.some(c=>c.enemy&&Math.hypot(c.x-p.x,c.y-p.y)<c.r+p.r*.5))damagePlayer(14*dt); // solo te quema el que prendió un zombie
@@ -97,7 +96,7 @@ function updateCharcos(dt){
 function chorroHielo(dt){
   const p=g.p,c=Math.cos(p.ang),s=Math.sin(p.ang),L=rayLen(AJUSTES.congeladorAlcance,6);
   g.hielo={x0:p.x+c*24,y0:p.y+s*24,x1:p.x+c*L,y1:p.y+s*L,t:.06};
-  for(const z of [...g.zs])if(!(z.aliado>0)&&!z.bajo&&onRay(z,L+8)){herir(z,AJUSTES.congeladorDanio*dt,{tag:'hielo',continuo:true});if(g.zs.includes(z))enfriar(z,dt*AJUSTES.congeladorRapidez)}
+  for(const z of blancos({x0:p.x,y0:p.y,x1:p.x+c*(L+8),y1:p.y+s*(L+8),ancho:6,agarrados:true})){herir(z,AJUSTES.congeladorDanio*dt,{tag:'hielo',continuo:true});if(g.zs.includes(z))enfriar(z,dt*AJUSTES.congeladorRapidez)}
   if(Math.random()<dt*20)decal('escarcha',g.hielo.x1+R(-10,10),g.hielo.y1+R(-10,10),R(8,16),5);
   suenaChorro('congelador',dt,R(1500,1900),.08,'sine',.02,.7);spendUse(g.sel,dt);
 }
@@ -154,7 +153,7 @@ function moverBoomerang(q,wall,sx,sy,dt){
     if(q.t<=0){fuera();g.fx.push({k:'poof',x:q.x,y:q.y,t:.4,c:'#e0a050'});if(!p.esClon)say('No llegaste a atrapar el boomerang');return}
   }
   q.vx=Math.cos(a)*sp;q.vy=Math.sin(a)*sp;
-  for(const z of [...g.zs])if(!q.hit.has(z)&&!z.bajo&&!(z.aliado>0)&&Math.hypot(z.x-q.x,z.y-q.y)<z.r+15){q.hit.add(z);herir(z,AJUSTES.boomerangDanio,{kx:q.vx*.35,ky:q.vy*.35})}
+  for(const z of blancos({x:q.x,y:q.y,r:15,agarrados:true}))if(!q.hit.has(z)){q.hit.add(z);herir(z,AJUSTES.boomerangDanio,{kx:q.vx*.35,ky:q.vy*.35})}
 }
 function atraparBoomerang(q){
   const c=q.dueno;
@@ -196,7 +195,7 @@ function updateGancho(dt){
       if(k.alto&&!hitsObs(k.x,k.y,2))k.alto=false;
       const b=g.boxes.find(b=>!b.fall&&!b.held&&Math.hypot(b.x-k.x,b.y-k.y)<24);
       if(b){k.estado='trae';k.o=b;k.t=1.6;sonar('mina',300,.08,'square',.04,.7);return}
-      const z=g.zs.find(z=>!z.bajo&&!z.held&&!(z.aliado>0)&&!k.hit.has(z)&&Math.hypot(z.x-k.x,z.y-k.y)<z.r+7);
+      const z=blancos({x:k.x,y:k.y,r:7}).find(z=>!k.hit.has(z));
       if(z){
         k.hit.add(z);
         if(z.t==='comun'){herir(z,9999,{tag:'golpe',kx:k.ux*300,ky:k.uy*300});continue} // a los comunes los atraviesa
@@ -246,8 +245,8 @@ function lanzarShuriken(desvio=0){
 function moverShuriken(q,wall,sx,sy,dt){
   // místico: dobla un poquito hacia el zombie que tenga adelante
   let m=null,md=280;const a=Math.atan2(q.vy,q.vx);
-  for(const z of g.zs){
-    if(q.hit.has(z)||z.bajo||z.aliado>0)continue;
+  for(const z of blancos({x:q.x,y:q.y,r:md,agarrados:true})){
+    if(q.hit.has(z))continue;
     const d=Math.hypot(z.x-q.x,z.y-q.y),b=Math.atan2(z.y-q.y,z.x-q.x)-a;
     if(d<z.r+11){q.hit.add(z);herir(z,AJUSTES.shurikenDanio,{kx:q.vx*.2,ky:q.vy*.2});splat(q.x,q.y,'#c9a0ff',4);break}
     if(d<md&&Math.abs(Math.atan2(Math.sin(b),Math.cos(b)))<.8){md=d;m=z}
@@ -269,11 +268,7 @@ function chorroEspuma(dt){
   const p=g.p,c=Math.cos(p.ang),s=Math.sin(p.ang);
   espuma(p.x,p.y,p.ang,2);
   for(const t of [45,105,165]){if(!chorroLlega(p,p.x+c*t,p.y+s*t))break;apagar(p.x+c*t,p.y+s*t,20+t*.2,110*dt)}
-  for(const z of [...g.zs]){
-    const dx=z.x-p.x,dy=z.y-p.y,d=Math.hypot(dx,dy);if(d>195+z.r||z.bajo||z.aliado>0)continue;
-    let da=Math.atan2(dy,dx)-p.ang;da=Math.atan2(Math.sin(da),Math.cos(da));
-    if((Math.abs(da)<.42||d<p.r+z.r+4)&&chorroLlega(p,z.x,z.y,z.r)){z.burn=0;z.lento=2.5;z.kx+=c*220*dt;z.ky+=s*220*dt;herir(z,AJUSTES.matafuegosDanio*dt,{tag:'espuma',continuo:true})}
-  }
+  for(const z of blancos({x:p.x,y:p.y,ang:p.ang,abre:.42,largo:195,cerca:p.r+4,pared:true,agarrados:true})){z.burn=0;z.lento=2.5;z.kx+=c*220*dt;z.ky+=s*220*dt;herir(z,AJUSTES.matafuegosDanio*dt,{tag:'espuma',continuo:true})}
   suenaChorro('matafuegos',dt,R(2000,3000),.08,'sawtooth',.012,.8);spendUse(g.sel,dt);
 }
 // Tirado: golpazo y nube de espuma que apaga todo y frena a los que estén cerca
@@ -281,7 +276,7 @@ function reventarMatafuegos(x,y){
   const rad=AJUSTES.matafuegosNube;
   for(let i=0;i<34;i++){const a=Math.random()*7,v=R(60,420);g.fx.push({k:'espuma',x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,t:R(.5,1.1)})}
   apagar(x,y,rad,999);g.shake=Math.max(g.shake,.2);
-  for(const z of [...g.zs]){const dx=z.x-x,dy=z.y-y,d=Math.hypot(dx,dy);if(d<rad+z.r&&!z.bajo&&!(z.aliado>0)){z.burn=0;z.lento=4;herir(z,25,{kx:dx/(d||1)*260,ky:dy/(d||1)*260})}}
+  for(const z of blancos({x,y,r:rad,agarrados:true})){const dx=z.x-x,dy=z.y-y,d=Math.hypot(dx,dy);z.burn=0;z.lento=4;herir(z,25,{kx:dx/(d||1)*260,ky:dy/(d||1)*260})}
   sonar('matafuegos_golpe',90,.25,'square',.07,.5);sonar('chorro_nube',2500,.4,'sawtooth',.02,.3);
 }
 
@@ -309,7 +304,7 @@ function moverEspecial(q,wall,sx,sy,dt){
   if(q.k==='boomerang'&&q.fase){moverBoomerang(q,wall,sx,sy,dt);return true}
   if(q.k==='shuriken'){moverShuriken(q,wall,sx,sy,dt);return true}
   if(q.k!=='cebo'&&q.k!=='bidon'&&q.k!=='matafuegos')return false;
-  const z=q.k==='cebo'?null:g.zs.find(z=>!z.bajo&&!(z.aliado>0)&&Math.hypot(z.x-q.x,z.y-q.y)<z.r+12);
+  const z=q.k==='cebo'?null:blancos({x:q.x,y:q.y,r:12,agarrados:true})[0];
   if(!wall&&!z&&q.go<q.max)return true;
   g.proj.splice(g.proj.indexOf(q),1);
   const x=wall?q.x-sx:q.x,y=wall?q.y-sy:q.y;

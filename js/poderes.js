@@ -33,10 +33,10 @@ function caeRayo(c){
   g.fx.push({k:'rayo',x:c.x,y:c.y,r:c.r,pts,t:.3},{k:'poof',x:c.x,y:c.y,t:.4,c:'#cfe8ff'});
   g.relampago=.16;g.shake=Math.max(g.shake,.3);sonar('trueno',60,.7,'sawtooth',.12,.4);
   splat(c.x,c.y,'#e8f6ff',12);decal('hollin',c.x,c.y,c.r*.5,14);
-  for(const z of [...g.zs]){
-    const dx=z.x-c.x,dy=z.y-c.y,d=Math.hypot(dx,dy);if(d>c.r+z.r)continue;
+  for(const z of blancos({x:c.x,y:c.y,r:c.r,bajo:true,agarrados:true})){
+    const dx=z.x-c.x,dy=z.y-c.y,d=Math.hypot(dx,dy);
     herir(z,AJUSTES.rayoDanio,{tag:'electrico',kx:dx/(d||1)*160,ky:dy/(d||1)*160});
-    if(g.zs.includes(z)&&!z.boss&&!z.parte&&!z.bajo&&!(z.aliado>0)){cortarAtaque(z);z.aturde=.7} // quedan tarados un ratito
+    if(g.zs.includes(z)&&!z.boss&&!z.parte&&!z.bajo){cortarAtaque(z);z.aturde=.7} // quedan tarados un ratito
   }
   const p=g.p;if(Math.hypot(p.x-c.x,p.y-c.y)<c.r+p.r*.5)damagePlayer(AJUSTES.rayoTeDuele);
   prenderCerca(c.x,c.y,c.r*.6);
@@ -78,7 +78,7 @@ function updatePildora(dt){
     p.chispaT=(p.chispaT||0)-dt;
     if(p.chispaT<=0){
       p.chispaT=.3;
-      const cerca=g.zs.filter(z=>!z.bajo&&!z.held&&!(z.aliado>0)&&Math.hypot(z.x-p.x,z.y-p.y)<AJUSTES.electroRadio+z.r)
+      const cerca=blancos({x:p.x,y:p.y,r:AJUSTES.electroRadio})
         .sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y)).slice(0,5);
       for(const z of cerca){g.fx.push({k:'chispa',x0:p.x,y0:p.y,x1:z.x,y1:z.y,t:.16});herir(z,AJUSTES.electroDanio*.3,{tag:'electrico'})}
     }
@@ -192,8 +192,8 @@ function updateClon(c,dt){
   c.mov=false;
   // a quién le pega: el más cercano, mejor si lo ve
   let e=null,m=1e9,ve=false;
-  for(const z of g.zs){
-    if(z.aliado>0||z.bajo||z.held||Math.hypot(z.x-p.x,z.y-p.y)>760)continue;
+  for(const z of blancos()){
+    if(Math.hypot(z.x-p.x,z.y-p.y)>760)continue;
     const d=Math.hypot(z.x-c.x,z.y-c.y);if(d>700||d>m)continue;
     const v=lineFree(c.x,c.y,z.x,z.y),n=v?d:d+350;if(n<m){m=n;e=z;ve=v}
   }
@@ -232,7 +232,7 @@ function updateClon(c,dt){
   atacarClon(c,dt,e,d,ve);
   if(!(A&&A.chorro===minigun&&e))c.spin=Math.max(0,c.spin-dt*1.5);
   // los zombies que lo tocan y los tiros enemigos lo lastiman
-  for(const z of g.zs)if(!z.d.vuela&&!z.bajo&&!z.held&&!(z.aliado>0)&&!(z.hielo>0)&&!(z.aturde>0)&&Math.hypot(z.x-c.x,z.y-c.y)<z.r+c.r+4)herirClon(c,z.d.dps*dt);
+  for(const z of blancos({x:c.x,y:c.y,r:c.r+4,vuelan:false}))if(!(z.hielo>0)&&!(z.aturde>0))herirClon(c,z.d.dps*dt);
   for(const q of [...g.eproj])if(!q.rebotado&&q.k!=='cohete'&&Math.hypot(q.x-c.x,q.y-c.y)<c.r+q.r){g.eproj.splice(g.eproj.indexOf(q),1);splat(q.x,q.y,q.c,3);herirClon(c,q.dmg)}
   if(c.hp<=0)chauClon(c,true);
 }
