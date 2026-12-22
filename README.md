@@ -96,6 +96,10 @@ Los casos están en `pruebas/casos/`. Hace falta Node 22 o más nuevo.
 
 Los dibujos están hechos con código. El origen y la licencia de cada sonido están en [assets/sonidos/CREDITOS.md](assets/sonidos/CREDITOS.md).
 
+## Licencia
+
+El código es [MIT](LICENSE). Los sonidos conservan la licencia de cada autor, detallada en los créditos.
+
 ## Ideas para seguir
 
 - Sprites y sonidos propios
