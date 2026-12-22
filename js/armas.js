@@ -42,7 +42,7 @@ function chorroLlega(o,x,y,r=0){
 function flames(dt){
   const p=g.p;
   for(let n=0;n<3;n++){const a=p.ang+R(-.28,.28),s=R(380,520);g.fx.push({k:'fire',x:p.x+Math.cos(p.ang)*20,y:p.y+Math.sin(p.ang)*20,vx:Math.cos(a)*s,vy:Math.sin(a)*s,t:.38})}
-  for(const z of blancos({x:p.x,y:p.y,ang:p.ang,abre:.45,largo:190,pared:true,...TODOS})){z.burn=2;z.flash=.05;herir(z,45*dt,{tag:'fuego',continuo:true})}
+  for(const z of blancos({x:p.x,y:p.y,ang:p.ang,abre:.45,largo:190,pared:true,agarrados:true})){z.burn=Math.max(z.burn||0,2);z.flash=.05;herir(z,45*dt,{tag:'fuego',continuo:true})}
   for(const t of [45,100,155]){const x=p.x+Math.cos(p.ang)*t,y=p.y+Math.sin(p.ang)*t;if(!chorroLlega(p,x,y))break;prenderCerca(x,y,12+t*.18)}
   if(Math.random()<dt*10){const t=R(80,180),a=p.ang+R(-.3,.3),x=p.x+Math.cos(a)*t,y=p.y+Math.sin(a)*t;if(chorroLlega(p,x,y))decal('hollin',x,y,R(12,22),8)}
   g.flameSnd=(g.flameSnd||0)-dt;if(g.flameSnd<=0){g.flameSnd=.09;sonar('fuego',R(90,140),.1,'sawtooth',.03,.6)}
@@ -60,7 +60,7 @@ function thermal(dt){
   const p=g.p,c=Math.cos(p.ang),s=Math.sin(p.ang),L=rayLen(750,6);
   const x1=p.x+c*L,y1=p.y+s*L,rayo={x0:p.x,y0:p.y,x1,y1};
   g.beam={x0:p.x+c*8,y0:p.y+s*8,x1,y1,t:.06};
-  for(const z of blancos({...rayo,ancho:6,...TODOS})){z.flash=.04;z.kx=c*260;z.ky=s*260;herir(z,60*dt,{tag:'energia',continuo:true})}
+  for(const z of blancos({...rayo,ancho:6,agarrados:true})){z.flash=.04;z.kx=c*260;z.ky=s*260;herir(z,60*dt,{tag:'energia',continuo:true})}
   for(const q of g.charcos)if(tocaLinea(q,rayo,q.r+6))prender(q);
   g.burnT=(g.burnT||0)-dt;
   if(g.burnT<=0){g.burnT=.06;decal('quemadura',x1+R(-5,5),y1+R(-5,5),R(6,11),AJUSTES.quemaduraSegundos)}
@@ -111,7 +111,7 @@ function cohete(){
 // Explosión incendiaria: explota y deja el piso en llamas (de un zombie: te lastima a vos y no a ellos)
 function explotaCohete(x,y,enemy){
   explode(x,y,90,enemy?0:AJUSTES.coheteDanio,enemy?{zombies:false,player:20}:{});
-  if(!enemy)for(const z of blancos({x,y,r:110,...TODOS}))z.burn=Math.max(z.burn||0,3);
+  if(!enemy)for(const z of blancos({x,y,r:110,agarrados:true}))z.burn=Math.max(z.burn||0,3);
   g.fuegos.push({x,y,r:75,t:AJUSTES.fuegoSegundos,enemy});
   for(let i=0;i<5;i++)decal('hollin',x+R(-50,50),y+R(-50,50),R(14,26),12);
 }
@@ -311,7 +311,7 @@ function updateArmas(dt){
     f.t-=dt;if(f.t<=0){g.fuegos.splice(g.fuegos.indexOf(f),1);continue}
     if(Math.random()<dt*14){const a=Math.random()*7,r=Math.sqrt(Math.random())*f.r;g.fx.push({k:'fire',x:f.x+Math.cos(a)*r,y:f.y+Math.sin(a)*r,vx:R(-20,20),vy:R(-60,-20),t:.38})}
     prenderCerca(f.x,f.y,f.r*.8,f.enemy);
-    if(!f.enemy)for(const z of blancos({x:f.x,y:f.y,r:f.r,...TODOS}))z.burn=Math.max(z.burn||0,1.5);
+    if(!f.enemy)for(const z of blancos({x:f.x,y:f.y,r:f.r,agarrados:true}))z.burn=Math.max(z.burn||0,1.5);
     if(f.enemy&&Math.hypot(p.x-f.x,p.y-f.y)<f.r+p.r)damagePlayer(12*dt);
   }
   if(g.beam){g.beam.t-=dt;if(g.beam.t<=0)g.beam=null}

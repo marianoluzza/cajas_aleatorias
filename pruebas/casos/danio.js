@@ -66,6 +66,9 @@ var CASOS={
       g.zs.push({x:1290,y:800,t:'brazo',d:BRAZO_GUSANO,parte:b,hp:1,max:1,r:BRAZO_GUSANO.r,sp:0,kx:0,ky:0,ang:0,flash:0,ph:0,fly:0,held:false,burn:0,cd:9,cd2:0,vida:99,sale:0,aa:Math.PI,ext:0});GOLPES[k]();return MUCHA-b.hp};
     const r=Object.fromEntries(['pistola','katana','laser','superheroe','visor','lanzallamas','congelador','espuma','nafta'].map(k=>[k,m(k)]));return{ok:cerca(r.pistola,11.2)&&cerca(r.katana,26.6)&&cerca(r.laser,21)&&r.superheroe===150&&['visor','lanzallamas','congelador','espuma','nafta'].every(k=>r[k]===0),r}},
   aliado_no_recibe_daño(){const r={};for(const k in GOLPES)if(k!=='revoleado')r[k]=pega(k,'grandote',{aliado:99}).d;return{ok:Object.values(r).every(d=>d===0),r}},
+  fuego_no_prende_aliados_ni_al_gusano_enterrado(){const r={};for(const k of ['lanzallamas','cohete','meteorito','visor'])for(const [n,o] of [['aliado',{aliado:99}],['bajo',{bajo:true}],['comun',{}]]){campoLibre();Math.random=()=>.5;const z=quietito('grandote',1290,o);let q=0;const f=update;update=dt=>{f(dt);q=Math.max(q,z.burn)};GOLPES[k]();pasar(.1);update=f;r[k+'_'+n]=[q>0,Math.abs(z.x-1290)>1]}
+    const toca=v=>v[0]||v[1];return{ok:Object.entries(r).every(([k,v])=>toca(v)===k.endsWith('comun')),r}},
+  lanzallamas_no_acorta_la_quemadura(){const z=quietito('grandote',1290,{burn:3});arma('lanzallamas',.1);return{ok:z.burn>2.8,burn:z.burn}},
   fuego_de_quien(){const m=enemy=>{campoLibre();derramar(1200,800,20);explode(1290,800,100,0,enemy?{zombies:false}:{});pasar(1);return g.charcos.some(c=>c.fuego>0)?100-g.p.hp:-1};const r={zombie:m(true),tuyo:m(false)};return{ok:r.zombie>5&&r.tuyo===0,r}},
   minas_y_cascaras_no_a_los_que_vuelan(){const m=k=>{const r=pega(k,'cuervo');return r.d};const r=[m('mina'),m('cascara'),m('nafta')];return{ok:r.every(d=>d===0),r}}
 };
