@@ -247,7 +247,7 @@ function updateCajas(dt){
     if(!b.fall){const cr=corrienteEn(b.x,b.y);if(cr){b.x+=cr.vx*.8*dt;b.y+=cr.vy*.8*dt;pushOut(b,18)}} // las cajas flotan río abajo
     if(b.vx||b.vy){
       b.x+=b.vx*dt;b.y+=b.vy*dt;
-      if(Math.hypot(b.vx,b.vy)>250)for(const z of g.zs)if(Math.hypot(z.x-b.x,z.y-b.y)<z.r+18){hurtZ(z,30,b.vx*.5,b.vy*.5);b.vx*=-.3;b.vy*=-.3;break}
+      if(Math.hypot(b.vx,b.vy)>250)for(const z of g.zs)if(Math.hypot(z.x-b.x,z.y-b.y)<z.r+18){herir(z,30,{kx:b.vx*.5,ky:b.vy*.5});b.vx*=-.3;b.vy*=-.3;break}
       const ox=b.x,oy=b.y;pushOut(b,18);if(ox!==b.x||oy!==b.y){b.vx*=-.3;b.vy*=-.3}
       b.vx*=Math.pow(.05,dt);b.vy*=Math.pow(.05,dt);if(Math.hypot(b.vx,b.vy)<10)b.vx=b.vy=0;
     }

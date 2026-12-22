@@ -14,7 +14,7 @@ function melee(range,arc,dmg,kb){
     const dx=z.x-p.x,dy=z.y-p.y,d=Math.hypot(dx,dy);
     if(d>range+z.r)continue;
     let da=Math.atan2(dy,dx)-p.ang;da=Math.atan2(Math.sin(da),Math.cos(da));
-    if(Math.abs(da)<=arc/2||d<p.r+z.r)hurtZ(z,dmg,dx/(d||1)*kb,dy/(d||1)*kb,true);
+    if(Math.abs(da)<=arc/2||d<p.r+z.r)herir(z,dmg,{tag:'golpe',kx:dx/(d||1)*kb,ky:dy/(d||1)*kb});
   }
 }
 
@@ -26,7 +26,7 @@ function explode(x,y,rad,dmg,o={}){
   g.shake=Math.max(g.shake,.35);sonar(o.sonido||'explosion',55,.5,'sawtooth',.12,.3);
   if(o.zombies!==false)for(const z of [...g.zs]){
     const dx=z.x-x,dy=z.y-y,d=Math.hypot(dx,dy);
-    if(d<rad+z.r){const f=1-Math.min(1,d/rad)*.5;hurtZ(z,dmg*f,dx/(d||1)*600*f,dy/(d||1)*600*f)}
+    if(d<rad+z.r){const f=1-Math.min(1,d/rad)*.5;herir(z,dmg*f,{tag:'explosion',kx:dx/(d||1)*600*f,ky:dy/(d||1)*600*f})}
   }
   if(o.player){const p=g.p,d=Math.hypot(p.x-x,p.y-y);if(d<rad+p.r)damagePlayer(o.player*(1-Math.min(1,d/rad)*.5))}
   for(const m of g.mines)if(!m.boom&&Math.hypot(m.x-x,m.y-y)<rad)m.boom=.12;
@@ -47,7 +47,7 @@ function flames(dt){
   for(const z of [...g.zs]){
     const dx=z.x-p.x,dy=z.y-p.y,d=Math.hypot(dx,dy);if(d>190+z.r)continue;
     let da=Math.atan2(dy,dx)-p.ang;da=Math.atan2(Math.sin(da),Math.cos(da));
-    if(Math.abs(da)<.45&&chorroLlega(p,z.x,z.y,z.r)){z.burn=2;z.flash=.05;quietHurt(z,45*dt)}
+    if(Math.abs(da)<.45&&chorroLlega(p,z.x,z.y,z.r)){z.burn=2;z.flash=.05;herir(z,45*dt,{tag:'fuego',continuo:true})}
   }
   for(const t of [45,100,155]){const x=p.x+Math.cos(p.ang)*t,y=p.y+Math.sin(p.ang)*t;if(!chorroLlega(p,x,y))break;prenderCerca(x,y,12+t*.18)}
   if(Math.random()<dt*10){const t=R(80,180),a=p.ang+R(-.3,.3),x=p.x+Math.cos(a)*t,y=p.y+Math.sin(a)*t;if(chorroLlega(p,x,y))decal('hollin',x,y,R(12,22),8)}
@@ -67,7 +67,7 @@ function thermal(dt){
   const p=g.p,c=Math.cos(p.ang),s=Math.sin(p.ang),L=rayLen(750,6);
   const x1=p.x+c*L,y1=p.y+s*L;
   g.beam={x0:p.x+c*8,y0:p.y+s*8,x1,y1,t:.06};
-  for(const z of [...g.zs])if(onRay(z,L)){z.flash=.04;z.kx=c*260;z.ky=s*260;quietHurt(z,60*dt)}
+  for(const z of [...g.zs])if(onRay(z,L)){z.flash=.04;z.kx=c*260;z.ky=s*260;herir(z,60*dt,{tag:'energia',continuo:true})}
   for(const q of g.charcos)if(onRay(q,L))prender(q);
   g.burnT=(g.burnT||0)-dt;
   if(g.burnT<=0){g.burnT=.06;decal('quemadura',x1+R(-5,5),y1+R(-5,5),R(6,11),AJUSTES.quemaduraSegundos)}
@@ -122,6 +122,8 @@ function explotaCohete(x,y,enemy){
   g.fuegos.push({x,y,r:75,t:AJUSTES.fuegoSegundos,enemy});
   for(let i=0;i<5;i++)decal('hollin',x+R(-50,50),y+R(-50,50),R(14,26),12);
 }
+// Tipo de daño de un proyectil: las balas y los perdigones son balística; lo demás (objetos tirados, disparos rebotados) pega como impacto
+const tagTiro=q=>q.k==='bala'||q.k==='perdigon'?'balistica':'impacto';
 function shoot(kind,ang,sp,dmg,max){const p=g.p,c=Math.cos(ang),s=Math.sin(ang),q={k:kind,x:p.x+c*20,y:p.y+s*20,vx:c*sp,vy:s*sp,go:0,max,rot:ang,dmg,spin:0,alto:hitsObs(p.x,p.y,2)};g.proj.push(q);return q}
 // Ataque aéreo: marca el lugar, pasa un avión y caen 6 bombas en línea
 function airStrike(){
@@ -219,7 +221,7 @@ function updateCascaras(dt){
     const z=g.zs.find(z=>!z.d.vuela&&!z.bajo&&!z.parte&&!z.held&&!(z.fly>0)&&Math.hypot(z.x-c.x,z.y-c.y)<z.r+10);
     if(!z)continue;
     g.cascaras.splice(g.cascaras.indexOf(c),1);
-    hurtZ(z,AJUSTES.cascaraDanio,0,0);if(!g.zs.includes(z))continue;
+    herir(z,AJUSTES.cascaraDanio);if(!g.zs.includes(z))continue;
     const E=AJUSTES.cascaraEmpuje*(z.boss?.6:1);
     z.fly=.8;z.hits=new Set();z.kx=Math.cos(z.ang)*E;z.ky=Math.sin(z.ang)*E;z.giro=.8;
     g.fx.push({k:'txt',x:z.x,y:z.y-28,t:.9,s:'¡zas!',c:'#ffe066'});sonar('resbalon',700,.25,'sine',.05,.3);
@@ -384,11 +386,11 @@ function updateArmas(dt){
       continue;
     }
     if(q.pierce){ // rayito de energía: le pega una vez a cada zombie y sigue de largo
-      for(const z of [...g.zs])if(!q.pierce.has(z)&&Math.hypot(z.x-q.x,z.y-q.y)<z.r+8){q.pierce.add(z);hurtZ(z,q.dmg*elemento(z),q.vx*.15,q.vy*.15);splat(q.x,q.y,'#5ce1e6',3)}
+      for(const z of [...g.zs])if(!q.pierce.has(z)&&Math.hypot(z.x-q.x,z.y-q.y)<z.r+8){q.pierce.add(z);herir(z,q.dmg,{tag:'energia',kx:q.vx*.15,ky:q.vy*.15});splat(q.x,q.y,'#5ce1e6',3)}
       if(gone){g.proj.splice(g.proj.indexOf(q),1);if(wall)splat(q.x-sx,q.y-sy,'#5ce1e6',4)}
       continue;
     }
-    if(!gone)for(const z of g.zs)if(Math.hypot(z.x-q.x,z.y-q.y)<z.r+8){const kb=q.spin===0?.12:.4;hurtZ(z,q.dmg*balistico(z,q.k),q.vx*kb,q.vy*kb);gone=true;break}
+    if(!gone)for(const z of g.zs)if(Math.hypot(z.x-q.x,z.y-q.y)<z.r+8){const kb=q.spin===0?.12:.4;herir(z,q.dmg,{tag:tagTiro(q),kx:q.vx*kb,ky:q.vy*kb});gone=true;break}
     if(gone){g.proj.splice(g.proj.indexOf(q),1);if(q.k==='zanahoria')splat(q.x,q.y,'#ff8c1a',6);else if(q.k==='banana')splat(q.x,q.y,'#ffe066',6);else if(q.spin===0&&wall)splat(q.x-sx,q.y-sy,'#ffe066',3)}
   }
   // auto
@@ -396,7 +398,7 @@ function updateArmas(dt){
     c.x+=c.vx*dt;c.y+=c.vy*dt;c.t-=dt;
     if(c.enemy){ // Auto de un zombie: te atropella a vos
       if(!c.hitP&&Math.hypot(p.x-c.x,p.y-c.y)<p.r+30){c.hitP=true;damagePlayer(30);knockPlayer(c.x-c.vx,c.y-c.vy,110);g.shake=.3;sonar('atropello',80,.15,'square',.06)}
-    }else for(const z of [...g.zs])if(!c.hit.has(z)&&Math.hypot(z.x-c.x,z.y-c.y)<z.r+30){c.hit.add(z);hurtZ(z,90,c.vx*.6,c.vy*.6);sonar('atropello',80,.15,'square',.06)}
+    }else for(const z of [...g.zs])if(!c.hit.has(z)&&Math.hypot(z.x-c.x,z.y-c.y)<z.r+30){c.hit.add(z);herir(z,90,{kx:c.vx*.6,ky:c.vy*.6});sonar('atropello',80,.15,'square',.06)}
     if(c.regalos>0){ // el trineo va dejando cajas de regalo (donde haya lugar)
       c.regaloT-=dt;
       if(c.regaloT<=0){

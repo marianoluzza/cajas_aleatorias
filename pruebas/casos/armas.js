@@ -16,7 +16,7 @@ var CASOS={
   bidon_F(){dar('bidon');throwIt();pasar(1);const n=g.charcos.length;campoLibre();dar('bidon');g.uses[0]=.5;throwIt();pasar(1);return{ok:n>g.charcos.length&&g.charcos.length>2&&g.bar[0]===null,lleno:n,casiVacio:g.charcos.length}},
   congela_comun(){dar('congelador');const z=zombi('comun',1400,800);g.down=true;let t=0;while(!(z.hielo>0)&&t<4){pasar(.05);t+=.05}g.down=false;const x=z.x;pasar(1);const quieto=Math.abs(z.x-x)<1;pasar(4.5);return{ok:t<2&&quieto&&!(z.hielo>0)&&z.x<x-10,t}},
   congelado_no_pega(){const z=zombi('grandote',1220,800,{hielo:3});pasar(1);return{ok:g.p.hp===100}},
-  congelado_mas_fragil(){const a=zombi('grandote',1300,800,{hielo:3}),b=zombi('grandote',1300,1000);const h=a.hp;hurtZ(a,20,0,0);hurtZ(b,20,0,0);return{ok:h-a.hp>h-b.hp}},
+  congelado_mas_fragil(){const a=zombi('grandote',1300,800,{hielo:3}),b=zombi('grandote',1300,1000);const h=a.hp;herir(a,20);herir(b,20);return{ok:h-a.hp>h-b.hp}},
   fuego_descongela(){const z=zombi('grandote',1500,800,{hielo:3,frio:1,burn:2});pasar(.1);return{ok:!(z.hielo>0)}},
   jefe_solo_lento(){dar('congelador');const b=jefe('carnicero',1500,800);g.down=true;pasar(3);return{ok:!(b.hielo>0)&&lentitud(b)>=.5&&lentitud(b)<.7,lento:lentitud(b)}},
   boomerang_vuelve(){Math.random=()=>.5;dar('boomerang');const z=zombi('grandote',1450,790,{sp:0}),h=z.hp;use();const vacia=g.bar[0]===null;let t=0;while(g.bar[0]!=='boomerang'&&t<5){pasar(.05);t+=.05}return{ok:vacia&&t<4&&z.hp<h,t,danio:h-z.hp}},

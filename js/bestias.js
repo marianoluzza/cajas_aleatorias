@@ -1,14 +1,5 @@
 // Zombie rugbier, viscosidad y cuervo: cómo se comportan. Los datos (vida, velocidad, daño...) están en ZT y AJUSTES (config.js).
 
-/* ---------- tipos de daño ---------- */
-// Balística: balas y perdigones. Elementos: fuego, hielo, electricidad y energía. Cada enemigo puede resistirlos o sufrirlos más.
-function balistico(z,k){
-  if(k!=='bala'&&k!=='perdigon'||!z.d.balistica)return 1;
-  if(!(z.blupT>g.reloj)){z.blupT=g.reloj+1;g.fx.push({k:'txt',x:z.x,y:z.y-z.r-8,t:.6,s:'¡blup!',c:'#e8b04a'})} // las balas se le hunden
-  return z.d.balistica;
-}
-const elemento=z=>z.d.elemental||1;
-
 /* ---------- viscosidad ---------- */
 const seLaCome=(z,o)=>o!==z&&!o.boss&&!o.parte&&!o.d.vuela&&!o.bajo&&!o.held&&!(o.aliado>0)&&o.t!=='huevo'&&o.t!=='viscosidad'&&o.hp<o.max*AJUSTES.viscosaHerido;
 function comerZombie(z,o){

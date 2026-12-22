@@ -36,23 +36,28 @@ function updateOleadas(dt){
 }
 
 /* ---------- daño ---------- */
-// melee=true para golpes cuerpo a cuerpo (el SWAT solo resiste lo que no es cuerpo a cuerpo)
-function hurtZ(z,amt,kx,ky,melee=false,porBrazo=false){
-  if(!g.zs.includes(z)||z.aliado>0)return; // a tus aliados hipnotizados no los lastimás
-  if(z.parte){z.flash=.12;splat(z.x,z.y,'#8e4a56',3);sonar('zombie_herido',140,.06,'square',.04,.5);hurtZ(z.parte,amt*z.d.pasa,0,0,melee,true);return} // brazo del gusano
+// Todo lo que lastima a un enemigo pasa por acá. tag = tipo de daño (ver 'dano' en ZT, config.js).
+// kx, ky = empujón. continuo = daño de a poquito en cada cuadro (fuego, rayos, chorros): sin empujón, sin sonido y sin el tope de los jefes.
+// porBrazo = le llega al gusano por uno de sus brazos.
+function herir(z,dano,{tag='impacto',kx=0,ky=0,continuo=false,porBrazo=false}={}){
+  if(!g.zs.includes(z))return;
+  if(tag==='balistica'&&z.d.alBalazo&&!(z.blupT>g.reloj)){z.blupT=g.reloj+1;g.fx.push({k:'txt',x:z.x,y:z.y-z.r-8,t:.6,s:z.d.alBalazo,c:'#e8b04a'})} // las balas se le hunden
+  if(z.aliado>0)return; // a tus aliados hipnotizados no los lastimás
+  dano*=z.d.dano?.[tag]??1;
+  if(continuo){if(z.parte||z.bajo)return;z.hp-=dano;if(z.hp<=0)killZ(z);return}
+  if(z.parte){z.flash=.12;splat(z.x,z.y,'#8e4a56',3);sonar('zombie_herido',140,.06,'square',.04,.5);herir(z.parte,dano*z.d.pasa,{tag,porBrazo:true});return} // brazo del gusano
   if(z.bajo&&!porBrazo){ // el gusano bajo tierra: no le hace nada
     splat(z.x,z.y,'#7a5534',2);
     if(!(z.avisoT>0)){z.avisoT=1;g.fx.push({k:'txt',x:z.x,y:z.y-30,t:.8,s:'¡está bajo tierra!',c:'#e0b97a'})}
     return;
   }
-  if(z.hielo>0)amt*=AJUSTES.hieloFragil; // congelado se rompe más fácil
-  if(z.d.blindado&&!melee){amt*=z.d.blindado;kx*=.3;ky*=.3}
-  if(z.boss){amt=Math.min(amt,150);kx*=.15;ky*=.15}
-  z.hp-=amt;z.kx+=kx;z.ky+=ky;z.flash=.12;splat(z.x,z.y,z.d.chispas||'#4e7a2c',4);
+  if(z.hielo>0)dano*=AJUSTES.hieloFragil; // congelado se rompe más fácil
+  if(z.d.empuje!==undefined&&tag!=='golpe'){kx*=z.d.empuje;ky*=z.d.empuje}
+  if(z.boss){dano=Math.min(dano,150);kx*=.15;ky*=.15}
+  z.hp-=dano;z.kx+=kx;z.ky+=ky;z.flash=.12;splat(z.x,z.y,z.d.chispas||'#4e7a2c',4);
   if(z.d.vuela&&z.boss)sonar('golpe_metal',600,.04,'square',.03,.6);else sonar('zombie_herido',140,.06,'square',.04,.5);
   if(z.hp<=0)killZ(z);
 }
-function quietHurt(z,amt){if(!g.zs.includes(z)||z.parte||z.bajo||z.aliado>0)return;amt*=elemento(z);if(z.d.blindado)amt*=z.d.blindado;z.hp-=amt;if(z.hp<=0)killZ(z)} // daño continuo: siempre es fuego, frío o energía
 function killZ(z){
   if(z.hielo>0){splat(z.x,z.y,'#bfefff',22);sonar('hielo_rompe',1500,.2,'triangle',.05,.4)}
   g.zs.splice(g.zs.indexOf(z),1);
@@ -286,7 +291,7 @@ function aliado(z,dt){
       z.golpeT=(z.golpeT||0)-dt;
       if(z.golpeT<=0){
         z.golpeT=.5;
-        hurtZ(e,Math.max(6,z.d.dps*.8),Math.cos(a)*120,Math.sin(a)*120,true);
+        herir(e,Math.max(6,z.d.dps*.8),{tag:'golpe',kx:Math.cos(a)*120,ky:Math.sin(a)*120});
         const vuelta=(e.d.dps||0)*.45; // el enemigo le devuelve el golpe
         if(vuelta>0){z.hp-=vuelta;z.flash=.12;if(z.hp<=0){z.aliado=0;killZ(z)}}
       }
@@ -654,7 +659,7 @@ function pasoHacia(D,px,py,tx,ty){
 }
 function updateEnemigos(dt){
   const p=g.p,cinta=AJUSTES.cintaVelocidad;
-  for(const z of [...g.zs])if(z.burn>0){z.burn-=dt;quietHurt(z,10*dt)}
+  for(const z of [...g.zs])if(z.burn>0){z.burn-=dt;herir(z,10*dt,{tag:'fuego',continuo:true})}
   for(const z of [...g.zs]){
     if(!g.zs.includes(z))continue;
     z.flash=Math.max(0,z.flash-dt);
@@ -699,12 +704,12 @@ function updateEnemigos(dt){
   // zombies lanzados con telequinesis: golpean a otros y se estrellan contra las paredes
   for(const z of [...g.zs]){
     if(z.fly<=0||Math.hypot(z.kx,z.ky)<300)continue;
-    for(const o of [...g.zs])if(o!==z&&!z.hits.has(o)&&Math.hypot(o.x-z.x,o.y-z.y)<o.r+z.r+4){z.hits.add(o);hurtZ(o,30,z.kx*.5,z.ky*.5);hurtZ(z,10,0,0)}
+    for(const o of [...g.zs])if(o!==z&&!z.hits.has(o)&&Math.hypot(o.x-z.x,o.y-z.y)<o.r+z.r+4){z.hits.add(o);herir(o,30,{kx:z.kx*.5,ky:z.ky*.5});herir(z,10)}
   }
   for(const z of [...g.zs]){
     if(z.d.vuela||z.bajo){z.x=Math.max(z.r,Math.min(W-z.r,z.x));z.y=Math.max(z.r,Math.min(H-z.r,z.y));continue} // vuela: no choca paredes ni te pega de cerca
     const ox=z.x,oy=z.y;pushOut(z,z.r);
-    if(z.fly>0&&Math.hypot(z.kx,z.ky)>300&&Math.abs(ox-z.x)+Math.abs(oy-z.y)>.5){z.fly=0;z.kx=z.ky=0;g.shake=.15;hurtZ(z,35,0,0);continue}
+    if(z.fly>0&&Math.hypot(z.kx,z.ky)>300&&Math.abs(ox-z.x)+Math.abs(oy-z.y)>.5){z.fly=0;z.kx=z.ky=0;g.shake=.15;herir(z,35);continue}
     if(z.held||z.hielo>0||z.aturde>0)continue;
     const d=Math.hypot(z.x-p.x,z.y-p.y);
     if(d<z.r+p.r+3&&p.inv<=0&&!(z.aliado>0)&&!noTeVe(z)){
@@ -724,7 +729,7 @@ function updateEnemigos(dt){
       if(!zh&&!pared&&q.go<q.max)continue;
       g.eproj.splice(g.eproj.indexOf(q),1);
       if(q.k==='cohete'){explotaCohete(q.x-sx,q.y-sy,false);continue}
-      if(zh)hurtZ(zh,Math.max(q.dmg,6)*2*balistico(zh,q.k),q.vx*.1,q.vy*.1);
+      if(zh)herir(zh,Math.max(q.dmg,6)*2,{tag:tagTiro(q),kx:q.vx*.1,ky:q.vy*.1});
       splat(q.x-sx,q.y-sy,q.c,4);continue;
     }
     if(campo&&Math.hypot(q.x-p.x,q.y-p.y)<p.r+24){ // ¡rebota!

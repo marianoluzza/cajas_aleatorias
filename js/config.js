@@ -108,6 +108,9 @@ const PILDORA={
 // ---------- Zombies ----------
 // hp = vida, sp = velocidad, r = tamaño, dps = daño por segundo, pts = puntos
 // desde = oleada en la que empiezan a aparecer, peso = qué tan seguido aparecen
+// dano = por cuánto se multiplica cada tipo de daño (menos de 1 resiste, más de 1 sufre; lo que no figura vale 1). Los tipos:
+//   balistica (balas y perdigones), energia (pistola de energía, visor láser), fuego, hielo, electrico (rayos y electrostática), espuma (chorro del matafuegos),
+//   explosion, golpe (cuerpo a cuerpo) e impacto (objetos tirados, boomerang, shurikens, autos, zombies revoleados...)
 const ZT={
   comun:{name:'Zombie común',hp:30,sp:68,r:15,dps:14,pts:10,skin:'#7fb069',shirt:'#5a4a6b',desde:1,peso:10,
     desc:'Camina directo hacia vos, casi siempre en grupo.'},
@@ -117,7 +120,8 @@ const ZT={
     desc:'Rápido, y cuando está cerca pega un salto hacia vos.'},
   grandote:{name:'Zombie grandote',hp:130,sp:42,r:23,dps:26,pts:40,skin:'#5c8a4a',shirt:'#3a3f2e',desde:3,peso:2,
     desc:'Lento pero aguanta muchísimo y pega fuerte.'},
-  swat:{name:'Zombie SWAT',hp:70,sp:55,r:17,dps:16,pts:30,skin:'#7fb069',shirt:'#1d2b44',desde:3,peso:3,blindado:.5,
+  swat:{name:'Zombie SWAT',hp:70,sp:55,r:17,dps:16,pts:30,skin:'#7fb069',shirt:'#1d2b44',desde:3,peso:3,empuje:.3, // empuje = cuánto lo mueve lo que no es golpe
+    dano:{balistica:.5,energia:.5,explosion:.5,impacto:.5,fuego:.5,hielo:.5,electrico:.5,espuma:.5},
     desc:'Casco, escudo y chaleco: balas, rayos y explosiones le hacen la mitad. Los golpes cuerpo a cuerpo le hacen todo.'},
   evolucionado:{name:'Zombie evolucionado',hp:60,sp:75,r:16,dps:12,pts:50,skin:'#9b7fd1',shirt:'#3b2a5c',desde:4,peso:2,
     desc:'Roba cajas y usa de verdad lo que le toca: pistola, escopeta, láser, lanzallamas, katana, minas, auto, telequinesis... Cuando lo gasta, va por otra caja. Si lo eliminás, suelta la caja.'},
@@ -125,8 +129,9 @@ const ZT={
     desc:'Casco, hombreras, el balón bajo un brazo y el otro adelante. Va un poco más rápido que el común y cada tanto te tira el balón, que te empuja. Después lo va a buscar: ¡aprovechá!'},
   cuervo:{name:'Cuervo',hp:14,sp:170,r:12,dps:0,pts:20,skin:'#23252d',shirt:'#17181d',desde:4,peso:3,vuela:true,chispas:'#2b2d36',
     desc:'Vuela en círculos alrededor tuyo por encima de todo. Grazna, se queda un instante quieto y se tira en picada a donde estabas: corréte y pegale cuando pasa. Tiene muy poca vida.'},
-  // balistica y elemental = por cuánto se multiplica ese daño (menos de 1 resiste, más de 1 sufre)
-  viscosidad:{name:'Viscosidad',hp:90,sp:46,r:19,dps:14,pts:40,skin:'#de9c30',shirt:'#6b4312',desde:5,peso:2,balistica:.35,elemental:1.8,chispas:'#c98a2b',
+  // enfria = cuánto más rápido se congela, alBalazo = cartelito cuando le pega una bala
+  viscosidad:{name:'Viscosidad',hp:90,sp:46,r:19,dps:14,pts:40,skin:'#de9c30',shirt:'#6b4312',desde:5,peso:2,enfria:1.8,alBalazo:'¡blup!',chispas:'#c98a2b',
+    dano:{balistica:.35,fuego:1.8,hielo:1.8,electrico:1.8,energia:1.8,espuma:1.8},
     desc:'Un moco de combustible. Las balas se le hunden y casi no le hacen nada, pero el fuego, el hielo, los rayos y la energía le hacen mucho más. Escupe baba que te frena y se come a los zombies lastimados para crecer. Al morir deja un charco de combustible: ¡prendelo!'},
   // refuerzo = no salen en las oleadas: los pone El Gusano Gigante
   gusanito:{name:'Gusano mutante',hp:18,sp:105,r:11,dps:8,pts:10,skin:'#d98c95',shirt:'#a8505e',desde:25,peso:0,refuerzo:true,de:'El Gusano Gigante',
