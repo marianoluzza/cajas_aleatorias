@@ -1,7 +1,7 @@
 # Cajas Aleatorias
 
 Juego de acción top-down: sobreviví a oleadas de zombies en varios mapas usando lo que te toque en las cajas sorpresa.
-La idea completa está en [gdd_juego_de_cajas_aleatorias.md](gdd_juego_de_cajas_aleatorias.md).
+La idea original está en [gdd_juego_de_cajas_aleatorias.md](gdd_juego_de_cajas_aleatorias.md). Hecho con ayuda de IA.
 
 ## Jugar
 
@@ -91,6 +91,10 @@ Nombres: jefes `carnicero`, `reina`, `brujo`, `helicoptero`, `super`, `gusano`, 
 - `npm run probar -- --fotos`: además guarda capturas en `pruebas/fotos/`.
 
 Los casos están en `pruebas/casos/`. Hace falta Node 22 o más nuevo.
+
+## Créditos
+
+Los dibujos están hechos con código. El origen y la licencia de cada sonido están en [assets/sonidos/CREDITOS.md](assets/sonidos/CREDITOS.md).
 
 ## Ideas para seguir
 

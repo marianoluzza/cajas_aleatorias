@@ -1,12 +1,12 @@
 # GDD: Juego de Cajas Aleatorias (Título tentativo)
 
-* **Hub / Plataforma familiar:** **Mi Arcade** (PC — uso familiar).
-* **Autor:** Proyecto familiar con ayuda de IA.
+* **Plataforma:** PC.
+* **Desarrollo:** Hecho con ayuda de IA.
 
 ---
 
 ## 1. Idea General y Cámara
-* **Plataforma:** PC (Teclado y Mouse), dentro de **Mi Arcade**.
+* **Controles:** Teclado y Mouse.
 * **Vista / Cámara:** **2D vista desde arriba (*Top-Down*)**, estilo clásico juego de tanques, permitiendo ver toda la arena alrededor del jugador y apuntar en 360 grados con el mouse.
 * **Género:** Acción / Supervivencia por oleadas / Humor absurdo.
 * **Resumen:** Juego para PC donde te enfrentás a **zombies** mientras aparecen cajas sorpresa por el mapa. Al recogerlas, obtenés armas y objetos totalmente aleatorios que mezclan armas reales, súper poderes y cosas cotidianas de la vida real usadas de forma absurda.
@@ -20,7 +20,7 @@
 * **Golpear / Usar arma o poder:** `Clic izquierdo`.
 * **Recoger caja:** Tecla `E`.
 * **Lanzar / Soltar objeto:** Tecla `F`.
-* **Pausar:** Tecla `P` *(regla estándar de **Mi Arcade** para todos los juegos familiares)*.
+* **Pausar:** Tecla `P`.
 * **Barra rápida (*Hotbar* de 10 espacios):**
   * Se selecciona con los números **`1` al `9`** y el **`0`** (que corresponde al espacio **10**).
   * Cada caja recogida ocupa el primer espacio disponible en la barra. Si los 10 espacios están llenos, hay que usar o lanzar (`F`) un objeto para hacer lugar.
