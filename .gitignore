@@ -9,3 +9,6 @@ recursos/
 
 # Pruebas de arte conceptual, el juego no las usa (los gráficos van en assets/img/)
 /arte/
+
+# Capturas de npm run probar -- --fotos
+/pruebas/fotos/

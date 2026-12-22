@@ -4,7 +4,8 @@
   "description": "Juego de cajas aleatorias y zombies (Phaser 4)",
   "main": "servidor.js",
   "scripts": {
-    "start": "node servidor.js"
+    "start": "node servidor.js",
+    "probar": "node pruebas/correr.js"
   },
   "type": "commonjs",
   "dependencies": {

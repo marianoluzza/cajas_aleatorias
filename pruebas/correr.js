@@ -1,0 +1,72 @@
+// Pruebas automáticas: abre el juego en Chrome sin ventana y corre los casos de pruebas/casos/.
+//   npm run probar                       todo (medio minuto)
+//   npm run probar -- fuego              solo los casos con "fuego" en el nombre
+//   npm run probar -- --semilla=7        las mismas pruebas con otro azar
+//   npm run probar -- --fotos            además guarda capturas en pruebas/fotos/
+// Si Chrome está en otro lado: poné la ruta en la variable de entorno CHROME.
+const {spawn}=require('child_process'),fs=require('fs'),os=require('os'),path=require('path');
+const args=process.argv.slice(2),FOTOS=args.includes('--fotos'),SEMILLA=+(args.find(a=>a.startsWith('--semilla='))||'').split('=')[1]||1,FILTRO=args.find(a=>!a.startsWith('--'))||'';
+// Un Chrome por grupo, a la vez. En 'enemigos' no va ?sinzombies porque prueba qué sale en las oleadas.
+const GRUPOS=[{casos:['armas','poderes'],url:'?mapa=barrio&sinzombies'},{casos:['enemigos'],url:'?mapa=barrio'}];
+const PUERTO=20000+process.pid%20000,CARPETA_FOTOS=path.join(__dirname,'fotos');
+const CHROME=[process.env.CHROME,'C:/Program Files/Google/Chrome/Application/chrome.exe','C:/Program Files (x86)/Google/Chrome/Application/chrome.exe',path.join(os.homedir(),'AppData/Local/Google/Chrome/Application/chrome.exe'),
+  '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome','/usr/bin/google-chrome','/usr/bin/chromium'].find(r=>r&&fs.existsSync(r));
+if(!CHROME){console.log('No encontré Chrome. Poné la ruta en la variable de entorno CHROME.');process.exit(2)}
+const dormir=ms=>new Promise(r=>setTimeout(r,ms)),leer=f=>fs.readFileSync(path.join(__dirname,f),'utf8');
+const servidor=spawn(process.execPath,['servidor.js'],{cwd:path.join(__dirname,'..'),env:{...process.env,PORT:PUERTO,NO_ABRIR:'1'},stdio:'ignore'});
+const abiertos=[];
+async function terminar(codigo){
+  servidor.kill();
+  for(const c of abiertos)c.proceso.kill();
+  await dormir(400);
+  for(const c of abiertos)try{fs.rmSync(c.perfil,{recursive:true,force:true,maxRetries:5,retryDelay:200})}catch(e){} // si Chrome todavía lo tiene tomado, queda en la carpeta temporal
+  process.exit(codigo);
+}
+setTimeout(()=>{console.log('TIEMPO AGOTADO: el juego no arrancó o un caso quedó trabado');terminar(2)},120000);
+
+async function abrir(url){
+  const perfil=fs.mkdtempSync(path.join(os.tmpdir(),'cajas-pruebas-'));
+  const proceso=spawn(CHROME,['--headless=new','--remote-debugging-port=0','--user-data-dir='+perfil,'--no-first-run','--mute-audio','--window-size=1280,860','--use-angle=swiftshader','--enable-unsafe-swiftshader','about:blank'],{stdio:'ignore'});
+  abiertos.push({proceso,perfil});
+  let hoja;
+  for(let i=0;i<150&&!hoja;i++){await dormir(200);try{const pt=fs.readFileSync(path.join(perfil,'DevToolsActivePort'),'utf8').split('\n')[0];hoja=(await(await fetch(`http://127.0.0.1:${pt}/json`)).json()).find(x=>x.type==='page')}catch(e){}}
+  if(!hoja)throw Error('Chrome no respondió');
+  const ws=new WebSocket(hoja.webSocketDebuggerUrl),esperando={},errores=new Set();let id=0;
+  await new Promise(r=>ws.onopen=r);
+  ws.onmessage=m=>{
+    const d=JSON.parse(m.data);if(d.id)esperando[d.id]?.(d);
+    if(d.method==='Runtime.exceptionThrown')errores.add(d.params.exceptionDetails.exception?.description||d.params.exceptionDetails.text);
+    if(d.method==='Runtime.consoleAPICalled'&&['error','info','warning'].includes(d.params.type))errores.add('consola: '+d.params.args.map(a=>a.value).join(' ').slice(0,200));
+  };
+  const cdp=(method,params={})=>new Promise(r=>{esperando[++id]=r;ws.send(JSON.stringify({id,method,params}))});
+  const ev=async e=>{const r=(await cdp('Runtime.evaluate',{expression:e,returnByValue:true,awaitPromise:true})).result;if(r.exceptionDetails)throw Error(r.exceptionDetails.exception?.description||r.exceptionDetails.text);return r.result.value};
+  await cdp('Runtime.enable');await cdp('Page.enable');await cdp('Page.navigate',{url});
+  let listo=false;
+  for(let i=0;i<200&&!listo;i++){await dormir(200);try{listo=await ev("typeof g!=='undefined'&&!!g&&g.state==='play'")}catch(e){}}
+  if(!listo)throw Error('El juego no arrancó. '+[...errores].join('\n'));
+  return{cdp,ev,errores};
+}
+async function grupo(G){
+  const {cdp,ev,errores}=await abrir(`http://localhost:${PUERTO}/${G.url}`);let bien=0,mal=0;
+  await ev(`escena.game.loop.sleep();window.SEMILLA=${SEMILLA};1`); // sin dibujar mientras prueba: mucho más rápido
+  await ev(leer('ayudantes.js')+';1');
+  for(const archivo of G.casos){
+    await ev(leer(`casos/${archivo}.js`)+';1');
+    for(const k of (await ev('Object.keys(CASOS)')).filter(k=>k.includes(FILTRO))){
+      let r;try{r=await ev(`correr(${JSON.stringify(k)})`)}catch(e){r={ok:false,error:e.message}}
+      if(r.ok)bien++;else mal++;
+      if(!r.ok||FILTRO)console.log(r.ok?'OK ':'MAL',archivo+'/'+k,JSON.stringify(r));
+    }
+    if(!FOTOS)continue;
+    fs.mkdirSync(CARPETA_FOTOS,{recursive:true});await ev('escena.game.loop.wake();1');
+    for(const k of await ev('Object.keys(FOTOS)')){await ev(`foto(${JSON.stringify(k)})`);await dormir(350);const f=await cdp('Page.captureScreenshot',{format:'png'});fs.writeFileSync(path.join(CARPETA_FOTOS,k+'.png'),Buffer.from(f.result.data,'base64'))}
+    await ev('escena.game.loop.sleep();1');
+  }
+  for(const e of errores)console.log('ERROR en la página:',e);
+  return{bien,mal:mal+errores.size};
+}
+Promise.all(GRUPOS.map(grupo)).then(rs=>{
+  const bien=rs.reduce((n,r)=>n+r.bien,0),mal=rs.reduce((n,r)=>n+r.mal,0);
+  console.log(`${bien} bien, ${mal} mal (semilla ${SEMILLA}, ${Math.round(performance.now()/1000)} s)`);
+  terminar(mal||!bien?1:0);
+}).catch(e=>{console.log('FALLO:',e.message);terminar(2)});

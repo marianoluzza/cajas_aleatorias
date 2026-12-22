@@ -80,8 +80,20 @@ Nombres: jefes `carnicero`, `reina`, `brujo`, `helicoptero`, `super`, `gusano`, 
 - `servidor.js`: servidor local mínimo que usa `Jugar.bat`.
 - `js/interfaz.js`: menú, pausa, ayuda, barra rápida, teclado y mouse.
 - `js/debug.js`: modo prueba (parámetros en la dirección, ver arriba).
+- `pruebas/`: pruebas automáticas (ver abajo).
+
+## Pruebas automáticas
+
+`npm run probar` abre el juego en un Chrome sin ventana, prueba armas, powerups y enemigos, y juega partidas simuladas en cada mapa. Tarda unos 20 segundos. Conviene correrlo después de cada cambio.
+
+- `npm run probar -- fuego`: solo los casos con "fuego" en el nombre, con el detalle.
+- `npm run probar -- --semilla=7`: lo mismo con otro azar.
+- `npm run probar -- --fotos`: además guarda capturas en `pruebas/fotos/`.
+
+Los casos están en `pruebas/casos/`. Hace falta Node 22 o más nuevo.
 
 ## Ideas para seguir
 
 - Sprites y sonidos propios
 - Más mapas, zombies y jefes
+- Ordenar el código con tags de daño: ver `PLAN_REFACTOR.md`
