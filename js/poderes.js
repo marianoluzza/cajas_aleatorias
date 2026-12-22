@@ -35,7 +35,7 @@ function caeRayo(c){
   splat(c.x,c.y,'#e8f6ff',12);decal('hollin',c.x,c.y,c.r*.5,14);
   for(const z of [...g.zs]){
     const dx=z.x-c.x,dy=z.y-c.y,d=Math.hypot(dx,dy);if(d>c.r+z.r)continue;
-    hurtZ(z,AJUSTES.rayoDanio,dx/(d||1)*160,dy/(d||1)*160);
+    hurtZ(z,AJUSTES.rayoDanio*elemento(z),dx/(d||1)*160,dy/(d||1)*160);
     if(g.zs.includes(z)&&!z.boss&&!z.parte&&!z.bajo&&!(z.aliado>0)){cortarAtaque(z);z.aturde=.7} // quedan tarados un ratito
   }
   const p=g.p;if(Math.hypot(p.x-c.x,p.y-c.y)<c.r+p.r*.5)damagePlayer(AJUSTES.rayoTeDuele);
@@ -80,7 +80,7 @@ function updatePildora(dt){
       p.chispaT=.3;
       const cerca=g.zs.filter(z=>!z.bajo&&!z.held&&!(z.aliado>0)&&Math.hypot(z.x-p.x,z.y-p.y)<AJUSTES.electroRadio+z.r)
         .sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y)).slice(0,5);
-      for(const z of cerca){g.fx.push({k:'chispa',x0:p.x,y0:p.y,x1:z.x,y1:z.y,t:.16});hurtZ(z,AJUSTES.electroDanio*.3,0,0)}
+      for(const z of cerca){g.fx.push({k:'chispa',x0:p.x,y0:p.y,x1:z.x,y1:z.y,t:.16});hurtZ(z,AJUSTES.electroDanio*.3*elemento(z),0,0)}
     }
   }
   if(ef.oleo>0&&p.mov){

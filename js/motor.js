@@ -119,7 +119,7 @@ function newGame(){
      puT:R(...AJUSTES.powerupCada)*.6,bar:Array(10).fill(null),uses:Array(10).fill(0),sel:0,
      wave:0,toSpawn:0,spawnT:0,boxT:3,between:null,score:0,boss:null,bossPending:false,
      state:'play',paused:false,flowT:0,mx:s.x+100,my:s.y,down:false,dirty:true,tk:null,beam:null,
-     heli:null,heliT:R(8,14),shake:0,clones:[],clima:{tormenta:0,meteoritos:0},climaT:{},caidas:[],relampago:0};
+     heli:null,heliT:R(8,14),shake:0,clones:[],clima:{tormenta:0,meteoritos:0},climaT:{},caidas:[],relampago:0,reloj:0};
   for(let i=0;i<2;i++)g.boxes.push(newBox(freeSpot(120,320,22)));
   flow();
 }
@@ -136,7 +136,7 @@ function decal(k,x,y,r,max){
 
 /* ---------- actualizar ---------- */
 function update(dt){
-  const p=g.p;
+  const p=g.p;g.reloj+=dt;
   p.cd=Math.max(0,p.cd-dt);p.inv=Math.max(0,p.inv-dt);p.hurt=Math.max(0,p.hurt-dt);p.swing=Math.max(0,p.swing-dt);p.lento=Math.max(0,(p.lento||0)-dt);
   g.shake=Math.max(0,g.shake-dt);
   for(const [k,msg] of [['suit','Se terminó el Traje de superhéroe'],['radar','Al radar se le acabó la batería'],['clari','Se terminó la clarividencia'],['speed','Se terminó la velocidad extra'],['jet','Se acabó el combustible del jetpack']])

@@ -33,6 +33,13 @@ function explode(x,y,rad,dmg,o={}){
   prenderCerca(x,y,rad*.8,o.zombies===false); // el combustible derramado se prende
 }
 
+// ¿El chorro (fuego o espuma) que sale de 'o' llega a (x,y), o hay una pared en el medio? r = tamaño del blanco: alcanza con que asome un costado
+function chorroLlega(o,x,y,r=0){
+  if(hitsObs(o.x,o.y,2)||lineFree(o.x,o.y,x,y))return true; // volando arriba de algo pasa por encima
+  if(!r)return false;
+  const a=Math.atan2(y-o.y,x-o.x)+Math.PI/2,c=Math.cos(a)*r*.7,s=Math.sin(a)*r*.7;
+  return lineFree(o.x,o.y,x+c,y+s)||lineFree(o.x,o.y,x-c,y-s);
+}
 // Lanzallamas: cono de fuego mientras mantenés el clic (deja hollín en el piso)
 function flames(dt){
   const p=g.p;
@@ -40,10 +47,10 @@ function flames(dt){
   for(const z of [...g.zs]){
     const dx=z.x-p.x,dy=z.y-p.y,d=Math.hypot(dx,dy);if(d>190+z.r)continue;
     let da=Math.atan2(dy,dx)-p.ang;da=Math.atan2(Math.sin(da),Math.cos(da));
-    if(Math.abs(da)<.45){z.burn=2;z.flash=.05;quietHurt(z,45*dt)}
+    if(Math.abs(da)<.45&&chorroLlega(p,z.x,z.y,z.r)){z.burn=2;z.flash=.05;quietHurt(z,45*dt)}
   }
-  for(const t of [45,100,155])prenderCerca(p.x+Math.cos(p.ang)*t,p.y+Math.sin(p.ang)*t,12+t*.18);
-  if(Math.random()<dt*10){const t=R(80,180),a=p.ang+R(-.3,.3);decal('hollin',p.x+Math.cos(a)*t,p.y+Math.sin(a)*t,R(12,22),8)}
+  for(const t of [45,100,155]){const x=p.x+Math.cos(p.ang)*t,y=p.y+Math.sin(p.ang)*t;if(!chorroLlega(p,x,y))break;prenderCerca(x,y,12+t*.18)}
+  if(Math.random()<dt*10){const t=R(80,180),a=p.ang+R(-.3,.3),x=p.x+Math.cos(a)*t,y=p.y+Math.sin(a)*t;if(chorroLlega(p,x,y))decal('hollin',x,y,R(12,22),8)}
   g.flameSnd=(g.flameSnd||0)-dt;if(g.flameSnd<=0){g.flameSnd=.09;sonar('fuego',R(90,140),.1,'sawtooth',.03,.6)}
   spendUse(g.sel,dt);
 }
@@ -377,11 +384,11 @@ function updateArmas(dt){
       continue;
     }
     if(q.pierce){ // rayito de energía: le pega una vez a cada zombie y sigue de largo
-      for(const z of [...g.zs])if(!q.pierce.has(z)&&Math.hypot(z.x-q.x,z.y-q.y)<z.r+8){q.pierce.add(z);hurtZ(z,q.dmg,q.vx*.15,q.vy*.15);splat(q.x,q.y,'#5ce1e6',3)}
+      for(const z of [...g.zs])if(!q.pierce.has(z)&&Math.hypot(z.x-q.x,z.y-q.y)<z.r+8){q.pierce.add(z);hurtZ(z,q.dmg*elemento(z),q.vx*.15,q.vy*.15);splat(q.x,q.y,'#5ce1e6',3)}
       if(gone){g.proj.splice(g.proj.indexOf(q),1);if(wall)splat(q.x-sx,q.y-sy,'#5ce1e6',4)}
       continue;
     }
-    if(!gone)for(const z of g.zs)if(Math.hypot(z.x-q.x,z.y-q.y)<z.r+8){const kb=q.spin===0?.12:.4;hurtZ(z,q.dmg,q.vx*kb,q.vy*kb);gone=true;break}
+    if(!gone)for(const z of g.zs)if(Math.hypot(z.x-q.x,z.y-q.y)<z.r+8){const kb=q.spin===0?.12:.4;hurtZ(z,q.dmg*balistico(z,q.k),q.vx*kb,q.vy*kb);gone=true;break}
     if(gone){g.proj.splice(g.proj.indexOf(q),1);if(q.k==='zanahoria')splat(q.x,q.y,'#ff8c1a',6);else if(q.k==='banana')splat(q.x,q.y,'#ffe066',6);else if(q.spin===0&&wall)splat(q.x-sx,q.y-sy,'#ffe066',3)}
   }
   // auto

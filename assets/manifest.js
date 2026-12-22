@@ -71,6 +71,9 @@ const ASSETS={
     boomerang_atrapa:{archivos:['assets/sonidos/impactSoft_medium_000.ogg'],vol:.6},
     gancho:{archivos:['assets/sonidos/gancho_v2.ogg'],vol:.6},
     shuriken:{archivos:['assets/sonidos/knifeSlice2.ogg'],vol:.5},
+    cuervo:{archivos:['assets/sonidos/cuervo_1.ogg','assets/sonidos/cuervo_2.ogg','assets/sonidos/cuervo_3.ogg'],vol:.45}, // graznido antes de la picada
+    viscosa:{archivos:['assets/sonidos/viscosa_v1.ogg'],vol:.6}, // la viscosidad se come a un zombie
+    balon:{archivos:['assets/sonidos/balon_v3.ogg'],vol:.6}, // el rugbier tira el balón
     lluvia:{archivos:['assets/sonidos/lluvia_v1.ogg'],vol:.35}, // en bucle durante la tormenta
     trueno:{archivos:['assets/sonidos/trueno_v1.ogg','assets/sonidos/trueno_v2.ogg','assets/sonidos/trueno_v3.ogg'],vol:.65}, // rayo que cae
     meteorito:{archivos:['assets/sonidos/meteorito_v2.ogg'],vol:.45}, // el meteorito llegando; termina justo al caer

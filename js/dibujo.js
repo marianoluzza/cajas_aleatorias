@@ -250,6 +250,11 @@ function zombieSprite(c,z,x,y,ang,o={}){
   if(z.t==='gris_psiquico'||z.t==='gris_rayo'){gris(c,z,x,y,ang,fl,ss);return}
   if(z.t==='gusanito'){gusanito(c,z,x,y,ang,fl,ss);return}
   if(z.t==='huevo'){huevoGusano(c,r,x,y,fl,ss);return}
+  if(z.t==='rugbier'||z.t==='viscosidad'||z.t==='cuervo'){ // bestias.js
+    c.save();c.translate(x,y-lift);c.rotate(ang);
+    if(z.t==='rugbier')rugbierSprite(c,z,r,fl);else if(z.t==='cuervo')cuervoSprite(c,r);else viscosidadSprite(c,r);
+    c.restore();return;
+  }
   if(z.boss&&d.id==='brujo'&&z.rage){c.fillStyle='#ff3b3b33';circ(c,x,y-lift,r*1.7)}
   if(z.boss&&d.id==='carnicero'&&z.state==='carga'){c.strokeStyle='#ff3b3b';c.lineWidth=4;c.beginPath();c.arc(x,y,r+10+Math.sin(performance.now()/40)*4,0,7);c.stroke()}
   person(c,x,y,ang,shirt,skin,r,ph,'zombie',null,lift,!ss);

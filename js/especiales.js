@@ -43,7 +43,7 @@ function updateCebos(dt){
   }
 }
 // Interrumpe lo que esté haciendo un zombie (rayo, llamarada, salto, agarre...)
-function cortarAtaque(z){z.rayo=null;z.tk=0;z.llama=0;z.leap=0;z.hipno=0;z.huye=0;z.gancho=0;z.helada=0;z.soplo=0;if(z.item==='minigun')z.giro=0}
+function cortarAtaque(z){z.rayo=null;z.tk=0;z.llama=0;z.leap=0;z.hipno=0;z.huye=0;z.gancho=0;z.helada=0;z.soplo=0;z.tira=0;if(z.t==='cuervo'&&z.estado){z.estado='vuela';z.cd=2}if(z.item==='minigun')z.giro=0}
 
 /* ---------- bidón de combustible: charcos que se prenden fuego ---------- */
 function derramar(x,y,r,crece=0){
@@ -105,7 +105,7 @@ function chorroHielo(dt){
 function enfriar(z,n){
   if(z.parte)return;
   z.burn=0;z.frioT=1.2;
-  z.frio=Math.min(z.boss?.7:1,(z.frio||0)+n*Math.min(1.3,15/z.r));
+  z.frio=Math.min(z.boss?.7:1,(z.frio||0)+n*elemento(z)*Math.min(1.3,15/z.r));
   if(z.frio>=1&&!(z.hielo>0)){
     z.hielo=AJUSTES.hieloSegundos;cortarAtaque(z);
     g.fx.push({k:'poof',x:z.x,y:z.y,t:.4,c:'#bfefff'});g.fx.push({k:'txt',x:z.x,y:z.y-28,t:.9,s:'¡congelado!',c:'#bfefff'});sonar('congelado',1800,.2,'triangle',.04,.5);
@@ -268,11 +268,11 @@ function espuma(x,y,a,n){for(let i=0;i<n;i++){const b=a+R(-.26,.26),v=R(360,560)
 function chorroEspuma(dt){
   const p=g.p,c=Math.cos(p.ang),s=Math.sin(p.ang);
   espuma(p.x,p.y,p.ang,2);
-  for(const t of [45,105,165])apagar(p.x+c*t,p.y+s*t,20+t*.2,110*dt);
+  for(const t of [45,105,165]){if(!chorroLlega(p,p.x+c*t,p.y+s*t))break;apagar(p.x+c*t,p.y+s*t,20+t*.2,110*dt)}
   for(const z of [...g.zs]){
     const dx=z.x-p.x,dy=z.y-p.y,d=Math.hypot(dx,dy);if(d>195+z.r||z.bajo||z.aliado>0)continue;
     let da=Math.atan2(dy,dx)-p.ang;da=Math.atan2(Math.sin(da),Math.cos(da));
-    if(Math.abs(da)<.42||d<p.r+z.r+4){z.burn=0;z.lento=2.5;z.kx+=c*220*dt;z.ky+=s*220*dt;quietHurt(z,AJUSTES.matafuegosDanio*dt)}
+    if((Math.abs(da)<.42||d<p.r+z.r+4)&&chorroLlega(p,z.x,z.y,z.r)){z.burn=0;z.lento=2.5;z.kx+=c*220*dt;z.ky+=s*220*dt;quietHurt(z,AJUSTES.matafuegosDanio*dt)}
   }
   suenaChorro('matafuegos',dt,R(2000,3000),.08,'sawtooth',.012,.8);spendUse(g.sel,dt);
 }

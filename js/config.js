@@ -121,6 +121,13 @@ const ZT={
     desc:'Casco, escudo y chaleco: balas, rayos y explosiones le hacen la mitad. Los golpes cuerpo a cuerpo le hacen todo.'},
   evolucionado:{name:'Zombie evolucionado',hp:60,sp:75,r:16,dps:12,pts:50,skin:'#9b7fd1',shirt:'#3b2a5c',desde:4,peso:2,
     desc:'Roba cajas y usa de verdad lo que le toca: pistola, escopeta, láser, lanzallamas, katana, minas, auto, telequinesis... Cuando lo gasta, va por otra caja. Si lo eliminás, suelta la caja.'},
+  rugbier:{name:'Zombie rugbier',hp:48,sp:84,r:16,dps:16,pts:25,skin:'#7fb069',shirt:'#8c1f2c',desde:3,peso:3,
+    desc:'Casco, hombreras, el balón bajo un brazo y el otro adelante. Va un poco más rápido que el común y cada tanto te tira el balón, que te empuja. Después lo va a buscar: ¡aprovechá!'},
+  cuervo:{name:'Cuervo',hp:14,sp:170,r:12,dps:0,pts:20,skin:'#23252d',shirt:'#17181d',desde:4,peso:3,vuela:true,chispas:'#2b2d36',
+    desc:'Vuela en círculos alrededor tuyo por encima de todo. Grazna, se queda un instante quieto y se tira en picada a donde estabas: corréte y pegale cuando pasa. Tiene muy poca vida.'},
+  // balistica y elemental = por cuánto se multiplica ese daño (menos de 1 resiste, más de 1 sufre)
+  viscosidad:{name:'Viscosidad',hp:90,sp:46,r:19,dps:14,pts:40,skin:'#de9c30',shirt:'#6b4312',desde:5,peso:2,balistica:.35,elemental:1.8,chispas:'#c98a2b',
+    desc:'Un moco de combustible. Las balas se le hunden y casi no le hacen nada, pero el fuego, el hielo, los rayos y la energía le hacen mucho más. Escupe baba que te frena y se come a los zombies lastimados para crecer. Al morir deja un charco de combustible: ¡prendelo!'},
   // refuerzo = no salen en las oleadas: los pone El Gusano Gigante
   gusanito:{name:'Gusano mutante',hp:18,sp:105,r:11,dps:8,pts:10,skin:'#d98c95',shirt:'#a8505e',desde:25,peso:0,refuerzo:true,de:'El Gusano Gigante',
     desc:'Sale de los huevos del Gusano Gigante. Chiquito y rápido, viene en grupo. Si rompés los huevos antes, no nacen.'},
@@ -175,6 +182,9 @@ const AJUSTES={
   meteoritosSegundos:20, meteoritoCada:[1.2,2], meteoritoAviso:1.7, meteoritoRadio:110, meteoritoDanio:130, meteoritoTeDuele:20,
   regeneracionVida:2, gigantismoTalla:1.5, gigantismoDanio:2.5, gigantismoAlcance:1.4, electroRadio:125, electroDanio:40, // píldora: vida y daño por segundo
   transparenciaSegundos:1, transparenciaCada:3, // desaparecés 1 segundo de cada 3
+  balonCada:[3.5,6], balonVelocidad:430, balonDanio:12, // el balón del rugbier
+  cuervoAviso:.55, cuervoPicada:520, cuervoDanio:11,
+  babaDanio:7, viscosaHerido:.75, viscosaHuele:420, viscosaMaximo:6, viscosaVida:35, viscosaCrece:3, // viscosidad: con cuánta vida (o menos) se come a un zombie, desde dónde lo huele, cuántos como mucho, y la vida y el tamaño que gana con cada uno
   granadaDanio:90, minaDanio:110, ataqueDanio:75,
   c4Danio:220, c4Radio:170,  // la explosión del C4 (también te lastima si estás cerca)
   coheteDanio:70, fuegoSegundos:4, // cohetes del Flashazo y cuánto dura el fuego que dejan

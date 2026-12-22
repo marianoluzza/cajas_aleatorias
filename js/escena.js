@@ -16,6 +16,8 @@ function texturaProvisoria(sc,key,w,h,paint,res=2){
 function crearTexturas(sc){
   for(const k of [...Object.keys(ITEMS),...Object.keys(POWERUPS),...Object.keys(PILDORA),'caja'])texturaProvisoria(sc,'it_'+k,48,48,c=>icon(c,k,44));
   for(const [t,d] of Object.entries(ZT))texturaProvisoria(sc,'z_'+t,d.r*5,d.r*5,c=>zombieSprite(c,{t,d,r:d.r},0,0,0,{preview:true,sinSombra:true}));
+  {const d=ZT.rugbier;texturaProvisoria(sc,'z_rugbier_sin',d.r*5,d.r*5,c=>zombieSprite(c,{t:'rugbier',d,r:d.r,sinBalon:true},0,0,0,{preview:true,sinSombra:true}))}
+  texturaProvisoria(sc,'it_balon',48,48,c=>balonRugby(c,0,0,0,22));
   for(const d of JEFES)texturaProvisoria(sc,'jefe_'+d.id,d.r*5,d.r*5,c=>zombieSprite(c,{t:'jefe',boss:true,d,r:d.r},0,0,0,{preview:true,sinSombra:true}));
   texturaProvisoria(sc,'z_brazo',110,110,c=>brazoGusano(c,BRAZO_GUSANO.r));
   for(const d of JEFES)if(d.id==='helicoptero')texturaProvisoria(sc,'rotor_jefe',d.r*4.4,d.r*4.4,c=>rotorJefe(c,d.r*2.2));
@@ -235,9 +237,9 @@ function render(sc,dt){
   }
   // zombies y jefes
   for(const z of g.zs){
-    const key=z.boss?'jefe_'+z.d.id:'z_'+z.t,lift=z.held?14:0,vuela=z.d.vuela;
+    const key=z.boss?'jefe_'+z.d.id:'z_'+z.t+(z.t==='rugbier'&&(z.balon==='vuela'||z.balon==='piso')?'_sin':''),lift=z.held?14:0,vuela=z.d.vuela;
     if(vuela){ // sombra lejos en el piso, aspas girando y la soga cuando baja SWAT
-      const sh=spr('zsombra',z,key,9);sh.setPosition(z.x+40,z.y+60).setRotation(z.ang).setAlpha(.3);tam(sh,key,.9);tinte(sh,0x000000,true);
+      const sh=spr('zsombra',z,key,9);const al=z.boss?1:.15+(z.alto??1)*.45;sh.setPosition(z.x+40*al,z.y+60*al).setRotation(z.ang).setAlpha(.3);tam(sh,key,.9);if(z.t==='cuervo')sh.scaleY*=aleteo(z,now);tinte(sh,0x000000,true);
       if(z.d.id==='helicoptero'){const ro=spr('zrotor',z,'rotor_jefe',17.1);ro.setPosition(z.x,z.y).setRotation(now*28);tam(ro,'rotor_jefe')}
       if(z.apunta>0){ // mira láser de la ametralladora: titila cada vez más rápido y al final queda fija
         const c=Math.cos(z.aa),sn=Math.sin(z.aa);let L=z.r+50;while(L<700&&!hitsObs(z.x+c*L,z.y+sn*L,2))L+=8;
@@ -252,7 +254,8 @@ function render(sc,dt){
     }
     const s=spr('z',z,key,vuela?17:z.held?16:10);
     s.setPosition(z.x,z.y-lift).setRotation(z.held?z.ang+Math.sin(now*11)*.6:z.giro>0?z.ang+(.8-z.giro)*16:z.ang); // gira al resbalarse con una cáscara
-    tam(s,key,1+(lift?.08:0)+Math.sin(z.ph||0)*.03);
+    tam(s,key,(1+(lift?.08:0)+Math.sin(z.ph||0)*.03)*(z.t==='viscosidad'?z.r/ZT.viscosidad.r:1));
+    dibujarBestia(z,s,now,p);
     tinte(s,z.flash>0?0xffffff:(z.aliado>0?0x9fe3ff:z.hielo>0?0x8fd8ff:z.frio>.15?0xbfe6ff:z.boss&&z.rage?0xff9090:null),z.flash>0);
     dibujarFrio(z,lift,now);
     if(z.aliado>0&&(z.aliado>4||Math.floor(now*6)%2)){ // espiral de hipnosis arriba de la cabeza y cuánto le queda
@@ -358,6 +361,7 @@ function render(sc,dt){
     const s=spr('proj',q,'it_'+q.k,12);s.setPosition(q.x,q.y).setRotation(q.rot);tam(s,'it_'+q.k,(TAM_PROJ[q.k]||22)/48);
   }
   for(const q of g.eproj){
+    if(q.k==='baba'){GL.fillStyle(0xc98a2b,.4).fillCircle(q.x-q.vx*.03,q.y-q.vy*.03,q.r*.7);GT.fillStyle(0x6b4312,1).fillCircle(q.x,q.y,q.r);GT.fillStyle(0xe8b04a,1).fillCircle(q.x,q.y,q.r*.75);GT.fillStyle(0xfff0c8,.9).fillCircle(q.x-q.r*.25,q.y-q.r*.25,q.r*.22);continue}
     if(q.tx!==undefined){const pul=.5+Math.sin(now*16)*.5;GM.lineStyle(2,0xff3b3b,.5+pul*.5).strokeCircle(q.tx,q.ty,30+pul*6);GM.lineBetween(q.tx-12,q.ty,q.tx+12,q.ty);GM.lineBetween(q.tx,q.ty-12,q.tx,q.ty+12)} // dónde cae el cohete del helicóptero
     if(q.k==='acido'){GT.fillStyle(0x9fd356,1).fillCircle(q.x,q.y,q.r);GT.fillStyle(0xd4ff8a,1).fillCircle(q.x-2,q.y-2,q.r*.4)}
     else if(q.gira){const s=spr('eproj',q,'it_'+q.k,12);s.setPosition(q.x,q.y).setRotation(now*16);tam(s,'it_'+q.k,(TAM_PROJ[q.k]||22)/48);GL.lineStyle(2,0xb98cff,.6).strokeCircle(q.x,q.y,16)}
@@ -440,7 +444,7 @@ function render(sc,dt){
 }
 
 /* ---------- armas especiales ---------- */
-const TAM_PROJ={katana:34,guitarra:42,boomerang:34,shuriken:32,bidon:30,matafuegos:32,cebo:28}; // tamaño al volar (los demás, 22)
+const TAM_PROJ={katana:34,guitarra:42,boomerang:34,shuriken:32,bidon:30,matafuegos:32,cebo:28,balon:30}; // tamaño al volar (los demás, 22)
 // Escarcha, cubito de hielo, espuma y mareo sobre un zombie; y lo que hace si robó un congelador o un gancho
 function dibujarFrio(z,lift,now){
   const {gTop:GT,gHalo:GH}=escena,p=g.p;
@@ -477,6 +481,22 @@ function dibujarEspeciales(now){
   for(const q of g.proj){
     if(q.k==='shuriken')GH.fillStyle(0xb98cff,.2).fillCircle(q.x,q.y,17);
     else if(q.k==='boomerang')GH.fillStyle(0xffd9a0,.15).fillCircle(q.x,q.y,20);
+  }
+}
+
+/* ---------- rugbier, viscosidad y cuervo (bestias.js) ---------- */
+// Las alas del cuervo: aletea al volar y las pliega en la picada
+const aleteo=(z,now)=>z.estado==='pica'?.5:.72+Math.sin(now*(z.estado==='avisa'?26:13)+z.ph)*.28;
+function dibujarBestia(z,s,now,p){
+  const {gMira:GM,gSombra:GS,gTop:GT}=escena;
+  if(z.t==='cuervo'){
+    s.scaleY*=aleteo(z,now);
+    if(z.estado==='avisa'&&Math.floor(now*16)%2){GM.lineStyle(3,0xff3b3b,.7);dash(GM,z.x,z.y,p.x,p.y,10,8)} // por acá viene
+  }else if(z.t==='viscosidad'){
+    const o=z.hielo>0?0:Math.sin(now*(z.digiere>0?18:5)+z.ph)*(z.digiere>0?.12:.06);s.scaleX*=1+o;s.scaleY*=1-o; // tiembla como gelatina
+  }else if(z.t==='rugbier'){
+    if(z.balon==='piso'){const b=z.piso,q=spr('balon',z,'it_balon',7);GS.fillStyle(0,.25).fillEllipse(b.x+3,b.y+5,26,13);q.setPosition(b.x,b.y).setRotation(.5);tam(q,'it_balon',30/48)}
+    if(z.tira>0){GT.lineStyle(3,0xffe066,.9);arco(GT,z.x,z.y,z.r+10,z.ang-.5,z.ang+.5)}
   }
 }
 

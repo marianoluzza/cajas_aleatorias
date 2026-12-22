@@ -4,7 +4,7 @@ Disparos de pistola y escopeta (disparo_*.ogg, escopeta_*.ogg): recortes de **Th
 
 Helicóptero (helicoptero.ogg): bucle armado con el tercer sonido de "helicopter.mp3", de https://opengameart.org/content/helicopter-sounds. Licencia **CC0** (dominio público).
 
-Bombardero, bombas y sonidos de enemigos (bombardero.ogg, bomba_*.ogg, lobo_salto_*.ogg, carga_*.ogg, refuerzos_*.ogg, gusano_huevos_*.ogg, jetpack_*.ogg, resbalon_*.ogg, bidon_derrame_*.ogg, congelador_*.ogg, matafuegos_*.ogg, nafta_prende_*.ogg, gancho_*.ogg, lluvia_*.ogg, trueno_*.ogg, meteorito_*.ogg, electro_*.ogg, clon_*.ogg, helicoptero_soga_*.ogg, brujo_enojado_*.ogg, super_cerebro_*.ogg, platillo_sobrecarga_*.ogg, acido_siseo.ogg): generados en la PC con **Stable Audio 3 small SFX** (Stability AI) usando audio-studio-mcp. Las descripciones y semillas están en los .json de su carpeta outputs/.
+Bombardero, bombas y sonidos de enemigos (bombardero.ogg, bomba_*.ogg, lobo_salto_*.ogg, carga_*.ogg, refuerzos_*.ogg, gusano_huevos_*.ogg, jetpack_*.ogg, resbalon_*.ogg, bidon_derrame_*.ogg, congelador_*.ogg, matafuegos_*.ogg, nafta_prende_*.ogg, gancho_*.ogg, lluvia_*.ogg, cuervo_*.ogg, viscosa_*.ogg, balon_*.ogg, trueno_*.ogg, meteorito_*.ogg, electro_*.ogg, clon_*.ogg, helicoptero_soga_*.ogg, brujo_enojado_*.ogg, super_cerebro_*.ogg, platillo_sobrecarga_*.ogg, acido_siseo.ogg): generados en la PC con **Stable Audio 3 small SFX** (Stability AI) usando audio-studio-mcp. Las descripciones y semillas están en los .json de su carpeta outputs/.
 
 Guitarra eléctrica (guitarra_1 a 4.ogg): acordes sintetizados con código propio (cuerdas Karplus-Strong con distorsión).
 
