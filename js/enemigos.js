@@ -62,28 +62,58 @@ function tocaLinea(o,{x0,y0,x1,y1},r){
 // El más cercano a (x,y) de una lista, a menos de max
 function masCercano(lista,x,y,max=Infinity){let m=null;for(const o of lista){const d=Math.hypot(o.x-x,o.y-y);if(d<max){max=d;m=o}}return m}
 
+/* ---------- qué más hace cada tipo de daño ---------- */
+// Al enemigo. antes = previo a lastimarlo (importa si muere: la viscosidad en llamas prende su charco); despues = solo si sigue vivo.
+// El fuego además derrite el hielo: ver updateFrio (especiales.js).
+const REACCIONES={
+  fuego:{antes(z,o){if(o.arde)z.burn=Math.max(z.burn||0,o.arde)}},      // arde = segundos que queda prendido
+  espuma:{antes(z,o){z.burn=0;if(o.frena)z.lento=o.frena}},             // frena = segundos que queda lento
+  hielo:{despues(z,o){enfriar(z,o.enfria||0)}}                          // enfria = cuánto lo congela (también lo apaga)
+};
+// Al piso: el fuego, las explosiones y la electricidad prenden el combustible; la espuma apaga.
+// enemy = lo prendió un zombie (ese fuego te quema a vos; el tuyo no). fuerza = cuánto achica la espuma los fuegos de los cohetes.
+const PISO={
+  fuego:(x,y,r,o)=>prenderCerca(x,y,r,o.enemy),
+  explosion:(x,y,r,o)=>prenderCerca(x,y,r,o.enemy),
+  electrico:(x,y,r,o)=>prenderCerca(x,y,r,o.enemy),
+  espuma:(x,y,r,o)=>apagar(x,y,r,o.fuerza)
+};
+function tocarPiso(tag,x,y,r,o={}){PISO[tag]?.(x,y,r,o)}
+// Un chorro toca el piso a varias distancias (pasos), cada vez más ancho, hasta que lo tapa una pared
+function chorroAlPiso(tag,de,ang,pasos,ancho,abre,o){
+  for(const t of pasos){const x=de.x+Math.cos(ang)*t,y=de.y+Math.sin(ang)*t;if(!chorroLlega(de,x,y))break;tocarPiso(tag,x,y,ancho+t*abre,o)}
+}
+
 /* ---------- daño ---------- */
 // Todo lo que lastima a un enemigo pasa por acá. tag = tipo de daño (ver 'dano' en ZT, config.js).
 // kx, ky = empujón. continuo = daño de a poquito en cada cuadro (fuego, rayos, chorros): sin empujón, sin sonido y sin el tope de los jefes.
-// porBrazo = le llega al gusano por uno de sus brazos.
-function herir(z,dano,{tag='impacto',kx=0,ky=0,continuo=false,porBrazo=false}={}){
+// porBrazo = le llega al gusano por uno de sus brazos. arde, frena y enfria: ver REACCIONES. Con daño 0 y continuo solo hace la reacción.
+function herir(z,dano,o={}){
+  const {tag='impacto',continuo=false,porBrazo=false}=o,reac=REACCIONES[tag];let {kx=0,ky=0}=o;
   if(!g.zs.includes(z))return;
   if(tag==='balistica'&&z.d.alBalazo&&!(z.blupT>g.reloj)){z.blupT=g.reloj+1;g.fx.push({k:'txt',x:z.x,y:z.y-z.r-8,t:.6,s:z.d.alBalazo,c:'#e8b04a'})} // las balas se le hunden
   if(z.aliado>0)return; // a tus aliados hipnotizados no los lastimás
   dano*=z.d.dano?.[tag]??1;
-  if(continuo){if(z.parte||z.bajo)return;z.hp-=dano;if(z.hp<=0)killZ(z);return}
+  if(continuo){
+    if(z.bajo)return;
+    reac?.antes?.(z,o);
+    if(z.parte)return; // a los brazos del gusano no los lastima
+    z.hp-=dano;if(z.hp<=0)killZ(z);else reac?.despues?.(z,o);
+    return;
+  }
   if(z.parte){z.flash=.12;splat(z.x,z.y,'#8e4a56',3);sonar('zombie_herido',140,.06,'square',.04,.5);herir(z.parte,dano*z.d.pasa,{tag,porBrazo:true});return} // brazo del gusano
   if(z.bajo&&!porBrazo){ // el gusano bajo tierra: no le hace nada
     splat(z.x,z.y,'#7a5534',2);
     if(!(z.avisoT>0)){z.avisoT=1;g.fx.push({k:'txt',x:z.x,y:z.y-30,t:.8,s:'¡está bajo tierra!',c:'#e0b97a'})}
     return;
   }
+  reac?.antes?.(z,o);
   if(z.hielo>0)dano*=AJUSTES.hieloFragil; // congelado se rompe más fácil
   if(z.d.empuje!==undefined&&tag!=='golpe'){kx*=z.d.empuje;ky*=z.d.empuje}
   if(z.boss){dano=Math.min(dano,150);kx*=.15;ky*=.15}
   z.hp-=dano;z.kx+=kx;z.ky+=ky;z.flash=.12;splat(z.x,z.y,z.d.chispas||'#4e7a2c',4);
   if(z.d.vuela&&z.boss)sonar('golpe_metal',600,.04,'square',.03,.6);else sonar('zombie_herido',140,.06,'square',.04,.5);
-  if(z.hp<=0)killZ(z);
+  if(z.hp<=0)killZ(z);else reac?.despues?.(z,o);
 }
 function killZ(z){
   if(z.hielo>0){splat(z.x,z.y,'#bfefff',22);sonar('hielo_rompe',1500,.2,'triangle',.05,.4)}
@@ -184,7 +214,7 @@ const ARMAS_ZOMBIE={
       for(let n=0;n<2;n++){const a=z.aa+R(-.28,.28),s=R(320,440);g.fx.push({k:'fire',x:z.x+Math.cos(z.aa)*20,y:z.y+Math.sin(z.aa)*20,vx:Math.cos(a)*s,vy:Math.sin(a)*s,t:.38})}
       let da=Math.atan2(p.y-z.y,p.x-z.x)-z.aa;da=Math.atan2(Math.sin(da),Math.cos(da));
       if(d<175+p.r&&Math.abs(da)<.45&&chorroLlega(z,p.x,p.y,p.r))damagePlayer(24*dt);
-      for(const t of [45,100,150]){const x=z.x+Math.cos(z.aa)*t,y=z.y+Math.sin(z.aa)*t;if(!chorroLlega(z,x,y))break;prenderCerca(x,y,12+t*.18,true)}
+      chorroAlPiso('fuego',z,z.aa,[45,100,150],12,.18,{enemy:true});
       if(Math.random()<dt*8){const t=R(60,160),a=z.aa+R(-.3,.3);decal('hollin',z.x+Math.cos(a)*t,z.y+Math.sin(a)*t,R(12,20),8)}
       z.snd=(z.snd||0)-dt;if(z.snd<=0){z.snd=.09;sonar('fuego',R(90,140),.1,'sawtooth',.025,.6)}
       if(z.llama<=0)z.cd=1.5;

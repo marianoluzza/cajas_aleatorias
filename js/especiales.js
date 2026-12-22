@@ -76,7 +76,7 @@ function updateCharcos(dt){
       c.fuego-=dt;
       if(c.fuego<=0){g.charcos.splice(g.charcos.indexOf(c),1);decal('hollin',c.x,c.y,c.r,12);continue}
       ardiendo.push(c);
-      c.prop-=dt;if(c.prop<=0){c.prop=.15;prenderCerca(c.x,c.y,4,c.enemy)} // el fuego corre por el chorro
+      c.prop-=dt;if(c.prop<=0){c.prop=.15;tocarPiso('fuego',c.x,c.y,4,{enemy:c.enemy})} // el fuego corre por el chorro
       if(Math.random()<dt*9){const a=Math.random()*7,r=Math.sqrt(Math.random())*c.r;g.fx.push({k:'fire',x:c.x+Math.cos(a)*r,y:c.y+Math.sin(a)*r,vx:R(-20,20),vy:R(-70,-25),t:.38})}
     }else if(c.mecha>0){
       c.mecha-=dt;if(c.mecha<=0){c.fuego=AJUSTES.naftaFuego*R(.85,1.1);c.prop=0;sonar('prender',90,.3,'sawtooth',.04,.5)}
@@ -87,7 +87,7 @@ function updateCharcos(dt){
   }
   if(!ardiendo.length)return;
   for(const z of blancos({vuelan:false})){
-    if(ardiendo.some(c=>Math.hypot(c.x-z.x,c.y-z.y)<c.r+z.r*.6)){z.burn=Math.max(z.burn||0,1.5);herir(z,AJUSTES.naftaDanio*dt,{tag:'fuego',continuo:true})}
+    if(ardiendo.some(c=>Math.hypot(c.x-z.x,c.y-z.y)<c.r+z.r*.6))herir(z,AJUSTES.naftaDanio*dt,{tag:'fuego',continuo:true,arde:1.5});
   }
   if(!(p.jet>0)&&ardiendo.some(c=>c.enemy&&Math.hypot(c.x-p.x,c.y-p.y)<c.r+p.r*.5))damagePlayer(14*dt); // solo te quema el que prendió un zombie
 }
@@ -96,7 +96,7 @@ function updateCharcos(dt){
 function chorroHielo(dt){
   const p=g.p,c=Math.cos(p.ang),s=Math.sin(p.ang),L=rayLen(AJUSTES.congeladorAlcance,6);
   g.hielo={x0:p.x+c*24,y0:p.y+s*24,x1:p.x+c*L,y1:p.y+s*L,t:.06};
-  for(const z of blancos({x0:p.x,y0:p.y,x1:p.x+c*(L+8),y1:p.y+s*(L+8),ancho:6,agarrados:true})){herir(z,AJUSTES.congeladorDanio*dt,{tag:'hielo',continuo:true});if(g.zs.includes(z))enfriar(z,dt*AJUSTES.congeladorRapidez)}
+  for(const z of blancos({x0:p.x,y0:p.y,x1:p.x+c*(L+8),y1:p.y+s*(L+8),ancho:6,agarrados:true}))herir(z,AJUSTES.congeladorDanio*dt,{tag:'hielo',continuo:true,enfria:dt*AJUSTES.congeladorRapidez});
   if(Math.random()<dt*20)decal('escarcha',g.hielo.x1+R(-10,10),g.hielo.y1+R(-10,10),R(8,16),5);
   suenaChorro('congelador',dt,R(1500,1900),.08,'sine',.02,.7);spendUse(g.sel,dt);
 }
@@ -267,16 +267,16 @@ function espuma(x,y,a,n){for(let i=0;i<n;i++){const b=a+R(-.26,.26),v=R(360,560)
 function chorroEspuma(dt){
   const p=g.p,c=Math.cos(p.ang),s=Math.sin(p.ang);
   espuma(p.x,p.y,p.ang,2);
-  for(const t of [45,105,165]){if(!chorroLlega(p,p.x+c*t,p.y+s*t))break;apagar(p.x+c*t,p.y+s*t,20+t*.2,110*dt)}
-  for(const z of blancos({x:p.x,y:p.y,ang:p.ang,abre:.42,largo:195,cerca:p.r+4,pared:true,agarrados:true})){z.burn=0;z.lento=2.5;z.kx+=c*220*dt;z.ky+=s*220*dt;herir(z,AJUSTES.matafuegosDanio*dt,{tag:'espuma',continuo:true})}
+  chorroAlPiso('espuma',p,p.ang,[45,105,165],20,.2,{fuerza:110*dt});
+  for(const z of blancos({x:p.x,y:p.y,ang:p.ang,abre:.42,largo:195,cerca:p.r+4,pared:true,agarrados:true})){z.kx+=c*220*dt;z.ky+=s*220*dt;herir(z,AJUSTES.matafuegosDanio*dt,{tag:'espuma',continuo:true,frena:2.5})}
   suenaChorro('matafuegos',dt,R(2000,3000),.08,'sawtooth',.012,.8);spendUse(g.sel,dt);
 }
 // Tirado: golpazo y nube de espuma que apaga todo y frena a los que estén cerca
 function reventarMatafuegos(x,y){
   const rad=AJUSTES.matafuegosNube;
   for(let i=0;i<34;i++){const a=Math.random()*7,v=R(60,420);g.fx.push({k:'espuma',x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,t:R(.5,1.1)})}
-  apagar(x,y,rad,999);g.shake=Math.max(g.shake,.2);
-  for(const z of blancos({x,y,r:rad,agarrados:true})){const dx=z.x-x,dy=z.y-y,d=Math.hypot(dx,dy);z.burn=0;z.lento=4;herir(z,25,{kx:dx/(d||1)*260,ky:dy/(d||1)*260})}
+  tocarPiso('espuma',x,y,rad,{fuerza:999});g.shake=Math.max(g.shake,.2);
+  for(const z of blancos({x,y,r:rad,agarrados:true})){const dx=z.x-x,dy=z.y-y,d=Math.hypot(dx,dy);herir(z,0,{tag:'espuma',continuo:true,frena:4});herir(z,25,{kx:dx/(d||1)*260,ky:dy/(d||1)*260})}
   sonar('matafuegos_golpe',90,.25,'square',.07,.5);sonar('chorro_nube',2500,.4,'sawtooth',.02,.3);
 }
 
@@ -332,7 +332,7 @@ Object.assign(ARMAS_ZOMBIE,{
     if(!(z.derrama>0)&&d<260&&z.cd<=0){z.derrama=.001;say('¡Un zombie está derramando combustible! ¡Alejate del charco!')}
     if(z.derrama>0){
       z.derrama+=dt;derramar(z.x+Math.cos(z.ang)*z.r,z.y+Math.sin(z.ang)*z.r,20,30*dt);z.nx=z.x;z.ny=z.y;
-      gastarZ(z,dt);if(!z.item){z.derrama=0;prenderCerca(z.nx,z.ny,z.r+20,true);z.huye=1.5}
+      gastarZ(z,dt);if(!z.item){z.derrama=0;tocarPiso('fuego',z.nx,z.ny,z.r+20,{enemy:true});z.huye=1.5}
       return{speedMul:1.2};
     }
     return null;
@@ -377,7 +377,7 @@ Object.assign(ARMAS_ZOMBIE,{
   matafuegos(z,dt,d,p,ve){ // te llena de espuma: vas más lento
     if(z.soplo>0){
       z.soplo-=dt;if(conoZ(z,dt,d,p,180,2)){damagePlayer(7*dt);p.lento=1.5}
-      espuma(z.x,z.y,z.aa,2);apagar(z.x+Math.cos(z.aa)*90,z.y+Math.sin(z.aa)*90,50,110*dt);
+      espuma(z.x,z.y,z.aa,2);tocarPiso('espuma',z.x+Math.cos(z.aa)*90,z.y+Math.sin(z.aa)*90,50,{fuerza:110*dt});
       z.snd=(z.snd||0)-dt;if(z.snd<=0){z.snd=.1;snd(R(2000,3000),.08,'sawtooth',.01,.8)}
       if(z.soplo<=0)z.cd=1.8;gastarZ(z,dt);return{speedMul:.5};
     }

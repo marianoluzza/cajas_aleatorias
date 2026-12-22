@@ -13,7 +13,7 @@ function comerZombie(z,o){
 }
 function morirViscosa(z){
   reventarBidon(z.x,z.y,Math.min(1,.2+(z.masa||0)*.13));
-  if(z.burn>0)prenderCerca(z.x,z.y,20); // si murió quemada, el charco se prende
+  if(z.burn>0)tocarPiso('fuego',z.x,z.y,20); // si murió quemada, el charco se prende
 }
 
 /* ---------- lo que hace cada uno (igual que en enemigos.js) ---------- */

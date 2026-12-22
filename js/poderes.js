@@ -39,7 +39,7 @@ function caeRayo(c){
     if(g.zs.includes(z)&&!z.boss&&!z.parte&&!z.bajo){cortarAtaque(z);z.aturde=.7} // quedan tarados un ratito
   }
   const p=g.p;if(Math.hypot(p.x-c.x,p.y-c.y)<c.r+p.r*.5)damagePlayer(AJUSTES.rayoTeDuele);
-  prenderCerca(c.x,c.y,c.r*.6);
+  tocarPiso('electrico',c.x,c.y,c.r*.6);
 }
 function caeMeteorito(c){
   explode(c.x,c.y,c.r,AJUSTES.meteoritoDanio,{player:AJUSTES.meteoritoTeDuele,sonido:'bomba'});
