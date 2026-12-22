@@ -1,13 +1,15 @@
 // Pruebas automáticas: abre el juego en Chrome sin ventana y corre los casos de pruebas/casos/.
 //   npm run probar                       todo (medio minuto)
 //   npm run probar -- fuego              solo los casos con "fuego" en el nombre
+//   npm run probar -- --solo=danio       solo un archivo de pruebas/casos/
 //   npm run probar -- --semilla=7        las mismas pruebas con otro azar
 //   npm run probar -- --fotos            además guarda capturas en pruebas/fotos/
 // Si Chrome está en otro lado: poné la ruta en la variable de entorno CHROME.
 const {spawn}=require('child_process'),fs=require('fs'),os=require('os'),path=require('path');
-const args=process.argv.slice(2),FOTOS=args.includes('--fotos'),SEMILLA=+(args.find(a=>a.startsWith('--semilla='))||'').split('=')[1]||1,FILTRO=args.find(a=>!a.startsWith('--'))||'';
+const args=process.argv.slice(2),FOTOS=args.includes('--fotos'),SEMILLA=+(args.find(a=>a.startsWith('--semilla='))||'').split('=')[1]||1,FILTRO=args.find(a=>!a.startsWith('--'))||'',SOLO=(args.find(a=>a.startsWith('--solo='))||'').split('=')[1];
 // Un Chrome por grupo, a la vez. En 'enemigos' no va ?sinzombies porque prueba qué sale en las oleadas.
-const GRUPOS=[{casos:['armas','poderes'],url:'?mapa=barrio&sinzombies'},{casos:['enemigos'],url:'?mapa=barrio'}];
+const GRUPOS=[{casos:['armas','danio'],url:'?mapa=barrio&sinzombies'},{casos:['poderes'],url:'?mapa=barrio&sinzombies'},{casos:['enemigos'],url:'?mapa=barrio'}].filter(G=>!SOLO||G.casos.includes(SOLO));
+const AHORA={}; // qué caso está corriendo en cada grupo, para decir cuál se trabó
 const PUERTO=20000+process.pid%20000,CARPETA_FOTOS=path.join(__dirname,'fotos');
 const CHROME=[process.env.CHROME,'C:/Program Files/Google/Chrome/Application/chrome.exe','C:/Program Files (x86)/Google/Chrome/Application/chrome.exe',path.join(os.homedir(),'AppData/Local/Google/Chrome/Application/chrome.exe'),
   '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome','/usr/bin/google-chrome','/usr/bin/chromium'].find(r=>r&&fs.existsSync(r));
@@ -22,7 +24,7 @@ async function terminar(codigo){
   for(const c of abiertos)try{fs.rmSync(c.perfil,{recursive:true,force:true,maxRetries:5,retryDelay:200})}catch(e){} // si Chrome todavía lo tiene tomado, queda en la carpeta temporal
   process.exit(codigo);
 }
-setTimeout(()=>{console.log('TIEMPO AGOTADO: el juego no arrancó o un caso quedó trabado');terminar(2)},120000);
+setTimeout(()=>{console.log('TIEMPO AGOTADO: el juego no arrancó o un caso quedó trabado.',JSON.stringify(AHORA));terminar(2)},60000);
 
 async function abrir(url){
   const perfil=fs.mkdtempSync(path.join(os.tmpdir(),'cajas-pruebas-'));
@@ -46,14 +48,22 @@ async function abrir(url){
   if(!listo)throw Error('El juego no arrancó. '+[...errores].join('\n'));
   return{cdp,ev,errores};
 }
+// Los Chrome se abren de a uno: varios cargando y dibujando a la vez se ahogan entre ellos. Ya abiertos, los casos corren a la vez.
+let turno=Promise.resolve();
+function abrirEnFila(G){
+  return turno=turno.then(async()=>{
+    const h=await abrir(`http://localhost:${PUERTO}/${G.url}`);
+    await h.ev(`escena.game.loop.sleep();window.SEMILLA=${SEMILLA};1`); // sin dibujar mientras prueba: mucho más rápido
+    return h;
+  });
+}
 async function grupo(G){
-  const {cdp,ev,errores}=await abrir(`http://localhost:${PUERTO}/${G.url}`);let bien=0,mal=0;
-  await ev(`escena.game.loop.sleep();window.SEMILLA=${SEMILLA};1`); // sin dibujar mientras prueba: mucho más rápido
+  const {cdp,ev,errores}=await abrirEnFila(G);let bien=0,mal=0;
   await ev(leer('ayudantes.js')+';1');
   for(const archivo of G.casos){
     await ev(leer(`casos/${archivo}.js`)+';1');
     for(const k of (await ev('Object.keys(CASOS)')).filter(k=>k.includes(FILTRO))){
-      let r;try{r=await ev(`correr(${JSON.stringify(k)})`)}catch(e){r={ok:false,error:e.message}}
+      AHORA[archivo]=k;let r;try{r=await ev(`correr(${JSON.stringify(k)})`)}catch(e){r={ok:false,error:e.message}}
       if(r.ok)bien++;else mal++;
       if(!r.ok||FILTRO)console.log(r.ok?'OK ':'MAL',archivo+'/'+k,JSON.stringify(r));
     }
@@ -62,6 +72,7 @@ async function grupo(G){
     for(const k of await ev('Object.keys(FOTOS)')){await ev(`foto(${JSON.stringify(k)})`);await dormir(350);const f=await cdp('Page.captureScreenshot',{format:'png'});fs.writeFileSync(path.join(CARPETA_FOTOS,k+'.png'),Buffer.from(f.result.data,'base64'))}
     await ev('escena.game.loop.sleep();1');
   }
+  for(const archivo of G.casos)delete AHORA[archivo];
   for(const e of errores)console.log('ERROR en la página:',e);
   return{bien,mal:mal+errores.size};
 }
