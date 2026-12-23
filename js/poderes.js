@@ -95,16 +95,10 @@ function updatePildora(dt){
 
 /* ---------- ADN clon ---------- */
 // El clon es otro "jugador" con su propia barra. Para usar un arma, como() lo pone un instante en el lugar
-// del jugador: así sirven todas las armas del juego sin escribirlas de nuevo.
-const PROPIO_CLON=['bar','uses','sel','det','mx','my','beam','hielo','gancho','spin','mgT','tk'];
+// del jugador (ver con() en motor.js): así sirven todas las armas del juego sin escribirlas de nuevo.
 function como(c,fn){
-  const p=g.p,mio={},sucio=g.dirty;
-  for(const k of PROPIO_CLON){mio[k]=g[k];g[k]=c[k]}
-  g.p=c;g.callado=true; // callado: los carteles del clon no tapan los tuyos
-  try{return fn()}finally{
-    for(const k of PROPIO_CLON){c[k]=g[k];g[k]=mio[k]}
-    g.p=p;g.callado=false;g.dirty=sucio;
-  }
+  const antes=g.callado;g.callado=true; // callado: los carteles del clon no tapan los tuyos
+  try{return con(c,fn)}finally{g.callado=antes}
 }
 function nuevoClon(){
   const p=g.p,s=spotNear(p.x,p.y,60,30)||{x:p.x,y:p.y};

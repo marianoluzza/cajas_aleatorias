@@ -721,7 +721,7 @@ function updateEnemigos(dt){
     z.flash=Math.max(0,z.flash-dt);
     if(z.held)continue;
     if(updateFrio(z,dt))continue; // congelado o mareado
-    const d=Math.hypot(p.x-z.x,p.y-z.y),cebo=ceboPara(z),D=cebo?cebo.campo:dist;
+    const d=Math.hypot(p.x-z.x,p.y-z.y),cebo=ceboPara(z),D=cebo?cebo.campo:p.campo;
     const hab=z.aliado>0?aliado:HABILIDADES[z.boss?z.d.id:z.t];
     let r=cebo?irAlCebo(z,cebo):noTeVe(z)?deambular(z):hab?hab(z,dt,d):null; // si sos invisible, te pierde
     if(!g.zs.includes(z))continue;

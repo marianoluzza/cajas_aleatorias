@@ -7,7 +7,7 @@ const R=(a,b)=>a+Math.random()*(b-a);
 /* ---------- mapa actual ---------- */
 let mapa=null,obs=[],mapaId='barrio';
 const cacheMapas={};
-const blocked=new Uint8Array(GW*GH),dist=new Int32Array(GW*GH),Q=new Int32Array(GW*GH);
+const blocked=new Uint8Array(GW*GH),Q=new Int32Array(GW*GH);
 const hitsObs=(x,y,r=0)=>choca(obs,x,y,r);
 function usarMapa(id){
   mapaId=id;
@@ -31,7 +31,7 @@ const enLaguna=(x,y)=>mapa.lagunas.some(l=>((x-l.x)/l.rx)**2+((y-l.y)/l.ry)**2<1
 /* ---------- campo de persecución (los zombies esquivan obstáculos) ---------- */
 const cellOf=(x,y)=>Math.min(GH-1,Math.max(0,(y/CELL)|0))*GW+Math.min(GW-1,Math.max(0,(x/CELL)|0));
 // Distancia en celdas a (ox,oy) esquivando paredes: al jugador, o a un cebo (con su propio campo D)
-function flow(ox=g.p.x,oy=g.p.y,D=dist){
+function flow(ox=g.p.x,oy=g.p.y,D=g.p.campo){
   D.fill(-1);const s=cellOf(ox,oy);let h=0,t=0;Q[t++]=s;D[s]=0;
   while(h<t){const c=Q[h++],x=c%GW,y=(c/GW)|0;
     if(x>0)visit(c-1,c);if(x<GW-1)visit(c+1,c);if(y>0)visit(c-GW,c);if(y<GH-1)visit(c+GW,c);}
@@ -112,14 +112,22 @@ const mouse={sx:undefined,sy:undefined};
 function randItem(){const ks=Object.keys(ITEMS);let tot=0;for(const k of ks)tot+=ITEMS[k].w;let r=Math.random()*tot;for(const k of ks){r-=ITEMS[k].w;if(r<=0)return k}return ks[0]}
 // cada caja ya sabe qué tiene adentro (la clarividencia lo muestra)
 function newBox(pos,extra){return{x:pos.x,y:pos.y,t:Math.random()*6,vx:0,vy:0,fall:0,item:randItem(),...extra}}
+// Cada jugador tiene lo suyo: cuerpo, barra, mira y lo que está usando. g.p es el jugador del que se está hablando
+// (con() lo cambia un instante), y g.bar, g.sel, g.mx... son atajos a los de g.p: así cada arma se escribe una sola vez.
+const PROPIO=['bar','uses','sel','det','mx','my','down','beam','hielo','gancho','spin','mgT','tk','dirty'];
+function nuevoJugador(s,n=0){
+  return{n,x:s.x,y:s.y,r:14,hp:100,ang:0,inv:0,cd:0,hurt:0,swing:0,walk:0,suit:0,armor:0,armorMax:0,armorTipo:null,radar:0,clari:0,speed:0,jet:0,efectos:{},talla:1,volando:false,aterriza:null,
+    bar:Array(10).fill(null),uses:Array(10).fill(0),sel:0,det:[],mx:s.x+100,my:s.y,down:false,beam:null,hielo:null,gancho:null,spin:0,mgT:0,tk:null,dirty:true,
+    campo:new Int32Array(GW*GH)}; // campo: por dónde lo persiguen los zombies (ver flow)
+}
+function con(j,fn){const antes=g.p;g.p=j;try{return fn(j)}finally{g.p=antes}}
 function newGame(){
   const s=mapa.spawn;
-  g={p:{x:s.x,y:s.y,r:14,hp:100,ang:0,inv:0,cd:0,hurt:0,swing:0,walk:0,suit:0,armor:0,armorMax:0,armorTipo:null,radar:0,clari:0,speed:0,jet:0,efectos:{},talla:1,volando:false,aterriza:null},
-     zs:[],boxes:[],proj:[],eproj:[],cars:[],fx:[],decals:[],nades:[],mines:[],cascaras:[],cebos:[],charcos:[],gancho:null,hielo:null,chorro:null,orbita:0,strikes:[],planes:[],pus:[],cargas:[],fuegos:[],det:[],spin:0,
-     puT:R(...AJUSTES.powerupCada)*.6,bar:Array(10).fill(null),uses:Array(10).fill(0),sel:0,
-     wave:0,toSpawn:0,spawnT:0,boxT:3,between:null,score:0,boss:null,bossPending:false,
-     state:'play',paused:false,flowT:0,mx:s.x+100,my:s.y,down:false,dirty:true,tk:null,beam:null,
-     heli:null,heliT:R(8,14),shake:0,clones:[],clima:{tormenta:0,meteoritos:0},climaT:{},caidas:[],relampago:0,reloj:0};
+  g={p:nuevoJugador(s),zs:[],boxes:[],proj:[],eproj:[],cars:[],fx:[],decals:[],nades:[],mines:[],cascaras:[],cebos:[],charcos:[],chorro:null,orbita:0,strikes:[],planes:[],pus:[],cargas:[],fuegos:[],
+     puT:R(...AJUSTES.powerupCada)*.6,wave:0,toSpawn:0,spawnT:0,boxT:3,between:null,score:0,boss:null,bossPending:false,
+     state:'play',paused:false,flowT:0,heli:null,heliT:R(8,14),shake:0,clones:[],clima:{tormenta:0,meteoritos:0},climaT:{},caidas:[],relampago:0,reloj:0};
+  g.jugadores=[g.p];
+  for(const k of PROPIO)Object.defineProperty(g,k,{get(){return this.p[k]},set(v){this.p[k]=v}});
   for(let i=0;i<2;i++)g.boxes.push(newBox(freeSpot(120,320,22)));
   flow();
 }
