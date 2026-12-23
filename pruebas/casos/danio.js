@@ -70,6 +70,11 @@ var CASOS={
     const toca=v=>v[0]||v[1];return{ok:Object.entries(r).every(([k,v])=>toca(v)===k.endsWith('comun')),r}},
   lanzallamas_no_acorta_la_quemadura(){const z=quietito('grandote',1290,{burn:3});arma('lanzallamas',.1);return{ok:z.burn>2.8,burn:z.burn}},
   fuego_de_quien(){const m=enemy=>{campoLibre();derramar(1200,800,20);explode(1290,800,100,0,enemy?{zombies:false}:{});pasar(1);return g.charcos.some(c=>c.fuego>0)?100-g.p.hp:-1};const r={zombie:m(true),tuyo:m(false)};return{ok:r.zombie>5&&r.tuyo===0,r}},
+  golpes_no_cruzan_paredes(){const m=(k,o={},f)=>{campoLibre();Math.random=()=>.5;f?.();const z=quietito(o.t||'grandote',o.x||1262,{hielo:o.t?9:0});if(k==='superheroe')g.p.suit=9;else if(k!=='pina')dar(k);if(o.giga)g.p.efectos.gigantismo=9;use();return MUCHA-z.hp};
+    const muro=()=>pared(1216,730,20,140),esquina=()=>pared(1216,803,20,140),r={};
+    for(const k of ['pina','superheroe','katana','guitarra']){const x=k==='pina'?1252:1262;r[k]=[m(k,{x}),m(k,{x},muro),m(k,{x},esquina)]}
+    const giga=m('katana',{giga:true},muro),vuela=m('katana',{t:'cuervo',x:1250},muro);
+    return{ok:Object.values(r).every(([libre,tapado,asoma])=>libre>0&&tapado===0&&asoma===libre)&&giga===0&&vuela>0,r,giga,vuela}},
   minas_y_cascaras_no_a_los_que_vuelan(){const m=k=>{const r=pega(k,'cuervo');return r.d};const r=[m('mina'),m('cascara'),m('nafta')];return{ok:r.every(d=>d===0),r}}
 };
 var FOTOS={};

@@ -11,6 +11,7 @@ function melee(range,arc,dmg,kb){
   const p=g.p;
   if(p.efectos?.gigantismo>0){range*=AJUSTES.gigantismoAlcance;dmg*=AJUSTES.gigantismoDanio;kb*=1.4;g.shake=Math.max(g.shake,.15)}
   for(const z of blancos({x:p.x,y:p.y,ang:p.ang,abre:arc/2,largo:range,cerca:p.r,bajo:true,agarrados:true})){
+    if(!z.d.vuela&&!chorroLlega(p,z.x,z.y,z.r))continue; // las paredes frenan el golpe, salvo a los que vuelan por arriba
     const dx=z.x-p.x,dy=z.y-p.y,d=Math.hypot(dx,dy);
     herir(z,dmg,{tag:'golpe',kx:dx/(d||1)*kb,ky:dy/(d||1)*kb});
   }
@@ -31,7 +32,7 @@ function explode(x,y,rad,dmg,o={}){
   tocarPiso('explosion',x,y,rad*.8,{enemy:o.zombies===false}); // el combustible derramado se prende
 }
 
-// ¿El chorro (fuego o espuma) que sale de 'o' llega a (x,y), o hay una pared en el medio? r = tamaño del blanco: alcanza con que asome un costado
+// ¿El chorro (fuego o espuma) o el golpe que sale de 'o' llega a (x,y), o hay una pared en el medio? r = tamaño del blanco: alcanza con que asome un costado
 function chorroLlega(o,x,y,r=0){
   if(hitsObs(o.x,o.y,2)||lineFree(o.x,o.y,x,y))return true; // volando arriba de algo pasa por encima
   if(!r)return false;
