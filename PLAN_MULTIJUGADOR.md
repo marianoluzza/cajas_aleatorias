@@ -95,8 +95,8 @@ Un commit por paso, sin mezclar con balance ni mecánicas nuevas. `npm run proba
   - Caídos, vuelta en la oleada siguiente, fin de partida y dificultad (D1 a D4).
   - *Listo cuando:* hay un caso por cada decisión, otro por cada jefe con dos jugadores, y los números del paso 0 no cambian.
 - [x] **2b. Botiquín y crucifijo (R7, R8).** En un commit aparte, con dibujo, sonido, texto de Ayuda y README. *Listo cuando:* hay casos de curar al otro, curarse, no gastarlo en vano, revivir a media vida y que el crucifijo no salga jugando solo. Al sumar el botiquín cambia el sorteo de las cajas, así que acá se guardan de nuevo los números del paso 0.
-- [ ] **3. Controles y joystick (R3).** Separar el teclado del motor, sumar el joystick, usar los menús con él y pausar si se desconecta. *Listo cuando:* las pruebas pasan con un joystick simulado y jugaste una partida con uno de verdad.
-- [ ] **4. Dos en la misma PC (R2, R4).** Elegir 1 o 2 jugadores en el menú, vida y barra para cada uno, color por jugador, cámara compartida y dividida. *Listo cuando:* hay fotos de juntos, separados y uno caído, y anda fluido con la pantalla dividida.
+- [ ] **3. Controles y joystick (R3).** *(Hecho y probado con un joystick simulado; falta uno de verdad.)* Separar el teclado del motor, sumar el joystick, usar los menús con él y pausar si se desconecta. *Listo cuando:* las pruebas pasan con un joystick simulado y jugaste una partida con uno de verdad.
+- [x] **4. Dos en la misma PC (R2, R4).** Elegir 1 o 2 jugadores en el menú, vida y barra para cada uno, color por jugador, cámara compartida y dividida. *Listo cuando:* hay fotos de juntos, separados y uno caído, y anda fluido con la pantalla dividida.
 - [ ] **Parar y jugar.** Acá ya se ve si el cooperativo es divertido y se ajusta D3. Recién después, la red.
 - [ ] **5. En red por LAN (R1, R5).** Anfitrión e invitado, salas en `servidor.js`, `Jugar en red.bat`. Primero dos pestañas, después dos PCs. *Listo cuando:* una prueba con dos Chrome termina una oleada con el mismo resultado en los dos, y jugaste entre dos PCs con internet cortada.
 - [ ] **6. Cloudflare.** Publicar la página y las salas (un Durable Object por sala). **Necesita tu permiso aparte:** qué cuenta, qué dirección y el visto bueno para publicar. *Listo cuando:* juegan dos casas distintas.
@@ -139,6 +139,13 @@ Un commit por paso, sin mezclar con balance ni mecánicas nuevas. `npm run proba
 - **La comparación necesita el sonido apagado:** `sonar` gasta azar y mira la hora real, así que la versión actual ni siquiera coincide consigo misma entre dos corridas.
 - **Paso 4:** Phaser dibujó las dos mitades, una con zoom, más la cámara de interfaz. De esa foto salen los dos primeros cuidados de Pantalla. Falta medir la fluidez.
 - **Paso 5:** en el Chrome instalado, una página `http://` que no es localhost tiene disponible la función de joystick y abre un canal WebRTC. Fue dentro de una sola PC y sin un joystick conectado: falta con dos PCs y uno de verdad.
+
+**23/12/2026, ya en la rama `multijugador`:**
+
+- **Pasos 0 a 2b:** las partidas de huella no cambiaron con los pasos 1 y 2. En el 2b se guardaron de nuevo, porque el botiquín cambia el sorteo de las cajas.
+- **Paso 3:** 238 bien, 0 mal, con un joystick simulado.
+- **Paso 4:** 259 bien, 0 mal, con las semillas 1 y 7, y las huellas iguales. Fotos de juntos, separados, uno caído y menú (`npm run probar -- --fotos`, las `dos_*.png`). Fluidez en Chrome sin ventana con la placa de video, 60 zombies y tormenta: 164 cuadros por segundo con un jugador y 165 con la pantalla dividida.
+- **Falta:** un joystick de verdad y jugarlo.
 
 **Correcciones:**
 

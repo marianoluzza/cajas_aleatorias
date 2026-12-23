@@ -75,3 +75,24 @@ form.dbg .grilla{display:grid;grid-template-columns:repeat(auto-fill,minmax(170p
 form.dbg .grilla label{display:flex;align-items:center;gap:6px}
 form.dbg .grilla input[type=number]{width:52px}
 form.dbg button{font-size:16px;padding:8px 20px;min-height:40px}
+/* dos jugadores en la misma PC: un panel para cada uno */
+main.varios .uno{display:none}
+#paneles{display:flex;gap:16px;margin-top:12px}
+.panel{flex:1 1 0;border-left:6px solid var(--col);padding-left:10px}
+.panel .datos{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;font-weight:600}
+.panel .datos b{font:400 16px Bungee,Rubik,sans-serif}
+.panel .datos .hp{display:inline-block;vertical-align:middle}
+.panel .datos .arm[hidden]{display:none}
+.panel .bar{gap:4px;margin-top:6px;max-width:none}
+.panel .slot{border-width:2px;border-radius:8px}
+.panel .slot.on{border-color:var(--col);box-shadow:0 0 0 3px var(--col)}
+.panel .slot b{font-size:11px;left:3px}
+.panel .mano{font-weight:600;font-size:15px;min-height:24px;margin-top:4px}
+.panel.caido .bar{opacity:.4}
+.msgj{position:absolute;bottom:12px;transform:translateX(-50%);max-width:44%;background:#000b;color:#fff;border:2px solid;padding:5px 14px;border-radius:14px;font-weight:600;font-size:15px;text-align:center;pointer-events:none;transition:opacity .3s}
+#ov p.nota{max-width:74ch}
+#ov .nota kbd{font-size:12px;min-width:0;padding:0 6px}
+#jugadores{margin:10px 0}
+#jugadores .tabs{margin:8px 0 0}
+#jugadores .control{border-left:8px solid var(--col)}
+button:disabled{opacity:.45;cursor:not-allowed}

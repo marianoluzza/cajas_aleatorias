@@ -161,7 +161,7 @@ function damagePlayer(amt){
 function gastarArmadura(amt){
   const p=g.p;if(!(p.armor>0))return 0;
   const a=Math.min(p.armor,amt);p.armor-=a;
-  if(p.armor<=0){p.armor=0;say(p.armorTipo==='campo'?'¡Se apagó el campo de fuerza!':'¡Se rompió el chaleco!');sonar('chaleco_roto',200,.2,'square',.05,.4);p.armorTipo=null}
+  if(p.armor<=0){p.armor=0;con(p,()=>say(p.armorTipo==='campo'?'¡Se apagó el campo de fuerza!':'¡Se rompió el chaleco!'));sonar('chaleco_roto',200,.2,'square',.05,.4);p.armorTipo=null}
   return a;
 }
 function knockPlayer(fromX,fromY,dist){
@@ -331,7 +331,7 @@ const ARMAS_ZOMBIE={
       if(d>z.r+p.r+6){const a=Math.atan2(z.y-p.y,z.x-p.x);p.x+=Math.cos(a)*170*dt;p.y+=Math.sin(a)*170*dt;pushOut(p,p.r)}
       return{stop:true};
     }
-    if(ve&&d<400&&d>80&&z.cd<=0){z.hipno=1.3;z.cd=4;say('¡Un zombie te hipnotizó!');sonar('hipnosis',300,.5,'sine',.05,2.5);gastarZ(z);return{stop:true}}
+    if(ve&&d<400&&d>80&&z.cd<=0){z.hipno=1.3;z.cd=4;con(p,()=>say('¡Un zombie te hipnotizó!'));sonar('hipnosis',300,.5,'sine',.05,2.5);gastarZ(z);return{stop:true}}
     return null;
   },
   botiquin(z){ // cura al zombie más lastimado que tenga cerca (o a él mismo)
@@ -698,7 +698,7 @@ const HABILIDADES={
       z.mira=girar(z.mira,haciaVos,2.5*dt);
       if(z.cd<=0&&d<620&&!(z.cohetes>0)){
         z.apunta=z.rage?1.1:1.5;z.aa=z.mira;
-        if(!z.avisoMira){z.avisoMira=true;say('¡Te está apuntando! Corré para un costado o escondete detrás de una pared')}
+        if(!z.avisoMira){z.avisoMira=true;con(g.p,()=>say('¡Te está apuntando! Corré para un costado o escondete detrás de una pared'))}
         sonar('mira',1200,.08,'sine',.03,1.2);
       }
     }
@@ -747,7 +747,7 @@ function updateEnemigos(dt){
     z.flash=Math.max(0,z.flash-dt);
     if(z.held)continue;
     if(updateFrio(z,dt))continue; // congelado o mareado
-    con(elegirBlanco(z),()=>moverEnemigo(z,dt)); // acá adentro, g.p es el jugador al que persigue
+    con(elegirBlanco(z),()=>{g.quien=null;moverEnemigo(z,dt)}); // acá adentro, g.p es el jugador al que persigue (y los avisos son para todos)
   }
   chocarEnemigos(dt);updateTirosEnemigos(dt);
 }

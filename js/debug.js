@@ -8,6 +8,7 @@
 //   ?powerups=pildora&pildora=gigantismo   la píldora extraña hace siempre ese efecto
 //   ?cajas=telequinesis                    todas las cajas traen eso
 //   ?sinzombies                            no vienen oleadas (para probar armas tranquilo)
+//   ?jugadores=2                           dos en esta PC: teclado y el primer joystick (sin joystick, el segundo se queda quieto)
 // La lista de nombres (jefes, armas, zombies, powerups, mapas) sale en la consola del navegador (F12).
 const DEBUG=(()=>{
   const q=new URLSearchParams(location.search);
@@ -15,6 +16,7 @@ const DEBUG=(()=>{
   const lista=(k,todos)=>{const v=q.get(k);if(!v)return[];return v==='todos'||v==='todas'?todos:v.split(',').map(s=>s.trim()).filter(Boolean)};
   const d={
     mapa:q.get('mapa'),
+    jugadores:+q.get('jugadores')===2?2:1,
     jefe:q.get('jefe'),
     oleada:+q.get('oleada')||0,
     armas:lista('armas',Object.keys(ITEMS).filter(k=>!ITEMS[k].oculto)),
@@ -45,7 +47,8 @@ if(DEBUG){
   newGame=function(){newGameNormal();aplicarDebug()};
   // arranca directo, sin pasar por el menú
   const arrancarNormal=arrancarJuego;
-  arrancarJuego=function(){arrancarNormal();start(MAPAS[DEBUG.mapa]?DEBUG.mapa:mapaId)};
+  if(DEBUG.jugadores>1){cuantosJuegan=2;controles=['teclado',mandos()[0]?.index??0]}
+  arrancarJuego=function(){const C=controles;arrancarNormal();controles=C;start(MAPAS[DEBUG.mapa]?DEBUG.mapa:mapaId)}; // el menú saca los joysticks que no están
   // el navegador no deja sonar nada hasta el primer clic o tecla
   const despertar=()=>{try{if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}};
   addEventListener('pointerdown',despertar);addEventListener('keydown',despertar);
@@ -58,11 +61,13 @@ if(DEBUG){
 }
 
 function aplicarDebug(){
-  const p=g.p;
-  // armas en la barra
-  DEBUG.armas.filter(k=>ITEMS[k]).slice(0,10).forEach((k,i)=>{g.bar[i]=k;g.uses[i]=ITEMS[k].usos||1});
-  g.sel=0;g.dirty=true;
-  for(const k of DEBUG.powerups)if(POWERUPS[k])applyPowerup(k);
+  // armas en la barra y powerups, para todos
+  cadaUno(p=>{
+    DEBUG.armas.filter(k=>ITEMS[k]).slice(0,10).forEach((k,i)=>{g.bar[i]=k;g.uses[i]=ITEMS[k].usos||1});
+    g.sel=0;g.dirty=true;
+    for(const k of DEBUG.powerups)if(POWERUPS[k])applyPowerup(k);
+    p.sinMando=typeof p.control==='number'&&!mandos().some(m=>m.index===p.control); // cuando aparezca un joystick, es suyo
+  });
   // las cajas del principio también traen lo pedido
   if(DEBUG.cajas.length)for(const b of g.boxes)b.item=randItem();
   // oleada o jefe
@@ -98,6 +103,7 @@ function abrirPanelPrueba(){
     <form id="dbgForm" class="dbg">
       <div class="fila">
         <label>Mapa <select name="mapa">${opc(Object.entries(MAPAS).map(([k,m])=>[k,m.nombre]),D.mapa,'(el de siempre)')}</select></label>
+        <label>Jugadores <select name="jugadores">${opc([['2','2 en esta PC']],D.jugadores>1?'2':'','1')}</select></label>
         <label>Jefe <select name="jefe">${opc(JEFES.map(j=>[j.id,j.name]),D.jefe,'(ninguno)')}</select></label>
         <label>Oleada <input name="oleada" type="number" min="0" max="99" value="${D.oleada||''}" placeholder="1"></label>
         <label>Cajas traen <select name="cajas">${opc(armas,D.cajas[0],'(al azar)')}</select></label>
@@ -118,7 +124,7 @@ function abrirPanelPrueba(){
   f.onsubmit=e=>{
     e.preventDefault();
     const q=new URLSearchParams(),v=n=>f.elements[n].value;
-    for(const n of ['mapa','jefe','cajas'])if(v(n))q.set(n,v(n));
+    for(const n of ['mapa','jugadores','jefe','cajas'])if(v(n))q.set(n,v(n));
     if(+v('oleada')>1&&!v('jefe'))q.set('oleada',v('oleada'));
     const sel=n=>[...f.querySelectorAll(`[name=${n}]:checked`)].map(i=>i.value);
     if(sel('armas').length)q.set('armas',sel('armas').join(','));

@@ -124,7 +124,8 @@ function nuevoJugador(s,n=0){
     bar:Array(10).fill(null),uses:Array(10).fill(0),sel:0,det:[],mx:s.x+100,my:s.y,down:false,beam:null,hielo:null,gancho:null,spin:0,mgT:0,tk:null,dirty:true,
     campo:new Int32Array(GW*GH)}; // campo: por dónde lo persiguen los zombies (ver flow)
 }
-function con(j,fn){const antes=g.p;g.p=j;try{return fn(j)}finally{g.p=antes}}
+// g.quien: a quién le toca el aviso de say(); null = a todos.
+function con(j,fn){const antes=g.p,q=g.quien;g.p=g.quien=j;try{return fn(j)}finally{g.p=antes;g.quien=q}}
 let cuantosJuegan=1; // jugadores de la próxima partida
 const activos=()=>g.jugadores.filter(j=>!j.caido);            // los que están en pie
 function cadaUno(fn){for(const j of activos())con(j,fn)}
@@ -133,7 +134,7 @@ const lejosDe=(x,y)=>Math.min(...activos().map(j=>Math.hypot(x-j.x,y-j.y))); // 
 const masGente=k=>1+k*(g.jugadores.length-1);                 // cuánto crece algo por cada jugador de más
 function newGame(){
   const s=mapa.spawn,jugadores=Array.from({length:cuantosJuegan},(_,n)=>nuevoJugador(n?lugarLibreCerca(s.x+n*44,s.y,14):s,n));
-  g={p:jugadores[0],jugadores,zs:[],boxes:[],proj:[],eproj:[],cars:[],fx:[],decals:[],nades:[],mines:[],cascaras:[],cebos:[],charcos:[],chorro:null,orbita:0,strikes:[],planes:[],pus:[],cargas:[],fuegos:[],
+  g={p:jugadores[0],quien:null,jugadores,zs:[],boxes:[],proj:[],eproj:[],cars:[],fx:[],decals:[],nades:[],mines:[],cascaras:[],cebos:[],charcos:[],chorro:null,orbita:0,strikes:[],planes:[],pus:[],cargas:[],fuegos:[],
      puT:R(...AJUSTES.powerupCada)*.6,wave:0,toSpawn:0,spawnT:0,boxT:3,between:null,score:0,boss:null,bossPending:false,
      state:'play',paused:false,flowT:0,heli:null,heliT:R(8,14),shake:0,clones:[],clima:{tormenta:0,meteoritos:0},climaT:{},caidas:[],relampago:0,reloj:0};
   for(const k of PROPIO)Object.defineProperty(g,k,{get(){return this.p[k]},set(v){this.p[k]=v}});
@@ -141,7 +142,12 @@ function newGame(){
   cadaUno(()=>flow());
 }
 
-function say(t){if(g?.callado)return;const m=$('msg');m.textContent=t;m.style.opacity=1;clearTimeout(say.t);say.t=setTimeout(()=>m.style.opacity=0,2200)}
+// Aviso corto. De a dos, lo que le pasa a uno solo (lo que se dice adentro de con()) sale de su lado de la pantalla.
+function say(t){
+  if(g?.callado)return;
+  const m=(g?.quien&&g.jugadores.length>1&&$('msg'+g.quien.n))||$('msg');
+  m.textContent=t;m.style.opacity=1;clearTimeout(m.reloj);m.reloj=setTimeout(()=>m.style.opacity=0,2200);
+}
 function banner(t){const b=$('banner');b.textContent=t;b.style.opacity=1;clearTimeout(banner.t);banner.t=setTimeout(()=>b.style.opacity=0,2000)}
 function splat(x,y,c,n=8){for(let i=0;i<n;i++){const a=Math.random()*7,s=R(40,180);g.fx.push({k:'p',x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,t:.5,c})}}
 

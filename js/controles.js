@@ -35,7 +35,7 @@ function leerMandos(){
     const B=botones(m),p=g.jugadores.find(j=>j.control===m.index)||(g.jugadores[0].control===null&&g.jugadores.length===1?g.jugadores[0]:null);
     if(g.state!=='play'||g.paused||!$('ov').hidden){menuConMando(m,B);continue}
     if(!p)continue;
-    if(B.toca(MANDO.START)){togglePause();continue}
+    if(B.toca(MANDO.START)){togglePause(p);continue}
     if(B.toca(MANDO.SELECT)){toggleHelp();continue}
     const [cx,cy,cam]=palanca(m,0),[ax,ay,apunta]=palanca(m,2);
     if(!conMando(p)){if(!cam&&!apunta&&!B.ahora.some(Boolean))continue;p.usa='mando'}
@@ -84,6 +84,7 @@ addEventListener('gamepaddisconnected',e=>seFueMando(e.gamepad.index));
 addEventListener('gamepadconnected',e=>llegoMando(e.gamepad.index));
 function seFueMando(i){
   delete antesMando[i];if(!g)return;
+  if(menuAbierto()){showMenu();return}
   const p=g.jugadores.find(j=>j.control===i||(j.control===null&&conMando(j)));if(!p)return;
   p.camina=[0,0];p.down=false;if(p.control===null)p.usa='teclado';else p.sinMando=true;
   if(g.state==='play'&&!g.paused)togglePause();
@@ -93,5 +94,23 @@ function llegoMando(i){ // si a alguien se le había desconectado, sigue con est
   if(!g)return;
   const p=g.jugadores.find(j=>j.sinMando);
   if(p&&!g.jugadores.some(j=>j!==p&&j.control===i)){p.control=controles[p.n]=i;p.sinMando=false}
-  if(g.state==='menu'&&!ayudaAbierta&&$('jugadores'))showMenu();
+  if(menuAbierto())showMenu();
+}
+const menuAbierto=()=>g.state==='menu'&&!ayudaAbierta&&!!$('jugadores');
+
+/* ---------- quién juega con qué (se elige en el menú) ---------- */
+const controlesPosibles=()=>['teclado',...mandos().map(m=>m.index)];
+// Deja a cada uno con un control que exista y que no tenga otro. undefined = falta conectar un joystick
+function arreglarControles(){
+  if(cuantosJuegan<2){controles=[null];return}
+  const libres=controlesPosibles(),de=n=>{const i=libres.indexOf(controles[n]);if(i<0)return;libres.splice(i,1);return controles[n]};
+  const L=Array.from({length:cuantosJuegan},(_,n)=>de(n));
+  controles=L.map(c=>c===undefined?libres.shift():c);
+}
+const faltaControl=()=>controles.includes(undefined);
+// Pasa al control siguiente; si lo tenía otro jugador, se lo cambia por el suyo
+function cambiarControl(n){
+  const P=controlesPosibles(),nuevo=P[(P.indexOf(controles[n])+1)%P.length],otro=controles.indexOf(nuevo);
+  if(otro>=0)controles[otro]=controles[n];
+  controles[n]=nuevo;
 }

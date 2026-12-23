@@ -20,6 +20,22 @@ El juego usa [Phaser 4](https://phaser.io) para dibujar el mundo. Los menús, la
 | `H` | Ayuda: armas, powerups, enemigos y jefes |
 | `1`…`9`, `0` | Elegir espacio de la barra |
 
+Con joystick (también jugando solo):
+
+| Joystick | Acción |
+|---|---|
+| Palanca izquierda | Moverse |
+| Palanca derecha | Apuntar: cuánto la inclinás es la distancia |
+| `RT` | Golpear / usar el objeto |
+| `LT` | Lanzar / soltar objeto |
+| `A` | Abrir caja |
+| `LB` `RB` | Elegir espacio de la barra |
+| `Start` / `Select` | Pausa / Ayuda |
+
+### De a dos en la misma PC
+
+En el menú, **2 en esta PC**: uno con teclado y mouse y otro con joystick, o los dos con joystick. La pantalla es una sola mientras están cerca y se parte en dos cuando se separan. El que se queda sin vida cae y vuelve en la próxima oleada, o antes si un compañero usa un crucifijo al lado (si el que cae tiene uno en la barra, se levanta solo). Con el botiquín en la mano, `F` cura al compañero. Se pierde cuando caen los dos.
+
 ## Contenido
 
 Todo el detalle está en la pantalla de **Ayuda** del juego (tecla `H`), que se arma sola con los datos de `js/config.js`.
@@ -47,6 +63,7 @@ El panel en realidad arma parámetros en la dirección del juego, que también s
 | Parámetro | Qué hace | Ejemplo |
 |---|---|---|
 | `mapa` | Arranca directo en ese mapa | `?mapa=trinchera` |
+| `jugadores` | `2`: dos en esta PC, teclado y el primer joystick (sin joystick, el segundo se queda quieto) | `?jugadores=2` |
 | `jefe` | Arranca directo con ese jefe | `?jefe=helicoptero` |
 | `oleada` | Empieza en esa oleada | `?oleada=12` |
 | `armas` | Pone esas armas en la barra (`todas` = las primeras 10) | `?armas=minigun,c4,lanzacohetes` |
@@ -76,6 +93,8 @@ Nombres: jefes `carnicero`, `reina`, `brujo`, `helicoptero`, `super`, `gusano`, 
 - `js/enemigos.js`: oleadas, comportamiento de cada zombie y de los jefes, a quién le pega cada cosa (`blancos`) y el daño por tipo (`herir`).
 - `js/dibujo.js`: dibujos provisorios hechos con código (personajes, zombies, íconos). Se convierten en texturas de Phaser.
 - `js/escena.js`: la escena de Phaser que muestra el mundo: cámara, sprites, efectos, radar y barra del jefe.
+- `js/pantalla.js`: de a dos, la cámara compartida o dividida y lo que cada uno ve de su lado.
+- `js/controles.js`: teclado o joystick de cada jugador, y los menús con joystick.
 - `assets/manifest.js`: imágenes y sonidos propios. Un PNG con la clave de un dibujo lo reemplaza (lista de claves en `assets/LEEME.md`).
 - `servidor.js`: servidor local mínimo que usa `Jugar.bat`.
 - `js/interfaz.js`: menú, pausa, ayuda, barra rápida, teclado y mouse.

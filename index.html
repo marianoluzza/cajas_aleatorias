@@ -16,8 +16,8 @@
 <header>
   <h1>Cajas <span>Aleatorias</span></h1>
   <div class="hud">
-    <span>Vida <span class="hp" style="display:inline-block;vertical-align:middle"><i id="hpb" style="width:100%"></i></span></span>
-    <span id="arw" hidden><span id="arn">Chaleco</span> <span class="hp ar" style="display:inline-block;vertical-align:middle"><i id="arb" style="width:0"></i></span></span>
+    <span class="uno">Vida <span class="hp" style="display:inline-block;vertical-align:middle"><i id="hpb" style="width:100%"></i></span></span>
+    <span id="arw" class="uno" hidden><span id="arn">Chaleco</span> <span class="hp ar" style="display:inline-block;vertical-align:middle"><i id="arb" style="width:0"></i></span></span>
     <span>Mapa <b id="mp">El Barrio</b></span>
     <span>Oleada <b id="wv">0</b></span>
     <span>Zombies <b id="zc">0</b></span>
@@ -28,11 +28,14 @@
 <div class="stage" id="stage">
   <canvas id="cv"></canvas>
   <div id="msg" style="opacity:0"></div>
+  <div id="msg0" class="msgj" style="opacity:0"></div>
+  <div id="msg1" class="msgj" style="opacity:0"></div>
   <div id="banner" style="opacity:0"></div>
   <div id="ov"><div id="ovc"><h2>Cajas Aleatorias</h2><p>Cargando…</p></div></div>
 </div>
-<div class="bar" id="bar"></div>
-<div id="name"></div>
+<div class="bar uno" id="bar"></div>
+<div id="name" class="uno"></div>
+<div id="paneles"></div>
 <p class="help">Las armas se gastan: mirá la barrita de cada espacio y seguí buscando cajas. Apretá <kbd>H</kbd> para ver todas las armas, powerups, enemigos y jefes.</p>
 </main>
 <!-- Phaser 4: la copia local (npm install); si no está, se baja de internet -->
@@ -49,6 +52,7 @@
 <script src="js/bestias.js"></script>
 <script src="js/controles.js"></script>
 <script src="js/dibujo.js"></script>
+<script src="js/pantalla.js"></script>
 <script src="js/escena.js"></script>
 <script src="js/interfaz.js"></script>
 <script src="js/debug.js"></script>
