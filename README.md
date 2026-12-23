@@ -91,7 +91,7 @@ Nombres: jefes `carnicero`, `reina`, `brujo`, `helicoptero`, `super`, `gusano`, 
 - `npm run probar -- --semilla=7`: lo mismo con otro azar.
 - `npm run probar -- --fotos`: además guarda capturas en `pruebas/fotos/`.
 
-Los casos están en `pruebas/casos/`. Hace falta Node 22 o más nuevo.
+Los casos están en `pruebas/casos/`. Hace falta Node 22 o más nuevo. `huella.js` simula partidas de un jugador y las resume en un número: si un cambio que no debía cambiar el juego mueve un número, algo se rompió.
 
 ## Créditos
 
