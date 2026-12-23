@@ -39,6 +39,21 @@ var CASOS={
   caido_vuelve_en_la_otra_oleada(){const [a,b]=juntos(2);b.x=1700;a.hp=0;pasar(.2);con(a,()=>{a.bar[3]='katana'});const cayo=a.caido;nextWave();return{ok:cayo&&!a.caido&&a.hp===25&&D(a,b)<150&&a.bar[3]==='katana'&&a.inv>1,hp:a.hp}},
   oleada_cura_a_todos(){const [a,b]=juntos(2);a.hp=b.hp=50;g.wave=1;g.between=null;g.toSpawn=0;pasar(1/60);return{ok:a.hp===65&&b.hp===65}},
   records_aparte(){juntos(1);const a=claveRecord('barrio');juntos(2);const b=claveRecord('barrio');return{ok:a==='barrio'&&b!==a,a,b}},
+  // botiquín y crucifijo
+  botiquin_cura_al_otro(){const [a,b]=juntos(2);b.x=a.x+50;b.hp=30;con(a,()=>{dar('botiquin');throwIt()});return{ok:b.hp===80&&a.hp===100&&!a.bar[0],b:b.hp}},
+  botiquin_te_cura(){const [a,b]=juntos(2);a.hp=30;con(a,()=>{dar('botiquin');use()});return{ok:a.hp===80&&!a.bar[0],a:a.hp}},
+  botiquin_no_se_gasta_en_vano(){const r={},m=(k,f)=>{const [a,b]=juntos(2);b.x=a.x+50;con(a,()=>dar('botiquin'));f(a,b);r[k]=a.bar[0]==='botiquin'};
+    m('otro_sano',a=>con(a,throwIt));m('otro_lejos',(a,b)=>{b.x=a.x+400;b.hp=10;con(a,throwIt)});m('vos_sano',a=>con(a,use));m('otro_caido',(a,b)=>{b.hp=0;pasar(.1);con(a,throwIt);r.sigue_caido=b.caido});
+    return{ok:Object.values(r).every(Boolean),r}},
+  botiquin_no_pasa_de_100(){const [a,b]=juntos(2);b.x=a.x+50;b.hp=90;con(a,()=>{dar('botiquin');throwIt()});return{ok:b.hp===100}},
+  crucifijo_levanta_al_otro(){const r=[];for(const f of [use,throwIt]){const [a,b]=juntos(2);b.x=a.x+50;b.hp=0;pasar(.1);const cayo=b.caido;con(a,()=>{dar('crucifijo');f()});r.push(cayo&&!b.caido&&b.hp===50&&b.inv>1.5&&!a.bar[0])}return{ok:r.every(Boolean),r}},
+  crucifijo_no_se_gasta_en_vano(){const [a,b]=juntos(2);con(a,()=>{dar('crucifijo');use()});const sano=a.bar[0]==='crucifijo';b.x=a.x+500;b.hp=0;pasar(.1);con(a,use);return{ok:sano&&a.bar[0]==='crucifijo'&&b.caido}},
+  crucifijo_te_levanta_solo(){const [a,b]=juntos(2);con(a,()=>{a.bar[4]='crucifijo';a.uses[4]=1});a.hp=0;pasar(.1);const una=!a.caido&&a.hp===50&&!a.bar[4];a.hp=0;pasar(.1);return{ok:una&&a.caido&&g.state==='play'}},
+  crucifijo_del_ultimo_en_pie(){const [a,b]=juntos(2);b.hp=0;pasar(.1);a.bar[0]='crucifijo';a.uses[0]=1;a.hp=0;pasar(.1);return{ok:g.state==='play'&&a.hp===50&&b.caido}},
+  crucifijo_solo_en_cooperativo(){const v=n=>{juntos(n);let c=0,b=0;for(let i=0;i<6000;i++){const k=randItem();if(k==='crucifijo')c++;if(k==='botiquin')b++}const ay=objetosDeAhora().includes('crucifijo');return[c>0,b>0,ay]};const a=v(1),b=v(2);return{ok:''+a==='false,true,false'&&''+b==='true,true,true',a,b}},
+  nadie_roba_el_crucifijo(){const [a]=juntos(2);const z=zombi('evolucionado',1500,1000);con(a,()=>applyPowerup('clon'));g.boxes=[newBox({x:1500,y:1010},{item:'crucifijo'})];a.x=300;pasar(3);return{ok:g.boxes.length===1&&!z.item}},
+  zombie_con_botiquin_cura_a_otro(){juntos(2);const z=zombi('evolucionado',1700,800,{item:'botiquin',usos:1,cd:0}),w=zombi('grandote',1750,860);w.hp=20;pasar(.3);return{ok:w.hp>60&&!z.item,hp:w.hp}},
+  clon_con_botiquin_cura_al_dueno(){const [a]=juntos(1);a.hp=40;applyPowerup('clon');const c=g.clones[0];c.bar.fill(null);darleAlClon(c,'botiquin');pasar(1);return{ok:a.hp===90&&!c.bar.includes('botiquin'),hp:a.hp}},
   // cada jefe y cada bestia con cuatro jugadores: ninguna cuenta rota, y a todos los pueden alcanzar
   ...Object.fromEntries(JEFES.map(j=>['cuatro_contra_'+j.id,()=>{const L=juntos(4);L.forEach((p,i)=>{p.x=900+(i%2)*600;p.y=600+(i>>1)*400});const z=jefe(j.id,1200,800);z.cd=z.cd2=1;let nan=0;const b=new Set();pasar(25,()=>{for(const p of L){if(!Number.isFinite(p.x+p.y+p.hp))nan++;p.hp=Math.max(p.hp,60)}for(const o of g.zs){if(!Number.isFinite(o.x+o.y))nan++;b.add(o.blanco?.n)}z.hp=Math.max(z.hp,z.max*.2)});return{ok:!nan&&g.state==='play'&&b.size>=1,nan,blancos:[...b]}}])),
   partida_de_cuatro(){mapa.obs=obs=ORIG.obs;cuantosJuegan=4;usarMapa('barrio');newGame();g.paused=true;let nan=0;const its=Object.keys(ITEMS).filter(k=>ITEMS[k].w>0);

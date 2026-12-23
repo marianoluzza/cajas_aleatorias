@@ -110,7 +110,9 @@ function saveBest(id,v){bests[id]=v;try{localStorage.setItem('cajas_best_'+id,v)
 /* ---------- estado ---------- */
 let g;
 const mouse={sx:undefined,sy:undefined};
-function randItem(){const ks=Object.keys(ITEMS);let tot=0;for(const k of ks)tot+=ITEMS[k].w;let r=Math.random()*tot;for(const k of ks){r-=ITEMS[k].w;if(r<=0)return k}return ks[0]}
+// Los objetos que existen en esta partida (jugando solo, los del cooperativo no)
+const objetosDeAhora=()=>Object.keys(ITEMS).filter(k=>!ITEMS[k].soloCoop||cuantosJuegan>1);
+function randItem(){const ks=objetosDeAhora();let tot=0;for(const k of ks)tot+=ITEMS[k].w;let r=Math.random()*tot;for(const k of ks){r-=ITEMS[k].w;if(r<=0)return k}return ks[0]}
 // cada caja ya sabe qué tiene adentro (la clarividencia lo muestra)
 function newBox(pos,extra){return{x:pos.x,y:pos.y,t:Math.random()*6,vx:0,vy:0,fall:0,item:randItem(),...extra}}
 // Cada jugador tiene lo suyo: cuerpo, barra, mira y lo que está usando. g.p es el jugador del que se está hablando
@@ -176,12 +178,14 @@ function caer(p){
   p.hp=0;p.down=false;p.hurt=0;p.mov=false;p.beam=p.hielo=null;p.spin=0;
   if(p.tk)tkRelease();
   if(p.gancho){if(p.gancho.o)p.gancho.o.held=false;p.gancho=null}
+  const cruz=p.bar.indexOf('crucifijo');
+  if(cruz>=0){consume(cruz);revivir(p,AJUSTES.crucifijoVida);say('¡El crucifijo te levantó!');sonar('revivir',520,.5,'sine',.07,2);return}
   p.caido=true;
   if(g.jugadores.length<2||!activos().length)return;
   if(hitsObs(p.x,p.y,p.r)){const s=lugarLibreCerca(p.x,p.y,p.r);p.x=s.x;p.y=s.y} // que se pueda llegar hasta él
   p.volando=false;p.aterriza=null;
   splat(p.x,p.y,'#e63946',14);g.fx.push({k:'txt',x:p.x,y:p.y-24,t:1.2,s:'¡cayó!',c:'#ff7070'});sonar('barra_llena',150,.4,'sawtooth',.06,.4);
-  say('¡Caíste! Volvés en la próxima oleada, si queda alguien en pie');
+  say('¡Caíste! Te levanta un crucifijo, o volvés en la próxima oleada');
 }
 function revivir(p,vida){
   p.caido=false;p.hp=vida;p.inv=2;p.cd=.3;pushOut(p,p.r);con(p,()=>flow());

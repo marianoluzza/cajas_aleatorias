@@ -92,7 +92,7 @@ function abrirPanelPrueba(){
   const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
   const opc=(lista,sel,vacio)=>`<option value="">${vacio}</option>`+lista.map(([v,t])=>`<option value="${v}"${v===sel?' selected':''}>${esc(t)}</option>`).join('');
   const marcas=(nombre,lista,sel)=>lista.map(([v,t])=>`<label><input type="checkbox" name="${nombre}" value="${v}"${sel.includes(v)?' checked':''}> ${esc(t)}</label>`).join('');
-  const armas=Object.entries(ITEMS).filter(([,d])=>!d.oculto).map(([k,d])=>[k,d.name]);
+  const armas=objetosDeAhora().filter(k=>!ITEMS[k].oculto).map(k=>[k,ITEMS[k].name]);
   const cant=Object.fromEntries(D.zombies);
   showOv(`<h2>Modo prueba</h2>
     <form id="dbgForm" class="dbg">

@@ -38,6 +38,8 @@ const ASSETS={
     caja:{archivos:['assets/sonidos/cards-pack-open-1.ogg','assets/sonidos/cards-pack-open-2.ogg'],vol:0.7},
     powerup:{archivos:['assets/sonidos/maximize_006.ogg','assets/sonidos/maximize_008.ogg'],vol:0.5},
     comer:{archivos:['assets/sonidos/drop_002.ogg'],vol:0.6},
+    curar:{archivos:['assets/sonidos/maximize_006.ogg'],vol:0.5},   // botiquín
+    revivir:{archivos:['assets/sonidos/maximize_008.ogg'],vol:0.7}, // crucifijo
     gastado:{archivos:['assets/sonidos/error_004.ogg'],vol:0.4},
     barra_llena:{archivos:['assets/sonidos/error_002.ogg'],vol:0.4},
     chaleco_roto:{archivos:['assets/sonidos/glass_002.ogg','assets/sonidos/glass_004.ogg'],vol:0.6},

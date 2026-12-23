@@ -15,11 +15,11 @@ var CASOS={
   clon_recibe_tiros(){applyPowerup('clon');const c=g.clones[0];c.inv=0;g.eproj.push({k:'bala',x:c.x-5,y:c.y,vx:1,vy:0,dmg:8,go:0,max:600,c:'#ffe066',r:3});pasar(1/60);return{ok:Math.abs(c.hp-92)<.2&&!g.eproj.length,hp:c.hp}},
   clon_boomerang_no_te_lo_da(){Math.random=()=>.5;dar('boomerang');applyPowerup('clon');const c=g.clones[0];g.bar[0]=null;zombi('grandote',1480,800,{hp:1e6,sp:0});let vio=false,volvio=false;pasar(5,()=>{if(!c.bar.includes('boomerang'))vio=true;else if(vio)volvio=true});return{ok:vio&&volvio&&!g.bar.includes('boomerang')}},
   // el clon con cada arma: la usa, lastima, no te toca la barra ni te hace daño ni te mueve
-  ...Object.fromEntries(Object.keys(ITEMS).filter(k=>ITEMS[k].w>0).map(k=>['clon_con_'+k,()=>{
-    if(k!=='boomerang')Math.random=azar;dar('zanahoria');g.bar[1]='minas';g.uses[1]=2;applyPowerup('clon');const c=g.clones[0];c.bar.fill(null);c.uses.fill(0);c.sel=0;c.t=99;darleAlClon(c,k);if(k==='banana')c.hp=50;
+  ...Object.fromEntries(Object.keys(ITEMS).filter(k=>ITEMS[k].w>0&&!ITEMS[k].soloCoop).map(k=>['clon_con_'+k,()=>{
+    if(k!=='boomerang')Math.random=azar;dar('zanahoria');g.bar[1]='minas';g.uses[1]=2;applyPowerup('clon');const c=g.clones[0];c.bar.fill(null);c.uses.fill(0);c.sel=0;c.t=99;darleAlClon(c,k);if(k==='banana'||k==='botiquin')c.hp=50;
     const x0=g.p.x,z=zombi('grandote',k==='minas'?1380:1450,800,{hp:4000,max:4000}),z2=zombi('comun',1440,860,{hp:3000,max:3000});let uso=0;const u0=c.uses[0];
     const n0=c.x;pasar(7,()=>{c.hp=Math.max(c.hp,60);if(c.bar[0]!==k||c.uses[0]!==u0)uso=1;if(g.p.hp<100&&!g.zs.some(z=>D(z,g.p)<z.r+26))uso=2;g.p.hp=100});
-    const danio=8000-1000-(z.hp+z2.hp),pasivos=['cebo','bidon','hipnosis','doble','piedra','congelador'];
+    const danio=8000-1000-(z.hp+z2.hp),pasivos=['botiquin','cebo','bidon','hipnosis','doble','piedra','congelador'];
     return{ok:uso===1&&g.bar[0]==='zanahoria'&&g.bar[1]==='minas'&&g.uses[1]===2&&!g.bar.slice(2).some(Boolean)&&g.p.x===x0&&(danio>15||pasivos.includes(k))&&!g.callado&&!g.beam&&!g.gancho,uso,danio:danio|0}}])),
   clon_c4_no_te_lastima(){let peor=100,exploto=0;for(let i=0;i<25;i++){campoLibre();dar('c4');applyPowerup('clon');g.bar[0]=null;const z=zombi('grandote',1330,800,{hp:4000,max:4000,sp:0});z.d={...z.d,dps:0};pasar(4);peor=Math.min(peor,g.p.hp);if(z.hp<3900&&!g.cargas.length)exploto++}return{ok:peor===100&&exploto===25,peor,exploto}},
   tormenta(){applyPowerup('tormenta');let n=0,cerca=1e9,lejos=0,aviso=9;const cae=CLIMAS.tormenta.cae;CLIMAS.tormenta.cae=c=>{n++;const d=D(c,g.p);cerca=Math.min(cerca,d);lejos=Math.max(lejos,d);cae(c)};pasar(25);CLIMAS.tormenta.cae=cae;return{ok:n>12&&cerca>=130&&lejos<=270&&g.p.hp===100&&!g.clima.tormenta&&!g.caidas.length,n,cerca:cerca|0,lejos:lejos|0}},

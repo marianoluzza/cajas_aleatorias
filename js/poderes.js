@@ -133,7 +133,7 @@ const ARMAS_CLON={
   granada:{d:400,quieto:250},lanzacohetes:{d:480,quieto:260},ataque:{d:520,quieto:280},boomerang:{d:360,quieto:170},shuriken:{d:480,quieto:200},gancho:{d:420,quieto:180},
   minas:{d:170,quieto:200},auto:{d:480,quieto:220},trineo:{d:480,quieto:220},cebo:{d:380,quieto:240,F:true},bidon:{d:380,quieto:240,F:true},matafuegos:{d:420,quieto:200,F:true},
   hipnosis:{d:420,quieto:220,sinJefes:true},telequinesis:{d:420,quieto:220,sinJefes:true},superheroe:{d:320},c4:{d:300,quieto:260,F:true},detonador:{d:9999,quieto:260,noInicial:true},
-  cascara:{d:240,quieto:160,noInicial:true},zanahoria:{d:480,quieto:200,F:true,noInicial:true},banana:{d:480,quieto:200,F:true,noInicial:true},piedra:{d:9999,noInicial:true},doble:{d:9999,noInicial:true}
+  botiquin:{d:0,quieto:220,noInicial:true},cascara:{d:240,quieto:160,noInicial:true},zanahoria:{d:480,quieto:200,F:true,noInicial:true},banana:{d:480,quieto:200,F:true,noInicial:true},piedra:{d:9999,noInicial:true},doble:{d:9999,noInicial:true}
 };
 function atacarClon(c,dt,e,d,ve){
   const it=c.bar[c.sel],A=ARMAS_CLON[it];
@@ -144,6 +144,12 @@ function atacarClon(c,dt,e,d,ve){
     return;
   }
   if(ITEMS[it]?.comida&&c.hp<=75){como(c,use);return}
+  const cura=c.bar.indexOf('botiquin'); // el botiquín es primero para vos y después para él
+  if(cura>=0&&c.cd<=0){
+    const vos=g.p.hp<=60&&!g.p.caido&&Math.hypot(g.p.x-c.x,g.p.y-c.y)<AJUSTES.ayudarAlcance;
+    if(vos||c.hp<=60){c.sel=cura;como(c,vos?throwIt:use);return}
+  }
+  if(it==='botiquin')return;
   if(!e)return;
   if(!A){if(d<c.r+e.r+24)como(c,use);return} // a las piñas (con el traje eliminan de un golpe)
   if(it==='superheroe'){if(d<A.d)como(c,use);return}
@@ -194,12 +200,12 @@ function updateClon(c,dt){
   const d=e?Math.hypot(e.x-c.x,e.y-c.y):1e9;
   // si lo que tiene en la mano no le sirve ahora, cambia por lo otro que tenga
   const it0=c.bar[c.sel],otro=c.bar.findIndex((k,i)=>k&&i!==c.sel);
-  if(otro>=0&&it0!=='detonador'&&(!it0||it0==='piedra'||it0==='doble'||(e&&ARMAS_CLON[it0]?.sinJefes&&(e.boss||e.parte||e.d.inerte))))c.sel=otro;
-  const it=c.bar[c.sel],A=ARMAS_CLON[it],tiene=c.bar.filter(k=>k&&k!=='piedra'&&k!=='doble').length;
+  if(otro>=0&&it0!=='detonador'&&(!it0||it0==='botiquin'||it0==='piedra'||it0==='doble'||(e&&ARMAS_CLON[it0]?.sinJefes&&(e.boss||e.parte||e.d.inerte))))c.sel=otro;
+  const it=c.bar[c.sel],A=ARMAS_CLON[it],tiene=c.bar.filter(k=>k&&k!=='piedra'&&k!=='doble'&&k!=='botiquin').length;
   // cajas: si está sin arma va a buscar una; si está tranquilo, junta otra de repuesto. No te saca las que tenés al lado
   let caja=null,bd=tiene?420:900;
   if(tiene<2&&!(c.suit>0)&&!(tiene&&d<300))for(const b of g.boxes){
-    if(b.fall||b.held||Math.hypot(b.x-p.x,b.y-p.y)<AJUSTES.clonTeDeja)continue;
+    if(!agarrable(b)||Math.hypot(b.x-p.x,b.y-p.y)<AJUSTES.clonTeDeja)continue;
     const n=Math.hypot(b.x-c.x,b.y-c.y);if(n<bd){bd=n;caja=b}
   }
   if(e){c.mx=e.x;c.my=e.y}else if(caja){c.mx=caja.x;c.my=caja.y}else{c.mx=c.x+Math.cos(p.ang)*100;c.my=c.y+Math.sin(p.ang)*100}

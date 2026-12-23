@@ -128,6 +128,21 @@ function airStrike(){
   say('¡Ataque aéreo en camino!');sonar('avion',900,1.2,'sine',.04,.3);sonar('bomba_cae');p.cd=.4;consume();
 }
 
+// Botiquín: cura al que le digas (vos con clic, el compañero lastimado más cercano con F)
+function curar(j){
+  if(!j||j.hp>=100){say(cuantosJuegan>1&&!j?'Acercate a un compañero lastimado':'Ya tenés toda la vida');return}
+  const n=Math.min(AJUSTES.botiquinVida,100-j.hp);j.hp+=n;g.p.cd=.3;consume();
+  g.fx.push({k:'txt',x:j.x,y:j.y-24,t:.9,s:'+'+Math.round(n),c:'#7dff8a'},{k:'poof',x:j.x,y:j.y,t:.4,c:'#7dff8a'});
+  sonar('curar',520,.2,'triangle',.06,1.8);say(j===g.p?'Te curaste':'¡Lo curaste!');
+}
+const cercaTuyo=lista=>masCercano(lista.filter(j=>j!==g.p),g.p.x,g.p.y,AJUSTES.ayudarAlcance);
+// Crucifijo: levanta al compañero caído que tengas al lado
+function usarCrucifijo(){
+  const j=cercaTuyo(g.jugadores.filter(j=>j.caido));
+  if(!j){say('Usalo al lado de un compañero caído. Si caés vos, te levanta solo');return}
+  consume();g.p.cd=.3;revivir(j,AJUSTES.crucifijoVida);sonar('revivir',520,.5,'sine',.07,2);say('¡Lo levantaste!');
+}
+
 function use(){
   const p=g.p,it=g.bar[g.sel];
   if(p.cd>0)return;
@@ -155,6 +170,8 @@ function use(){
     if(it==='banana'){g.bar[g.sel]='cascara';g.uses[g.sel]=1;g.dirty=true;queda='. Te quedó la cáscara: tirala con clic o F'}else consume();
     say('¡Ñam! +'+vida+' de vida'+queda);sonar('comer',520,.12,'triangle',.06,1.6);g.fx.push({k:'txt',x:p.x,y:p.y-24,t:.8,s:'+'+vida,c:'#7dff8a'});return;
   }
+  if(it==='botiquin'){curar(p);return}
+  if(it==='crucifijo'){usarCrucifijo();return}
   if(it==='cascara'){tirarCascara();return}
   if(it==='doble'){blink();return}
   if(it==='telequinesis'){tkGrab();return}
@@ -171,14 +188,15 @@ function throwIt(){
   const p=g.p,it=g.bar[g.sel];
   if(p.cd>0)return;
   if(!it){say('No tenés nada en la mano');return}
-  if(it==='doble'||it==='superheroe'||it==='detonador'){use();return}
+  if(it==='doble'||it==='superheroe'||it==='detonador'||it==='crucifijo'){use();return}
+  if(it==='botiquin'&&(cuantosJuegan>1||p.esClon)){curar(cercaTuyo(activos().filter(j=>j.hp<100)));return}
   if(lanzarEspecial(it))return;
   if(it==='c4'){ponerC4(true);return}
   if(it==='cascara'){tirarCascara();return}
   if(it==='minigun'||it==='lanzacohetes'){consume();say('Soltaste: '+ITEMS[it].name);return}
   if(it==='ataque'){airStrike();return}
   if(it==='telequinesis'){if(g.tk)return;consume();say('Soltaste la Telequinesis');return}
-  if(['pistola','laser','escopeta','lanzallamas','laserrojo'].includes(it)){consume();say('Soltaste: '+ITEMS[it].name);return}
+  if(['pistola','laser','escopeta','lanzallamas','laserrojo','botiquin'].includes(it)){consume();say('Soltaste: '+ITEMS[it].name);return}
   p.cd=.35;const a=p.ang,c=Math.cos(a),s=Math.sin(a);
   if(it==='minas'){
     g.mines.push({x:p.x,y:p.y,arm:.9,boom:0});p.cd=.3;sonar('mina',300,.08,'square',.04,.7);

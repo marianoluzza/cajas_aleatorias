@@ -43,7 +43,7 @@ var CASOS={
     const z=zombi('evolucionado',k==='guitarra'?1260:1420,800,{item:k,usos:usosZombie(k),cd:0,hp:30,max:60});let lento=0,usos=0;
     pasar(9,()=>{lento=Math.max(lento,g.p.lento||0);if(z.item)usos=z.usos;if(g.p.hp<40)g.p.hp=100});
     const pego=g.p.hp<100;return{ok:(z.item!==k||z.usos<usosZombie(k))&&(!["congelador","matafuegos"].includes(k)||lento>1),lento,vida:g.p.hp|0,item:z.item}}])),
-  todos_los_objetos_en_zombies(){const f=Object.keys(ITEMS).filter(k=>ITEMS[k].w>0&&!ARMAS_ZOMBIE[k]);return{ok:!f.length,f}},
+  todos_los_objetos_en_zombies(){const f=Object.keys(ITEMS).filter(k=>ITEMS[k].w>0&&!ITEMS[k].soloCoop&&!ARMAS_ZOMBIE[k]);return{ok:!f.length,f}},
   sonidos_cargados(){const f=Object.entries(ASSETS.sonidos).filter(([k,s])=>!s.archivos.every((_,i)=>escena.cache.audio.exists(k+'_'+i))).map(e=>e[0]);return{ok:!f.length,f}},
   partida_larga(){ // 90 s de juego con todo mezclado: que no se rompa nada
     mapa.obs=obs=ORIG.obs;usarMapa('barrio');newGame();g.paused=true;g.wave=8;const ks=Object.keys(CHORROS).concat('cebo','boomerang','guitarra','gancho','shuriken');damagePlayer0=damagePlayer;damagePlayer=()=>{};

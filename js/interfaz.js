@@ -60,7 +60,7 @@ function showHelp(volver){ayudaVolver=volver;ayudaAbierta=true;renderHelp()}
 function renderHelp(){
   const tabs=[['armas','Armas y objetos'],['powerups','Powerups'],['enemigos','Enemigos'],['jefes','Jefes']];
   let cards=[];
-  if(ayudaTab==='armas')cards=Object.entries(ITEMS).filter(([k,v])=>!v.oculto).map(([k,v])=>({icon:k,name:v.name,desc:v.desc,extra:v.usos>1?`Dura: ${v.usos} ${v.unidad||'usos'}`:'Se usa una vez'}));
+  if(ayudaTab==='armas')cards=objetosDeAhora().map(k=>[k,ITEMS[k]]).filter(([k,v])=>!v.oculto).map(([k,v])=>({icon:k,name:v.name,desc:v.desc,extra:v.usos>1?`Dura: ${v.usos} ${v.unidad||'usos'}`:'Se usa una vez'}));
   if(ayudaTab==='powerups')cards=Object.entries(POWERUPS).map(([k,v])=>({icon:k,name:v.name,desc:v.desc,
     extra:{radar:AJUSTES.radarSegundos+' s de batería',chaleco:'Aguanta '+AJUSTES.chalecoPuntos+' de daño',campo:'Aguanta '+AJUSTES.campoPuntos+' de daño y rebota disparos',clarividencia:AJUSTES.clarividenciaSegundos+' s',velocidad:AJUSTES.velocidadSegundos+' s',jetpack:AJUSTES.jetpackSegundos+' s',clon:AJUSTES.clonSegundos+' s, menos si lo atacan',tormenta:AJUSTES.tormentaSegundos+' s',meteoritos:AJUSTES.meteoritosSegundos+' s',pildora:'Un efecto al azar, unos 20 s'}[k]||''}));
   if(ayudaTab==='enemigos')cards=Object.entries(ZT).filter(([k,v])=>!v.oculto).map(([k,v])=>({z:{t:k,d:v,r:v.r},name:v.name,desc:v.desc,extra:(v.refuerzo?'Los trae '+v.de:`Desde la oleada ${v.desde}`)+` · Vida ${v.hp}`}));

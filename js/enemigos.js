@@ -334,6 +334,13 @@ const ARMAS_ZOMBIE={
     if(ve&&d<400&&d>80&&z.cd<=0){z.hipno=1.3;z.cd=4;say('¡Un zombie te hipnotizó!');sonar('hipnosis',300,.5,'sine',.05,2.5);gastarZ(z);return{stop:true}}
     return null;
   },
+  botiquin(z){ // cura al zombie más lastimado que tenga cerca (o a él mismo)
+    if(z.cd>0)return null;
+    let o=null,peor=.7;for(const e of blancos({x:z.x,y:z.y,r:260})){if(!e.parte&&e.hp/e.max<peor){peor=e.hp/e.max;o=e}}
+    if(!o)return null;
+    o.hp=Math.min(o.max,o.hp+AJUSTES.botiquinVida*2);z.cd=1;gastarZ(z);
+    g.fx.push({k:'chispa',x0:z.x,y0:z.y,x1:o.x,y1:o.y,t:.2,c:0x7dff8a},{k:'txt',x:o.x,y:o.y-24,t:.9,s:'¡curado!',c:'#c9a0ff'});sonar('curar',520,.2,'triangle',.05,1.8);return null;
+  },
   zanahoria(z){
     z.hp=z.max;g.fx.push({k:'txt',x:z.x,y:z.y-24,t:.8,s:'¡ñam!',c:'#c9a0ff'});sonar('comer',520,.12,'triangle',.05,1.6);gastarZ(z);return null;
   },
@@ -341,6 +348,9 @@ const ARMAS_ZOMBIE={
     ARMAS_ZOMBIE.zanahoria(z);ponerCascara(z.x-Math.cos(z.ang)*40,z.y-Math.sin(z.ang)*40);return null;
   }
 };
+
+// Las cajas que un zombie o tu clon pueden agarrar (el crucifijo no es para ellos)
+const agarrable=b=>!b.held&&!b.fall&&!ITEMS[b.item].soloCoop;
 
 // Los brazos del Gusano Gigante: el daño que reciben va al gusano
 // alcance = cuánto se estira para agarrarte, golpe = daño del manotazo, pasa = parte del daño que le llega al gusano
@@ -391,7 +401,7 @@ const HABILIDADES={
     if(!z.item){
       if(z.giveUp>0){z.giveUp-=dt;return null}
       let b=null,bd=650;
-      for(const c of g.boxes){if(c.held||c.fall)continue;const dd=Math.hypot(c.x-z.x,c.y-z.y);if(dd<bd){bd=dd;b=c}}
+      for(const c of g.boxes){if(!agarrable(c))continue;const dd=Math.hypot(c.x-z.x,c.y-z.y);if(dd<bd){bd=dd;b=c}}
       if(!b||bd>d*1.3)return null;
       if(bd<z.r+18){
         g.boxes.splice(g.boxes.indexOf(b),1);z.item=b.item;z.usos=usosZombie(z.item);
@@ -430,7 +440,7 @@ const HABILIDADES={
       z.cd4-=dt*(z.rage?1.5:1);
       if(z.cd4<=0&&z.mochila.length+(z.item?1:0)<4){
         let mejor=null,md=800;
-        for(const c of g.boxes){if(c.held||c.fall)continue;const dd=Math.hypot(c.x-z.x,c.y-z.y);if(dd<md){md=dd;mejor=c}}
+        for(const c of g.boxes){if(!agarrable(c))continue;const dd=Math.hypot(c.x-z.x,c.y-z.y);if(dd<md){md=dd;mejor=c}}
         if(mejor){z.atrae=mejor;sonar('tk_agarrar',400,.3,'sine',.05,2)}
         z.cd4=z.rage?3:5;
       }

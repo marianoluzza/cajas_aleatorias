@@ -9,6 +9,7 @@
 // barra = se gasta de a poco (combustible, batería) en vez de a unidades
 // fin = mensaje cuando se gasta
 // comida = se come con clic y da esa vida
+// soloCoop = sale solo cuando juegan dos o más
 const ITEMS={
   katana:{name:'Katana',w:16,usos:30,unidad:'golpes',auto:true,fin:'¡Se rompió la katana!',
     desc:'Corte rápido en arco hacia donde apuntás. Mantené el clic. Con F la tirás.'},
@@ -40,6 +41,10 @@ const ITEMS={
     desc:'Clic para comerla (+25 de vida). Con F la tirás como proyectil.'},
   banana:{name:'Banana',w:12,comida:25,
     desc:'Clic para comerla (+25 de vida) y te queda la cáscara en la mano. Con F la tirás entera como proyectil.'},
+  botiquin:{name:'Botiquín',w:9,
+    desc:'Clic: te curás vos (+50 de vida). Con F curás al compañero lastimado que tengas al lado. No levanta a un caído.'},
+  crucifijo:{name:'Crucifijo',w:7,soloCoop:true,
+    desc:'Usalo al lado de un compañero caído y se levanta con media vida. Si el que cae sos vos y lo tenés en la barra, te levanta solo.'},
   cascara:{name:'Cáscara de banana',w:0,
     desc:'Te queda cuando comés una banana. Clic o F para tirarla al piso: el zombie que la pisa se resbala, sale patinando y se lastima. Si se la pega contra una pared o contra otro zombie, más todavía.'},
   auto:{name:'Auto',w:7,
@@ -206,6 +211,7 @@ const AJUSTES={
   shurikenDanio:50, shurikenAtraviesa:3,
   matafuegosDanio:14, matafuegosGolpe:70, matafuegosNube:130,
   coopZombies:.6, coopJefe:.6, coopCajas:.6, // por cada jugador de más: parte extra de zombies por oleada, de vida de los jefes y de cajas y powerups
+  botiquinVida:50, crucifijoVida:50, ayudarAlcance:80, // cuánto curan, y qué tan cerca tenés que estar del compañero
   coopVuelve:25,           // con cuánta vida vuelve en la oleada siguiente el que estaba caído
   jefeCada:3,              // cada cuántas oleadas aparece un jefe
   marcasSegundos:45,       // cuánto duran los cráteres

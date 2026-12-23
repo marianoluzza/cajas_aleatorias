@@ -94,7 +94,7 @@ Un commit por paso, sin mezclar con balance ni mecánicas nuevas. `npm run proba
   - Un campo de persecución por jugador; los zombies y las cajas no aparecen encima de nadie.
   - Caídos, vuelta en la oleada siguiente, fin de partida y dificultad (D1 a D4).
   - *Listo cuando:* hay un caso por cada decisión, otro por cada jefe con dos jugadores, y los números del paso 0 no cambian.
-- [ ] **2b. Botiquín y crucifijo (R7, R8).** En un commit aparte, con dibujo, sonido, texto de Ayuda y README. *Listo cuando:* hay casos de curar al otro, curarse, no gastarlo en vano, revivir a media vida y que el crucifijo no salga jugando solo. Al sumar el botiquín cambia el sorteo de las cajas, así que acá se guardan de nuevo los números del paso 0.
+- [x] **2b. Botiquín y crucifijo (R7, R8).** En un commit aparte, con dibujo, sonido, texto de Ayuda y README. *Listo cuando:* hay casos de curar al otro, curarse, no gastarlo en vano, revivir a media vida y que el crucifijo no salga jugando solo. Al sumar el botiquín cambia el sorteo de las cajas, así que acá se guardan de nuevo los números del paso 0.
 - [ ] **3. Controles y joystick (R3).** Separar el teclado del motor, sumar el joystick, usar los menús con él y pausar si se desconecta. *Listo cuando:* las pruebas pasan con un joystick simulado y jugaste una partida con uno de verdad.
 - [ ] **4. Dos en la misma PC (R2, R4).** Elegir 1 o 2 jugadores en el menú, vida y barra para cada uno, color por jugador, cámara compartida y dividida. *Listo cuando:* hay fotos de juntos, separados y uno caído, y anda fluido con la pantalla dividida.
 - [ ] **Parar y jugar.** Acá ya se ve si el cooperativo es divertido y se ajusta D3. Recién después, la red.
