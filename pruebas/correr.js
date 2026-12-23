@@ -8,7 +8,7 @@
 const {spawn}=require('child_process'),fs=require('fs'),os=require('os'),path=require('path');
 const args=process.argv.slice(2),FOTOS=args.includes('--fotos'),SEMILLA=+(args.find(a=>a.startsWith('--semilla='))||'').split('=')[1]||1,FILTRO=args.find(a=>!a.startsWith('--'))||'',SOLO=(args.find(a=>a.startsWith('--solo='))||'').split('=')[1];
 // Un Chrome por grupo, a la vez. 'huella' va solo: apaga el sonido. En 'enemigos' no va ?sinzombies porque prueba qué sale en las oleadas.
-const GRUPOS=[{casos:['armas','danio'],url:'?mapa=barrio&sinzombies'},{casos:['poderes'],url:'?mapa=barrio&sinzombies'},{casos:['enemigos'],url:'?mapa=barrio'},{casos:['huella'],url:'?mapa=barrio'},{casos:['cooperativo'],url:'?mapa=barrio'}].filter(G=>!SOLO||G.casos.includes(SOLO));
+const GRUPOS=[{casos:['armas','danio'],url:'?mapa=barrio&sinzombies'},{casos:['poderes'],url:'?mapa=barrio&sinzombies'},{casos:['enemigos'],url:'?mapa=barrio'},{casos:['huella'],url:'?mapa=barrio'},{casos:['cooperativo'],url:'?mapa=barrio'},{casos:['controles'],url:'?mapa=barrio&sinzombies'}].filter(G=>!SOLO||G.casos.includes(SOLO));
 const AHORA={}; // qué caso está corriendo en cada grupo, para decir cuál se trabó
 const PUERTO=20000+process.pid%20000,CARPETA_FOTOS=path.join(__dirname,'fotos');
 const CHROME=[process.env.CHROME,'C:/Program Files/Google/Chrome/Application/chrome.exe','C:/Program Files (x86)/Google/Chrome/Application/chrome.exe',path.join(os.homedir(),'AppData/Local/Google/Chrome/Application/chrome.exe'),

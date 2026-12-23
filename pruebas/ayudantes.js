@@ -20,7 +20,7 @@ function jefe(id,x,y){const d=JEFES.find(j=>j.id===id),z={x,y,t:'jefe',d,boss:tr
 function pasar(s,cada){for(let i=0;i<Math.round(s*60);i++){cada?.(i);update(1/60);if(g.state!=='play')break}}
 var D=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 var bicho=zombi;
-function correr(k){azar=azarFijo(k);Math.random=azar;cuantosJuegan=1;campoLibre();try{return CASOS[k]()}finally{Math.random=azar;g.down=false;for(const t in keys)keys[t]=false}}
+function correr(k){azar=azarFijo(k);Math.random=azar;cuantosJuegan=1;controles=[null];campoLibre();try{return CASOS[k]()}finally{Math.random=azar;g.down=false;for(const t in keys)keys[t]=false}}
 
 /* ---------- capturas (correr.js --fotos) ---------- */
 function escenario(){mapa.obs=ORIG.obs;usarMapa('barrio');newGame();g.paused=true;g.boxes=[];$('ov').hidden=true}

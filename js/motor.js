@@ -100,7 +100,7 @@ function sonar(clave,...pitido){
 
 /* ---------- récords (uno por mapa) ---------- */
 const bests={};
-const claveRecord=id=>g&&g.jugadores.length>1?id+'_'+g.jugadores.length+'j':id; // los del cooperativo van aparte, según cuántos juegan
+const claveRecord=id=>cuantosJuegan>1?id+'_'+cuantosJuegan+'j':id; // los del cooperativo van aparte, según cuántos juegan
 function bestOf(id){
   if(bests[id]==null){let v=0;try{v=+localStorage.getItem('cajas_best_'+id)||0;if(id==='barrio')v=Math.max(v,+localStorage.getItem('cajas_best')||0)}catch(e){}bests[id]=v}
   return bests[id];
@@ -119,7 +119,8 @@ function newBox(pos,extra){return{x:pos.x,y:pos.y,t:Math.random()*6,vx:0,vy:0,fa
 // (con() lo cambia un instante), y g.bar, g.sel, g.mx... son atajos a los de g.p: así cada arma se escribe una sola vez.
 const PROPIO=['bar','uses','sel','det','mx','my','down','beam','hielo','gancho','spin','mgT','tk','dirty'];
 function nuevoJugador(s,n=0){
-  return{n,x:s.x,y:s.y,r:14,hp:100,ang:0,inv:0,cd:0,hurt:0,swing:0,walk:0,suit:0,armor:0,armorMax:0,armorTipo:null,radar:0,clari:0,speed:0,jet:0,efectos:{},talla:1,volando:false,aterriza:null,
+  const control=controles[n]??null;
+  return{n,control,usa:typeof control==='number'?'mando':'teclado',x:s.x,y:s.y,r:14,hp:100,ang:0,inv:0,cd:0,hurt:0,swing:0,walk:0,suit:0,armor:0,armorMax:0,armorTipo:null,radar:0,clari:0,speed:0,jet:0,efectos:{},talla:1,volando:false,aterriza:null,
     bar:Array(10).fill(null),uses:Array(10).fill(0),sel:0,det:[],mx:s.x+100,my:s.y,down:false,beam:null,hielo:null,gancho:null,spin:0,mgT:0,tk:null,dirty:true,
     campo:new Int32Array(GW*GH)}; // campo: por dónde lo persiguen los zombies (ver flow)
 }
@@ -225,11 +226,6 @@ function movePlayer(dt){
   const bp=enCinta(p.x,p.y);if(bp)p.x+=bp.dir*AJUSTES.cintaVelocidad*dt;
   const cr=corrienteEn(p.x,p.y);if(cr){p.x+=cr.vx*dt;p.y+=cr.vy*dt} // el río te lleva
   pushOut(p,p.r);
-}
-// Para dónde quiere caminar: de -1 a 1 en cada eje
-function haciaDonde(p){
-  if(p.n)return p.camina||[0,0];
-  return[(keys.KeyD?1:0)-(keys.KeyA?1:0),(keys.KeyS?1:0)-(keys.KeyW?1:0)];
 }
 // El lugar libre (sin obstáculos) más cerca de (x,y), buscando en anillos cada vez más grandes
 function lugarLibreCerca(x,y,r){

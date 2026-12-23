@@ -49,7 +49,7 @@ function renderPause(){
   $('go').onclick=togglePause;
 }
 function togglePause(){
-  if(g.state!=='play')return;g.paused=!g.paused;g.down=false;
+  if(g.state!=='play')return;g.paused=!g.paused;for(const j of g.jugadores)j.down=false;
   if(g.paused)renderPause();
   else{ayudaAbierta=false;$('ov').hidden=true}
 }
@@ -84,7 +84,7 @@ function renderHelp(){
 }
 function toggleHelp(){if(!g)return;
   if(ayudaAbierta){ayudaAbierta=false;ayudaVolver();return}
-  if(g.state==='play'){if(!g.paused){g.paused=true;g.down=false}showHelp(renderPause)}
+  if(g.state==='play'){if(!g.paused){g.paused=true;for(const j of g.jugadores)j.down=false}showHelp(renderPause)}
   else if(g.state==='menu')showHelp(showMenu);
 }
 $('helpBtn').onclick=()=>{toggleHelp();$('helpBtn').blur()};
@@ -117,7 +117,6 @@ function updateName(){
 }
 
 /* ---------- entrada ---------- */
-const keys={};
 addEventListener('keydown',e=>{if(!g)return;
   if(e.code==='KeyH'){toggleHelp();return}
   if(e.code==='KeyP'){togglePause();return}
@@ -126,17 +125,19 @@ addEventListener('keydown',e=>{if(!g)return;
   if(g.state!=='play'||g.paused)return;
   keys[e.code]=true;
   const m=e.code.match(/^Digit(\d)$/);
-  if(m){g.sel=(+m[1]+9)%10;g.dirty=true}
-  if(e.code==='KeyE'&&!e.repeat)pickUp();
-  if(e.code==='KeyF'&&!e.repeat)throwIt();
+  conTeclado(()=>{
+    if(m){g.sel=(+m[1]+9)%10;g.dirty=true}
+    if(e.code==='KeyE'&&!e.repeat)pickUp();
+    if(e.code==='KeyF'&&!e.repeat)throwIt();
+  });
 });
 addEventListener('keyup',e=>{keys[e.code]=false});
-addEventListener('blur',()=>{if(!g)return;for(const k in keys)keys[k]=false;g.down=false;if(g.state==='play'&&!g.paused)togglePause()});
+addEventListener('blur',()=>{if(!g)return;for(const k in keys)keys[k]=false;if(g.state==='play'&&!g.paused)togglePause()});
 cv.addEventListener('mousemove',e=>{const r=cv.getBoundingClientRect();mouse.sx=e.clientX-r.left;mouse.sy=e.clientY-r.top});
-cv.addEventListener('mousedown',e=>{if(!g||e.button!==0||g.state!=='play'||g.paused)return;g.down=true;use()});
-addEventListener('mouseup',()=>{if(g)g.down=false});
+cv.addEventListener('mousedown',e=>{if(!g||e.button!==0||g.state!=='play'||g.paused)return;conTeclado(()=>{g.down=true;use()})});
+addEventListener('mouseup',()=>{const j=g&&delTeclado();if(j&&!conMando(j))j.down=false});
 cv.addEventListener('contextmenu',e=>e.preventDefault());
-addEventListener('wheel',e=>{if(!g||g.state!=='play'||g.paused||!cv.matches(':hover'))return;e.preventDefault();g.sel=(g.sel+(e.deltaY>0?1:9))%10;g.dirty=true},{passive:false});
+addEventListener('wheel',e=>{if(!g||g.state!=='play'||g.paused||!cv.matches(':hover'))return;e.preventDefault();conTeclado(()=>{g.sel=(g.sel+(e.deltaY>0?1:9))%10;g.dirty=true})},{passive:false});
 
 /* ---------- arranque ---------- */
 // La escena de Phaser llama a hudTick() en cada cuadro para actualizar la parte HTML

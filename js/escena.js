@@ -127,6 +127,7 @@ class Escena extends Phaser.Scene{
   }
   update(t,delta){
     const dt=Math.min(.05,delta/1000);
+    leerMandos();
     if(g.state==='play'&&!g.paused)update(dt);
     sonidosBucle(dt);
     render(this,dt);
