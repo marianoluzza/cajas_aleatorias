@@ -6,3 +6,4 @@ if not exist node_modules\phaser (
   call npm install
 )
 node servidor.js
+if errorlevel 1 pause

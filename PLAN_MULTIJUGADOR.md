@@ -95,10 +95,10 @@ Un commit por paso, sin mezclar con balance ni mecánicas nuevas. `npm run proba
   - Caídos, vuelta en la oleada siguiente, fin de partida y dificultad (D1 a D4).
   - *Listo cuando:* hay un caso por cada decisión, otro por cada jefe con dos jugadores, y los números del paso 0 no cambian.
 - [x] **2b. Botiquín y crucifijo (R7, R8).** En un commit aparte, con dibujo, sonido, texto de Ayuda y README. *Listo cuando:* hay casos de curar al otro, curarse, no gastarlo en vano, revivir a media vida y que el crucifijo no salga jugando solo. Al sumar el botiquín cambia el sorteo de las cajas, así que acá se guardan de nuevo los números del paso 0.
-- [ ] **3. Controles y joystick (R3).** *(Hecho y probado con un joystick simulado; falta uno de verdad.)* Separar el teclado del motor, sumar el joystick, usar los menús con él y pausar si se desconecta. *Listo cuando:* las pruebas pasan con un joystick simulado y jugaste una partida con uno de verdad.
+- [x] **3. Controles y joystick (R3).** Separar el teclado del motor, sumar el joystick, usar los menús con él y pausar si se desconecta. *Listo cuando:* las pruebas pasan con un joystick simulado y jugaste una partida con uno de verdad.
 - [x] **4. Dos en la misma PC (R2, R4).** Elegir 1 o 2 jugadores en el menú, vida y barra para cada uno, color por jugador, cámara compartida y dividida. *Listo cuando:* hay fotos de juntos, separados y uno caído, y anda fluido con la pantalla dividida.
-- [ ] **Parar y jugar.** Acá ya se ve si el cooperativo es divertido y se ajusta D3. Recién después, la red.
-- [ ] **5. En red por LAN (R1, R5).** Anfitrión e invitado, salas en `servidor.js`, `Jugar en red.bat`. Primero dos pestañas, después dos PCs. *Listo cuando:* una prueba con dos Chrome termina una oleada con el mismo resultado en los dos, y jugaste entre dos PCs con internet cortada.
+- [ ] **Parar y jugar.** *(Joystick probado: "anda bien el joystick, segui con lo otro". Falta opinión sobre la dificultad, D3.)* Acá ya se ve si el cooperativo es divertido y se ajusta D3. Recién después, la red.
+- [ ] **5. En red por LAN (R1, R5).** *(Hecho y probado con dos Chrome en la misma PC; falta jugar entre dos PCs con internet cortada.)* Anfitrión e invitado, salas en `servidor.js`, `Jugar en red.bat`. Primero dos pestañas, después dos PCs. *Listo cuando:* una prueba con dos Chrome termina una oleada con el mismo resultado en los dos, y jugaste entre dos PCs con internet cortada.
 - [ ] **6. Cloudflare.** Publicar la página y las salas (un Durable Object por sala). **Necesita tu permiso aparte:** qué cuenta, qué dirección y el visto bueno para publicar. *Listo cuando:* juegan dos casas distintas.
 - [ ] **7. Hasta 4 (R1).** Cuatro a la vez, alguien que se va y vuelve, avisos claros si no conecta. Decidir si hace falta TURN según lo que haya pasado en el paso 6.
 
@@ -116,12 +116,17 @@ Un commit por paso, sin mezclar con balance ni mecánicas nuevas. `npm run proba
 - El borde rojo al lastimarte y el radar van en la mitad de cada uno.
 
 **Red**
-- `servidor.js` hoy solo atiende a la propia PC y entrega cualquier archivo de la carpeta, `.git` incluido. Antes de abrirlo a la LAN: que sirva solo lo que usa el juego, y que abrirlo sea opcional.
+- `servidor.js` entrega solo lo que está en `ENTREGA`: una carpeta nueva que use el juego hay que sumarla ahí. A la LAN se abre solo con `--red`.
+- Una pestaña tapada recibe mensajes pero no dibuja ni avanza. Todo lo que el invitado haga correr por su cuenta tiene que ponerse al día al volver.
+- Lo que manda el otro navegador no es de confiar: lo que se muestra con `innerHTML` tiene que ser un número o pasar por `escapar()`. Un dato general nuevo va en `GENERALES` (`js/red.js`).
+- Antes de publicar en Cloudflare (paso 6): un tope de salas por dirección. Hoy una sola PC puede ocupar las 100. Y un anfitrión con malas intenciones puede trabarle la página a un invitado mandándole datos mal formados; se arregla recargando.
 - Windows va a preguntar por el firewall la primera vez.
 - Si el anfitrión tapa o minimiza la pestaña, el navegador la frena. Ahí la partida se pausa para todos, con un aviso.
 - En redes wifi de invitados, que aíslan los equipos entre sí, la conexión directa por LAN puede fallar.
 - Sin internet hace falta la copia local de Phaser (`npm install`, que ya hace `Jugar.bat`).
-- Cuánto pesa el estado con 4 jugadores y muchos zombies está sin medir. Medirlo al empezar el paso 5, antes de optimizar.
+- Cuánto pesa el estado: 76 KB por segundo para cada invitado, con 60 zombies y 3 jugadores tirando con la minigun (`npm run probar -- --solo=red peso`). No hizo falta optimizar.
+- Chrome no dice la dirección de la PC al conectarse: manda un nombre `.local`, que en algunas redes no se encuentra. `salas.js` suma la dirección que ve el servidor. En Cloudflare eso no sirve: ahí hace falta un servidor STUN en `ice`.
+- Todo campo nuevo de un zombie, tiro, etc. viaja solo. Si es algo que solo usa el que corre la partida, sumarlo a `NO_VA`; si es un reloj que baja parejo, a `RELOJ` (`js/red.js`). Una lista nueva en `g` que se dibuje va en `LISTAS`.
 
 ## Datos de Cloudflare (consultados el 23/12/2026)
 
@@ -145,7 +150,12 @@ Un commit por paso, sin mezclar con balance ni mecánicas nuevas. `npm run proba
 - **Pasos 0 a 2b:** las partidas de huella no cambiaron con los pasos 1 y 2. En el 2b se guardaron de nuevo, porque el botiquín cambia el sorteo de las cajas.
 - **Paso 3:** 238 bien, 0 mal, con un joystick simulado.
 - **Paso 4:** 259 bien, 0 mal, con las semillas 1 y 7, y las huellas iguales. Fotos de juntos, separados, uno caído y menú (`npm run probar -- --fotos`, las `dos_*.png`). Fluidez en Chrome sin ventana con la placa de video, 60 zombies y tormenta: 164 cuadros por segundo con un jugador y 165 con la pantalla dividida.
-- **Falta:** un joystick de verdad y jugarlo.
+- **Joystick de verdad:** probado, anda bien.
+- **Paso 5:** `servidor.js` entregaba `.git/config` y `package.json`, y se caía con una dirección mal escrita (`/%`): las pruebas lo mostraron antes del arreglo y ahora pasan. Partida entre dos Chrome con WebRTC, el invitado entrando por la dirección de la LAN: caminan, terminan una oleada con el mismo resultado, pausan, pierden, juegan otra y uno se va. También conecta usando solo la dirección que agrega `salas.js`, sin los nombres `.local`.
+- **Paso 5, sin internet:** con el router prendido y sin internet el juego no arrancaba, porque esperaba las letras de Google (más de 12 s). Ahora arranca en 1 s con las letras de la PC.
+- **Paso 5, revisión de alguien que no lo escribió:** encontró 10 problemas. Nueve se reprodujeron con una prueba y se arreglaron. Los principales: con la pestaña tapada tu jugador seguía caminando y tirando solo, los relojes de los powerups quedaban viejos al volver, y Enter en la sala arrancaba una partida falsa. El décimo, el tope de salas por dirección, queda para el paso 6.
+- **Paso 5, suite completa:** 328 bien, 0 mal, con las semillas 1 y 7, y las huellas iguales.
+- **Falta:** dos PCs de verdad, con internet cortada, y ajustar la dificultad jugando.
 
 **Correcciones:**
 

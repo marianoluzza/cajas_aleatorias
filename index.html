@@ -8,7 +8,8 @@
 <meta name="claude:search" content="Juego de acción top-down para PC: sobrevivís a oleadas de zombies y jefes en varios mapas mientras recogés cajas sorpresa con objetos al azar que se gastan: armas de fuego y de energía, explosivos, teletransportes, poderes psíquicos y otras locuras. También hay powerups que aparecen en el mapa. Se juega con WASD, mouse, E, F, P y una barra de 10 espacios. Estilo arcade de supervivencia por oleadas con humor absurdo.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
+<!-- media="print" y después "all": las letras se cargan sin frenar la página, así el juego arranca aunque no haya internet -->
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@400;600;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="css/estilos.css">
 </head>
 <body>
@@ -52,9 +53,11 @@
 <script src="js/bestias.js"></script>
 <script src="js/controles.js"></script>
 <script src="js/dibujo.js"></script>
+<script src="js/red.js"></script>
 <script src="js/pantalla.js"></script>
 <script src="js/escena.js"></script>
 <script src="js/interfaz.js"></script>
+<script src="js/sala.js"></script>
 <script src="js/debug.js"></script>
 </body>
 </html>

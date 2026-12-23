@@ -11,7 +11,7 @@
 //   ?jugadores=2                           dos en esta PC: teclado y el primer joystick (sin joystick, el segundo se queda quieto)
 // La lista de nombres (jefes, armas, zombies, powerups, mapas) sale en la consola del navegador (F12).
 const DEBUG=(()=>{
-  const q=new URLSearchParams(location.search);
+  const q=new URLSearchParams(location.search);q.delete('sala'); // eso es para jugar en red (sala.js)
   if(![...q.keys()].length)return null;
   const lista=(k,todos)=>{const v=q.get(k);if(!v)return[];return v==='todos'||v==='todas'?todos:v.split(',').map(s=>s.trim()).filter(Boolean)};
   const d={
@@ -50,8 +50,7 @@ if(DEBUG){
   if(DEBUG.jugadores>1){cuantosJuegan=2;controles=['teclado',mandos()[0]?.index??0]}
   arrancarJuego=function(){const C=controles;arrancarNormal();controles=C;start(MAPAS[DEBUG.mapa]?DEBUG.mapa:mapaId)}; // el menú saca los joysticks que no están
   // el navegador no deja sonar nada hasta el primer clic o tecla
-  const despertar=()=>{try{if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}};
-  addEventListener('pointerdown',despertar);addEventListener('keydown',despertar);
+  addEventListener('pointerdown',despertarSonido);addEventListener('keydown',despertarSonido);
 
   if(PILDORA[DEBUG.pildora]){const tomar=tomarPildora;tomarPildora=()=>tomar(DEBUG.pildora)}
   if(DEBUG.dios){damagePlayer=function(){}}
@@ -140,4 +139,4 @@ function abrirPanelPrueba(){
   f.querySelector('select').focus();
 }
 // mientras escribís en el panel, las teclas no le llegan al juego (H, P, Enter...)
-document.addEventListener('keydown',e=>{if(e.target.closest?.('form.dbg'))e.stopPropagation()},true);
+document.addEventListener('keydown',e=>{if(e.target.closest?.('form.dbg,#ov input'))e.stopPropagation()},true);

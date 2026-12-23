@@ -73,7 +73,10 @@ function lineFree(x0,y0,x1,y1){
 
 /* ---------- sonido ---------- */
 let ac=null;
+// El navegador no deja sonar nada hasta el primer clic o tecla
+function despertarSonido(){try{if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}}
 function snd(f,d=.08,type='square',v=.05,slide=0){
+  if(esAnfitrion())redEvento('t',f,d,type,v,slide);
   if(!ac)return;try{
   const o=ac.createOscillator(),gn=ac.createGain(),t=ac.currentTime;
   o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f*slide),t+d);
@@ -87,6 +90,7 @@ function sonar(clave,...pitido){
   const s=ASSETS.sonidos[clave];
   if(s&&typeof escena!=='undefined'&&escena&&escena.cache.audio.exists(clave+'_0')){
     const t=performance.now()/1000;if(s.cada&&t-(ultimoSonido[clave]||0)<s.cada)return;ultimoSonido[clave]=t;
+    if(esAnfitrion())redEvento('s',clave);
     try{
       const n=s.orden?(s.turno=((s.turno??-1)+1)%s.archivos.length):Math.floor(Math.random()*s.archivos.length); // orden = los toca uno atrás del otro, sin desafinar
       const so=escena.sound.add(clave+'_'+n);
@@ -131,24 +135,27 @@ const activos=()=>g.jugadores.filter(j=>!j.caido);            // los que están 
 function cadaUno(fn){for(const j of activos())con(j,fn)}
 function alguno(){const L=activos();return L.length>1?L[Math.floor(Math.random()*L.length)]:L[0]||g.p}
 const lejosDe=(x,y)=>Math.min(...activos().map(j=>Math.hypot(x-j.x,y-j.y))); // distancia al jugador más cercano
-const masGente=k=>1+k*(g.jugadores.length-1);                 // cuánto crece algo por cada jugador de más
+const masGente=k=>1+k*(g.jugadores.filter(j=>!j.ausente).length-1); // cuánto crece algo por cada jugador de más
 function newGame(){
   const s=mapa.spawn,jugadores=Array.from({length:cuantosJuegan},(_,n)=>nuevoJugador(n?lugarLibreCerca(s.x+n*44,s.y,14):s,n));
   g={p:jugadores[0],quien:null,jugadores,zs:[],boxes:[],proj:[],eproj:[],cars:[],fx:[],decals:[],nades:[],mines:[],cascaras:[],cebos:[],charcos:[],chorro:null,orbita:0,strikes:[],planes:[],pus:[],cargas:[],fuegos:[],
      puT:R(...AJUSTES.powerupCada)*.6,wave:0,toSpawn:0,spawnT:0,boxT:3,between:null,score:0,boss:null,bossPending:false,
      state:'play',paused:false,flowT:0,heli:null,heliT:R(8,14),shake:0,clones:[],clima:{tormenta:0,meteoritos:0},climaT:{},caidas:[],relampago:0,reloj:0};
   for(const k of PROPIO)Object.defineProperty(g,k,{get(){return this.p[k]},set(v){this.p[k]=v}});
+  g.p=locales()[0]||g.p; // en red, el de esta PC
   for(let i=0;i<2*g.jugadores.length;i++)g.boxes.push(newBox(freeSpot(120,320,22)));
   cadaUno(()=>flow());
 }
 
-// Aviso corto. De a dos, lo que le pasa a uno solo (lo que se dice adentro de con()) sale de su lado de la pantalla.
+// Aviso corto. De a dos, lo que le pasa a uno solo (lo que se dice adentro de con()) sale de su lado de la pantalla; en red, solo en su PC.
 function say(t){
   if(g?.callado)return;
-  const m=(g?.quien&&g.jugadores.length>1&&$('msg'+g.quien.n))||$('msg');
+  const de=g?.quien;if(esAnfitrion())redEvento('m',t,de?.n??-1);
+  if(de?.control==='red')return;
+  const m=(de&&locales().length>1&&$('msg'+locales().indexOf(de)))||$('msg');
   m.textContent=t;m.style.opacity=1;clearTimeout(m.reloj);m.reloj=setTimeout(()=>m.style.opacity=0,2200);
 }
-function banner(t){const b=$('banner');b.textContent=t;b.style.opacity=1;clearTimeout(banner.t);banner.t=setTimeout(()=>b.style.opacity=0,2000)}
+function banner(t){if(esAnfitrion())redEvento('b',t);const b=$('banner');b.textContent=t;b.style.opacity=1;clearTimeout(banner.t);banner.t=setTimeout(()=>b.style.opacity=0,2000)}
 function splat(x,y,c,n=8){for(let i=0;i<n;i++){const a=Math.random()*7,s=R(40,180);g.fx.push({k:'p',x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,t:.5,c})}}
 
 // Marcas que quedan en el piso y se van borrando: cráteres, quemaduras, manchas, hollín y ácido
@@ -181,10 +188,13 @@ function update(dt){
 
 /* ---------- caídos (cooperativo) ---------- */
 // El que se queda sin vida queda en el piso, sin hacer nada y sin que lo ataquen, hasta que alguien lo levante o empiece otra oleada.
-function caer(p){
-  p.hp=0;p.down=false;p.hurt=0;p.mov=false;p.beam=p.hielo=null;p.spin=0;
-  if(p.tk)tkRelease();
+function soltarTodo(p){
+  p.down=false;p.hurt=0;p.mov=false;p.beam=p.hielo=null;p.spin=0;
+  if(p.tk)con(p,tkRelease);
   if(p.gancho){if(p.gancho.o)p.gancho.o.held=false;p.gancho=null}
+}
+function caer(p){
+  p.hp=0;soltarTodo(p);
   const cruz=p.bar.indexOf('crucifijo');
   if(cruz>=0){consume(cruz);revivir(p,AJUSTES.crucifijoVida);say('¡El crucifijo te levantó!');sonar('revivir',520,.5,'sine',.07,2);return}
   p.caido=true;
@@ -200,7 +210,7 @@ function revivir(p,vida){
 }
 // Empieza otra oleada: los caídos vuelven al lado de alguno que esté en pie
 function vuelvenLosCaidos(){
-  for(const j of g.jugadores.filter(j=>j.caido)){
+  for(const j of g.jugadores.filter(j=>j.caido&&!j.ausente)){
     const de=alguno(),s=spotNear(de.x,de.y,90,40)||de;j.x=s.x;j.y=s.y;revivir(j,AJUSTES.coopVuelve);
   }
 }

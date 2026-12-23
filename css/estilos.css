@@ -96,3 +96,12 @@ main.varios .uno{display:none}
 #jugadores .tabs{margin:8px 0 0}
 #jugadores .control{border-left:8px solid var(--col)}
 button:disabled{opacity:.45;cursor:not-allowed}
+/* jugar en red */
+#ov p.error{color:#ffb4a8;font-weight:600}
+#ov .entrar{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;margin:14px 0 6px}
+#ov .entrar input{font:400 24px Bungee,Rubik,sans-serif;width:5.2em;text-align:center;text-transform:uppercase;letter-spacing:.12em;padding:8px;border:0;border-radius:10px;background:#f2efe8;color:#1b1d22}
+#ov .entrar button{margin:0}
+#ov .dir{font-size:1.25em;color:#ffd9a8;white-space:nowrap}
+.lugares{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0}
+.lugares span{border-left:8px solid var(--col);background:#ffffff1a;border-radius:8px;padding:6px 14px;font-weight:600}
+.lugares .libre{--col:#ffffff30;opacity:.55;font-weight:400}

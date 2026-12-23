@@ -4,11 +4,12 @@
 function showOv(html){
   $('ovc').innerHTML=html;$('ov').hidden=false;
   const b=$('go');if(b){b.onclick=()=>start(mapaId);b.focus()}
-  const m=$('menu');if(m)m.onclick=showMenu;
+  const m=$('menu');if(m)m.onclick=()=>{if(esInvitado())salirDeRed();else showMenu()};
   const h=$('ayuda');if(h)h.onclick=()=>showHelp(g.state==='play'?renderPause:showMenu);
 }
 function showMenu(foco){
   if(g)g.state='menu';
+  if(red.rol){showSala();return} // en red se vuelve a la sala
   ayudaAbierta=false;arreglarControles();
   const dos=cuantosJuegan>1,falta=faltaControl();
   if(typeof foco!=='string')foco=document.activeElement?.closest('#jugadores')&&document.activeElement.id; // si se rearma solo, seguís en el mismo botón
@@ -26,7 +27,7 @@ function showMenu(foco){
     </div>`}
     ${dos||mandos().length?'<p class="nota"><b>Joystick:</b> palanca izquierda moverse, derecha apuntar, <kbd>RT</kbd> usar, <kbd>LT</kbd> lanzar / soltar, <kbd>A</kbd> abrir caja, <kbd>LB</kbd> <kbd>RB</kbd> elegir espacio, <kbd>Start</kbd> pausa</p>':''}
     <div id="jugadores">
-      <div class="tabs"><button id="j1" class="tab${dos?'':' on'}">1 jugador</button><button id="j2" class="tab${dos?' on':''}">2 en esta PC</button></div>
+      <div class="tabs"><button id="j1" class="tab${dos?'':' on'}">1 jugador</button><button id="j2" class="tab${dos?' on':''}">2 en esta PC</button><button id="enred" class="tab"${falta?' disabled':''}>Jugar en red…</button></div>
       ${dos?`<div class="tabs">${controles.map((c,n)=>`<button id="control${n}" class="control" style="--col:${COLOR_J[n]}"${c===undefined?' disabled':''}>Jugador ${n+1}: ${c===undefined?'falta el joystick':nombreControl(c)}</button>`).join('')}</div>
       <p class="nota">${falta?'Conectá un joystick y apretale cualquier botón para que aparezca.':'Tocá un control para cambiarlo. Si uno cae, lo levanta un crucifijo o vuelve en la próxima oleada.'}</p>`:''}
     </div>
@@ -37,6 +38,7 @@ function showMenu(foco){
   btns.forEach(b=>b.onclick=()=>start(b.dataset.map));
   $('j1').onclick=()=>{cuantosJuegan=1;showMenu('j1')};
   $('j2').onclick=()=>{cuantosJuegan=2;showMenu('j2')};
+  $('enred').onclick=()=>showRed();
   if(dos)controles.forEach((_,n)=>$('control'+n).onclick=()=>{cambiarControl(n);showMenu('control'+n)});
   ((foco&&$(foco))||(falta?$('j2'):document.querySelector(`[data-map="${mapaId}"]`)||btns[0]))?.focus();
 }
@@ -44,27 +46,34 @@ function gameOver(){
   g.state='over';for(const j of g.jugadores)j.tk=j.beam=null;
   const clave=claveRecord(mapaId),nuevo=g.score>bestOf(clave);if(nuevo)saveBest(clave,g.score);
   sonar('fin',200,.6,'sawtooth',.06,.25);
-  const varios=g.jugadores.length>1;
+  const varios=g.jugadores.length>1,inv=esInvitado();
   showOv(`<h2>${varios?'¡Los atraparon!':'¡Te atraparon!'}</h2><p>${MAPAS[mapaId].nombre}: ${varios?'llegaron':'llegaste'} a la oleada <b>${g.wave}</b> con <b>${g.score}</b> puntos.</p>
     <p>${nuevo?'¡Nuevo récord!':'Récord: <b>'+bestOf(clave)+'</b>'}</p>
-    <button id="go">Jugar de nuevo</button> <button id="menu" class="sec">Elegir mapa</button>`);
-  if(g.jugadores.some(j=>j.sinMando)&&!DEBUG)$('go').onclick=showMenu; // falta un joystick: que lo vea en el menú
+    ${inv?'<p>Esperando a que el anfitrión empiece otra…</p>':'<button id="go">Jugar de nuevo</button>'} <button id="menu" class="sec">${inv?'Salir de la sala':red.rol?'Volver a la sala':'Elegir mapa'}</button>`);
+  if(!red.rol&&g.jugadores.some(j=>j.sinMando)&&!DEBUG)$('go').onclick=showMenu; // falta un joystick: que lo vea en el menú
 }
 function start(id){
-  try{if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}
+  despertarSonido();
   if(id!==mapaId||!mapa)usarMapa(id);
   ayudaAbierta=false;
+  if(esAnfitrion())redAntesDeEmpezar();
   newGame();$('ov').hidden=true;cv.focus();
+  if(esAnfitrion())redEmpezo();
 }
 function renderPause(){
   ayudaAbierta=false;
-  showOv('<h2>Pausa</h2>'+(g.pauso&&g.jugadores.length>1?`<p>Pausó el jugador ${g.pauso.n+1}.</p>`:'')+'<p>Apretá <kbd>P</kbd> para seguir jugando.</p><button id="go">Seguir</button> <button id="ayuda" class="sec">Ayuda</button> <button id="menu" class="sec">Salir al menú</button>');
-  $('go').onclick=()=>togglePause();
+  const tapada=esInvitado()&&g.tapada;
+  showOv('<h2>Pausa</h2>'+(tapada?'<p>El anfitrión tapó o minimizó la ventana del juego. Sigue cuando vuelva.</p>':g.pauso&&g.jugadores.length>1?`<p>Pausó el jugador ${g.pauso.n+1}.</p>`:'')+`${tapada?'':'<p>Apretá <kbd>P</kbd> para seguir jugando.</p>'}<button id="go"${tapada?' disabled':''}>Seguir</button> <button id="ayuda" class="sec">Ayuda</button> <button id="menu" class="sec">${esInvitado()?'Salir de la sala':red.rol?'Volver a la sala':'Salir al menú'}</button>`);
+  $('go').onclick=()=>togglePause(red.rol?locales()[0]:null);
+}
+function ponerPausa(si,quien=null){
+  g.paused=si;g.pauso=quien;for(const j of g.jugadores)j.down=false;
+  if(!si){ayudaAbierta=false;$('ov').hidden=true}else if(!ayudaAbierta)renderPause();
 }
 function togglePause(quien=null){
-  if(g.state!=='play')return;g.paused=!g.paused;g.pauso=quien;for(const j of g.jugadores)j.down=false;
-  if(g.paused)renderPause();
-  else{ayudaAbierta=false;$('ov').hidden=true}
+  if(g.state!=='play')return;
+  if(esInvitado())red.canales[0]?.enviar({t:'pausa',si:!g.paused,n:quien?.n}); // la partida la frena el anfitrión
+  else ponerPausa(!g.paused,quien);
 }
 
 /* ---------- ayuda (se arma con los datos de config.js) ---------- */
@@ -97,7 +106,7 @@ function renderHelp(){
 }
 function toggleHelp(){if(!g)return;
   if(ayudaAbierta){ayudaAbierta=false;ayudaVolver();return}
-  if(g.state==='play'){if(!g.paused){g.paused=true;for(const j of g.jugadores)j.down=false}showHelp(renderPause)}
+  if(g.state==='play'){if(!g.paused)togglePause(red.rol?locales()[0]:null);showHelp(()=>g.paused?renderPause():$('ov').hidden=true)}
   else if(g.state==='menu')showHelp(showMenu);
 }
 $('helpBtn').onclick=()=>{toggleHelp();$('helpBtn').blur()};
@@ -108,7 +117,7 @@ function crearBarra(bar,alTocar){
   [...bar.children].forEach((s,i)=>s.onclick=()=>alTocar(i));
   return[...bar.children];
 }
-const slots=crearBarra($('bar'),i=>{if(g){g.sel=i;g.dirty=true}});
+const slots=crearBarra($('bar'),i=>{if(g)elegirLugar(i)});
 // durabilidad: número (balas, golpes) y barrita de lo que queda
 function renderBar(p=g.p,lugares=slots){
   lugares.forEach((s,i)=>{
@@ -130,16 +139,17 @@ function textoMano(p){
   if(p.suit>0)n+=` · Traje de superhéroe: ${Math.ceil(p.suit)} s`;
   return n;
 }
+const TEXTO_CAIDO='Caído: te levanta un crucifijo, o volvés en la próxima oleada';
 // De a dos en la misma PC: un panel para cada uno con su vida, su armadura y su barra, del lado que le toca en la pantalla
 const paneles={de:null,lista:[]};
 function armarPaneles(){
-  const varios=g.jugadores.length>1;paneles.de=g.jugadores;document.querySelector('main').classList.toggle('varios',varios);
-  $('paneles').innerHTML=!varios?'':g.jugadores.map(j=>`<section class="panel" style="--col:${COLOR_J[j.n]}">
+  const L=locales(),varios=L.length>1;paneles.de=g.jugadores;document.querySelector('main').classList.toggle('varios',varios);
+  $('paneles').innerHTML=!varios?'':L.map(j=>`<section class="panel" style="--col:${COLOR_J[j.n]}">
     <div class="datos"><b>Jugador ${j.n+1}</b><span class="hp"><i></i></span><span class="arm" hidden><span></span> <span class="hp ar"><i></i></span></span></div>
     <div class="bar"></div><div class="mano"></div></section>`).join('');
-  paneles.lista=!varios?[]:g.jugadores.map((j,i)=>{
+  paneles.lista=!varios?[]:L.map((j,i)=>{
     const el=$('paneles').children[i],q=s=>el.querySelector(s);
-    return{j,el,vida:q('.datos>.hp i'),arm:q('.arm'),mano:q('.mano'),slots:crearBarra(q('.bar'),k=>{if(delTeclado()===j){j.sel=k;j.dirty=true}})}; // con el mouse, solo la tuya
+    return{j,el,vida:q('.datos>.hp i'),arm:q('.arm'),mano:q('.mano'),slots:crearBarra(q('.bar'),k=>{if(delTeclado()===j)con(j,()=>elegirLugar(k))})}; // con el mouse, solo la tuya
   });
 }
 function pintarArmadura(p,caja,texto,barra){
@@ -148,12 +158,12 @@ function pintarArmadura(p,caja,texto,barra){
 }
 function panelesTick(){
   if(paneles.de!==g.jugadores)armarPaneles();
-  for(const P of paneles.lista){
-    const j=P.j,lado=ladoDe(j),m=$('msg'+j.n);
+  for(const [i,P] of paneles.lista.entries()){
+    const j=P.j,lado=ladoDe(j),m=$('msg'+i);
     if(j.dirty)renderBar(j,P.slots);
     P.el.style.order=lado;P.el.classList.toggle('caido',!!j.caido);P.vida.style.width=j.hp+'%';
     pintarArmadura(j,P.arm,P.arm.children[0],P.arm.children[1].firstChild);
-    ponerTexto(P.mano,j.caido?'Caído: te levanta un crucifijo, o volvés en la próxima oleada':j.sinMando?'Falta el joystick: conectalo y apretá un botón':textoMano(j));
+    ponerTexto(P.mano,j.caido?TEXTO_CAIDO:j.sinMando?'Falta el joystick: conectalo y apretá un botón':textoMano(j));
     if(m){m.style.left=lado?'75%':'25%';m.style.borderColor=COLOR_J[j.n]}
   }
 }
@@ -161,39 +171,42 @@ function panelesTick(){
 /* ---------- entrada ---------- */
 addEventListener('keydown',e=>{if(!g)return;
   if(e.code==='KeyH'){toggleHelp();return}
-  if(e.code==='KeyP'){togglePause(delTeclado());return}
+  if(e.code==='KeyP'){togglePause(delTeclado()||null);return}
   if(e.code==='Escape'&&ayudaAbierta){toggleHelp();return}
-  if(g.state==='menu'&&e.code==='Enter'&&!document.activeElement?.matches('button')){start(mapaId);return}
+  if(g.state==='menu'&&e.code==='Enter'&&!document.activeElement?.matches('button')){if(!red.rol&&document.querySelector('[data-map]:not(:disabled)'))start(mapaId);return} // solo en el menú, no en la sala ni mientras se conecta
   if(g.state!=='play'||g.paused)return;
   keys[e.code]=true;
   const m=e.code.match(/^Digit(\d)$/);
   conTeclado(()=>{
-    if(m){g.sel=(+m[1]+9)%10;g.dirty=true}
-    if(e.code==='KeyE'&&!e.repeat)pickUp();
-    if(e.code==='KeyF'&&!e.repeat)throwIt();
+    if(m)elegirLugar((+m[1]+9)%10);
+    if(e.code==='KeyE'&&!e.repeat)hacer('agarrar');
+    if(e.code==='KeyF'&&!e.repeat)hacer('lanzar');
   });
 });
 addEventListener('keyup',e=>{keys[e.code]=false});
-addEventListener('blur',()=>{if(!g)return;for(const k in keys)keys[k]=false;if(g.state==='play'&&!g.paused)togglePause()});
+addEventListener('blur',()=>{ // en red, cambiar de ventana no frena a los demás: solo suelta tus teclas
+  if(!g)return;for(const k in keys)keys[k]=false;
+  if(red.rol){for(const j of locales())j.down=false}else if(g.state==='play'&&!g.paused)togglePause();
+});
 cv.addEventListener('mousemove',e=>{const r=cv.getBoundingClientRect();mouse.sx=e.clientX-r.left;mouse.sy=e.clientY-r.top});
-cv.addEventListener('mousedown',e=>{if(!g||e.button!==0||g.state!=='play'||g.paused)return;conTeclado(()=>{g.down=true;use()})});
+cv.addEventListener('mousedown',e=>{if(!g||e.button!==0||g.state!=='play'||g.paused)return;conTeclado(()=>{g.down=true;hacer('usar')})});
 addEventListener('mouseup',()=>{const j=g&&delTeclado();if(j&&!conMando(j))j.down=false});
 cv.addEventListener('contextmenu',e=>e.preventDefault());
-addEventListener('wheel',e=>{if(!g||g.state!=='play'||g.paused||!cv.matches(':hover'))return;e.preventDefault();conTeclado(()=>{g.sel=(g.sel+(e.deltaY>0?1:9))%10;g.dirty=true})},{passive:false});
+addEventListener('wheel',e=>{if(!g||g.state!=='play'||g.paused||!cv.matches(':hover'))return;e.preventDefault();conTeclado(()=>elegirLugar((g.sel+(e.deltaY>0?1:9))%10))},{passive:false});
 
 /* ---------- arranque ---------- */
 // La escena de Phaser llama a hudTick() en cada cuadro para actualizar la parte HTML
 function hudTick(){
   panelesTick();
-  if(g.jugadores.length<2){
+  if(!dosAca()){
     if(g.dirty)renderBar();
-    ponerTexto($('name'),textoMano(g.p));
+    ponerTexto($('name'),g.p.caido&&deACuantos()?TEXTO_CAIDO:textoMano(g.p));
     $('hpb').style.width=g.p.hp+'%';pintarArmadura(g.p,$('arw'),$('arn'),$('arb'));
   }
   $('wv').textContent=g.wave;$('zc').textContent=g.zs.filter(z=>!(z.aliado>0)).length+g.toSpawn;$('sc').textContent=g.score;
 }
 let mapaInicial='barrio';
-function arrancarJuego(){usarMapa(mapaInicial);newGame();showMenu();g.dirty=true}
+function arrancarJuego(){usarMapa(mapaInicial);newGame();showMenu();g.dirty=true;const s=new URLSearchParams(location.search).get('sala');if(s!==null)showRed(s)} // ?sala=ABCD: con el código ya puesto
 window.claude?.hot?.snapshot?.(()=>({mapa:mapaId}));
 const crearJuego=d=>{
   if(d&&MAPAS[d.mapa])mapaInicial=d.mapa;

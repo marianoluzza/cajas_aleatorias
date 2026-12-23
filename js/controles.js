@@ -10,7 +10,7 @@ const nombreControl=c=>c==='teclado'?'Teclado y mouse':'Joystick '+(c+1);
 
 // Para dónde quiere caminar: de -1 a 1 en cada eje
 function haciaDonde(p){
-  if(conMando(p))return p.camina||[0,0];
+  if(conMando(p)||p.control==='red')return p.camina||[0,0];
   if(p.control!==null&&p.control!=='teclado')return[0,0];
   return[(keys.KeyD?1:0)-(keys.KeyA?1:0),(keys.KeyS?1:0)-(keys.KeyW?1:0)];
 }
@@ -32,7 +32,7 @@ function botones(m){
 function leerMandos(){
   if(!g)return;
   for(const m of mandos()){
-    const B=botones(m),p=g.jugadores.find(j=>j.control===m.index)||(g.jugadores[0].control===null&&g.jugadores.length===1?g.jugadores[0]:null);
+    const B=botones(m),p=g.jugadores.find(j=>j.control===m.index)||g.jugadores.find(j=>j.control===null);
     if(g.state!=='play'||g.paused||!$('ov').hidden){menuConMando(m,B);continue}
     if(!p)continue;
     if(B.toca(MANDO.START)){togglePause(p);continue}
@@ -51,11 +51,11 @@ function jugarConMando(p,B,cx,cy,cam,ax,ay,apunta){
   p.miraA??=p.ang;p.miraD??=200;
   p.mx=p.x+Math.cos(p.miraA)*p.miraD;p.my=p.y+Math.sin(p.miraA)*p.miraD;p.ang=p.miraA;
   const sel=(B.toca(MANDO.RB)||B.toca(MANDO.DER)?1:0)-(B.toca(MANDO.LB)||B.toca(MANDO.IZQ)?1:0);
-  if(sel){p.sel=(p.sel+sel+10)%10;p.dirty=true}
+  if(sel)elegirLugar((p.sel+sel+10)%10);
   p.down=B.ahora[MANDO.RT];
-  if(B.toca(MANDO.RT))use();
-  if(B.toca(MANDO.LT))throwIt();
-  if(B.toca(MANDO.A))pickUp();
+  if(B.toca(MANDO.RT))hacer('usar');
+  if(B.toca(MANDO.LT))hacer('lanzar');
+  if(B.toca(MANDO.A))hacer('agarrar');
 }
 
 /* ---------- menús con el joystick ---------- */
@@ -93,7 +93,7 @@ function seFueMando(i){
 function llegoMando(i){ // si a alguien se le había desconectado, sigue con este
   if(!g)return;
   const p=g.jugadores.find(j=>j.sinMando);
-  if(p&&!g.jugadores.some(j=>j!==p&&j.control===i)){p.control=controles[p.n]=i;p.sinMando=false}
+  if(p&&!g.jugadores.some(j=>j!==p&&j.control===i)){p.control=controles[p.n]=i;p.sinMando=false;if(red.rol)red.mios[locales().indexOf(p)]=i}
   if(menuAbierto())showMenu();
 }
 const menuAbierto=()=>g.state==='menu'&&!ayudaAbierta&&!!$('jugadores');

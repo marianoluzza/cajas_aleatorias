@@ -138,7 +138,7 @@ function curar(j){
 const cercaTuyo=lista=>masCercano(lista.filter(j=>j!==g.p),g.p.x,g.p.y,AJUSTES.ayudarAlcance);
 // Crucifijo: levanta al compañero caído que tengas al lado
 function usarCrucifijo(){
-  const j=cercaTuyo(g.jugadores.filter(j=>j.caido));
+  const j=cercaTuyo(g.jugadores.filter(j=>j.caido&&!j.ausente));
   if(!j){say('Usalo al lado de un compañero caído. Si caés vos, te levanta solo');return}
   consume();g.p.cd=.3;revivir(j,AJUSTES.crucifijoVida);sonar('revivir',520,.5,'sine',.07,2);say('¡Lo levantaste!');
 }

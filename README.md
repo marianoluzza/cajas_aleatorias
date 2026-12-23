@@ -36,6 +36,19 @@ Con joystick (también jugando solo):
 
 En el menú, **2 en esta PC**: uno con teclado y mouse y otro con joystick, o los dos con joystick. La pantalla es una sola mientras están cerca y se parte en dos cuando se separan. El que se queda sin vida cae y vuelve en la próxima oleada, o antes si un compañero usa un crucifijo al lado (si el que cae tiene uno en la barra, se levanta solo). Con el botiquín en la mano, `F` cura al compañero. Se pierde cuando caen los dos.
 
+### En red, hasta 4
+
+Desde otras PCs de la misma red, también sin internet:
+
+1. En una PC, doble clic en `Jugar en red.bat`. La ventana negra muestra la dirección para las demás (algo como `192.168.0.5:8080`). Si Windows pregunta por el firewall, permití las redes privadas.
+2. En esa PC: **Jugar en red…** → **Crear una sala**. Aparece un código de 4 letras.
+3. En las otras, que no necesitan instalar nada: abrir esa dirección en el navegador, **Jugar en red…**, poner el código y **Entrar**.
+4. El que creó la sala elige el mapa.
+
+En cada PC pueden jugar 1 o 2 (se elige antes, con **2 en esta PC**), hasta 4 en total. La partida corre en la PC del que creó la sala: si la cierra, se termina para todos, y si tapa o minimiza la ventana, se pausa. Cualquiera puede pausar. El que se suma con la partida empezada entra en la próxima.
+
+Con `Jugar.bat` nadie de afuera de la PC puede entrar. `Jugar en red.bat` deja que cualquiera de tu red abra el juego, pero solo entrega los archivos del juego.
+
 ## Contenido
 
 Todo el detalle está en la pantalla de **Ayuda** del juego (tecla `H`), que se arma sola con los datos de `js/config.js`.
@@ -96,17 +109,20 @@ Nombres: jefes `carnicero`, `reina`, `brujo`, `helicoptero`, `super`, `gusano`, 
 - `js/pantalla.js`: de a dos, la cámara compartida o dividida y lo que cada uno ve de su lado.
 - `js/controles.js`: teclado o joystick de cada jugador, y los menús con joystick.
 - `assets/manifest.js`: imágenes y sonidos propios. Un PNG con la clave de un dibujo lo reemplaza (lista de claves en `assets/LEEME.md`).
-- `servidor.js`: servidor local mínimo que usa `Jugar.bat`.
+- `js/red.js`: juego en red: qué manda el que creó la sala, cómo lo muestran los demás y cómo se mueve cada uno sin sentir la demora.
+- `js/sala.js`: juego en red: la conexión entre navegadores (WebRTC) y las pantallas de la sala.
+- `servidor.js`: servidor local que usan `Jugar.bat` y `Jugar en red.bat` (con `--red`).
+- `salas.js`: las salas con código, para que los navegadores se encuentren. Lo usa `servidor.js`.
 - `js/interfaz.js`: menú, pausa, ayuda, barra rápida, teclado y mouse.
 - `js/debug.js`: modo prueba (parámetros en la dirección, ver arriba).
 - `pruebas/`: pruebas automáticas (ver abajo).
 
 ## Pruebas automáticas
 
-`npm run probar` abre el juego en un Chrome sin ventana, prueba armas, powerups y enemigos, y juega partidas simuladas en cada mapa. Tarda unos 20 segundos. Conviene correrlo después de cada cambio.
+`npm run probar` abre el juego en un Chrome sin ventana, prueba armas, powerups y enemigos, y juega partidas simuladas en cada mapa. También juega una partida en red entre dos Chrome. Tarda unos 25 segundos. Conviene correrlo después de cada cambio.
 
 - `npm run probar -- fuego`: solo los casos con "fuego" en el nombre, con el detalle.
-- `npm run probar -- --solo=danio`: solo un archivo de `pruebas/casos/`.
+- `npm run probar -- --solo=danio`: solo un archivo de `pruebas/casos/` (o `servidor`, o `dos_chrome`).
 - `npm run probar -- --semilla=7`: lo mismo con otro azar.
 - `npm run probar -- --fotos`: además guarda capturas en `pruebas/fotos/`.
 

@@ -128,7 +128,9 @@ class Escena extends Phaser.Scene{
   update(t,delta){
     const dt=Math.min(.05,delta/1000);
     leerMandos();
-    if(g.state==='play'&&!g.paused)update(dt);
+    if(esInvitado())redInvitado(dt); // red.js
+    else if(g.state==='play'&&!g.paused)update(dt);
+    if(esAnfitrion())redAnfitrion();
     sonidosBucle(dt);
     render(this,dt);
     hudTick();
@@ -148,7 +150,7 @@ function syncMapa(sc){
 /* ---------- dibujar un cuadro ---------- */
 function render(sc,dt){
   frame++;ti=0;
-  const now=sc.time.now/1000,vw=sc.scale.width,vh=sc.scale.height,varios=deACuantos();
+  const now=sc.time.now/1000,vw=sc.scale.width,vh=sc.scale.height,varios=deACuantos(),aca=locales().filter(p=>!p.caido); // aca: los de esta PC que están en pie
   syncMapa(sc);
   for(const ts of sc.cintas)ts.tilePositionX-=AJUSTES.cintaVelocidad*dt;
   ubicarCamaras(sc,vw,vh,dt); // pantalla.js
@@ -185,12 +187,12 @@ function render(sc,dt){
   // cajas (con clarividencia se ve qué tienen)
   for(const b of g.boxes){
     if(b.held)continue;
-    const s=spr('caja',b,'it_caja',5),near=!b.fall&&activos().find(p=>Math.hypot(b.x-p.x,b.y-p.y)<60);
+    const s=spr('caja',b,'it_caja',5),near=!b.fall&&aca.find(p=>Math.hypot(b.x-p.x,b.y-p.y)<60);
     if(b.fall>0){const k=1+b.fall*2;GS.fillStyle(0,.25).fillEllipse(b.x+4,b.y+16,32/k,12/k);s.setPosition(b.x,b.y-b.fall*120);tam(s,'it_caja',38/48*k*.7);continue}
     const bob=Math.sin(b.t*3)*3;
     GS.fillStyle(0,.25).fillEllipse(b.x+4,b.y+16,32,12);
     s.setPosition(b.x,b.y+bob);tam(s,'it_caja',38/48);
-    if(activos().some(p=>p.clari>0)){
+    if(aca.some(p=>p.clari>0)){
       const y=b.y-36+bob;GT.fillStyle(0x2a1745,.9).fillRoundedRect(b.x-17,y-17,34,34,8);GT.lineStyle(2,0xc9a0ff,1).strokeRoundedRect(b.x-17,y-17,34,34,8);
       const ic=spr('clari',b,'it_'+b.item,16);ic.setPosition(b.x,y);tam(ic,'it_'+b.item,26/48);
       if(near)texto(b.x,y-24,ITEMS[b.item].name,{size:12,stroke:true});
@@ -352,7 +354,7 @@ function render(sc,dt){
     const s=spr('auto',c,key,14);s.setPosition(c.x,c.y).setRotation(c.a);tam(s,key);
   }
   // telequinesis
-  for(const p of g.jugadores)if(p.tk){
+  for(const p of g.jugadores)if(p.tk?.o){ // en red puede llegar sin lo que llevaba, si justo murió
     const o=p.tk.o;
     GT.lineStyle(3,0xb98cff,.6+Math.sin(now*30)*.3);GT.beginPath();GT.moveTo(p.x,p.y);
     for(let i=1;i<=8;i++){const t=i/8;GT.lineTo(p.x+(o.x-p.x)*t+R(-5,5),p.y+(o.y-14-p.y)*t+R(-5,5))}
@@ -390,7 +392,7 @@ function render(sc,dt){
   }
   dibujarClima(sc,vw,vh,now);
   // mira y alcances
-  if(g.state==='play')cadaUno(p=>{
+  if(g.state==='play')for(const j of aca)con(j,p=>{
     const it=g.bar[g.sel],reach=it==='gancho'?AJUSTES.ganchoAlcance:it==='cebo'||it==='bidon'?420:it==='piedra'?480:it==='doble'?AJUSTES.dobleAlcance:it==='granada'?450:0;
     if(reach){const d=Math.min(reach,Math.hypot(g.mx-p.x,g.my-p.y));GM.lineStyle(2,it==='doble'?0x5ce1e6:it==='granada'?0xa7d66b:0xd6b8ff,1);dash(GM,p.x,p.y,p.x+Math.cos(p.ang)*d,p.y+Math.sin(p.ang)*d,6,8)}
     if(it==='telequinesis'&&!g.tk)GM.lineStyle(2,0xb98cff,.27).strokeCircle(p.x,p.y,AJUSTES.telequinesisAlcance);
@@ -399,10 +401,11 @@ function render(sc,dt){
     GM.lineBetween(g.mx-14,g.my,g.mx-5,g.my);GM.lineBetween(g.mx+5,g.my,g.mx+14,g.my);GM.lineBetween(g.mx,g.my-14,g.mx,g.my-5);GM.lineBetween(g.mx,g.my+5,g.mx,g.my+14);
   });
   // pantalla (no se mueve con la cámara)
-  if(varios)dibujarInterfazDeCadaUno(GU,vw,vh,now);
+  if(dosAca())dibujarInterfazDeCadaUno(GU,vw,vh,now);
   else{
     const p=g.p,R0=Math.min(78,vw*.12);
     if(p.hurt>0)GU.fillStyle(0xe63946,.2).fillRect(0,0,vw,vh);
+    if(varios)flechas(GU,{cam:sc.cameras.main,jugadores:[p],x:0,w:vw,h:vh},now);
     dibujarEstados(GU,12);
     if(p.radar>0)dibujarRadar(GU,vw-R0-14,R0+14,R0,now);
   }
@@ -415,8 +418,10 @@ function render(sc,dt){
 /* ---------- jugador ---------- */
 function dibujarJugador(now){
   const {gHalo:GH,gSombra:GS,gLow:GL}=escena,p=g.p,varios=deACuantos();
+  if(p.ausente)return;
   if(p.caido&&varios){dibujarCaido(p,now);return}
   if(varios)GL.lineStyle(3,hex(COLOR_J[p.n]),.9).strokeCircle(p.x,p.y,p.r+8); // el aro dice quién es quién
+  if(p.control==='red')escena.gTop.fillStyle(0,.55).fillRect(p.x-18,p.y-34,36,5).fillStyle(hex(COLOR_J[p.n]),1).fillRect(p.x-18,p.y-34,36*Math.max(0,p.hp/100),5); // la vida del que juega en otra PC
   const it=g.bar[g.sel],suit=p.suit>0,oculto=p.inv>0&&Math.floor(now*20)%2,T=p.talla||1,alfa=invisible()?.22:1; // T = tamaño (gigantismo)
   dibujarEfectos(p,now,T,alfa);
   if(p.speed>0&&!oculto)GH.fillStyle(0x5ce1e6,.33).fillCircle(p.x,p.y,p.r*1.8+Math.sin(now*12)*2);
@@ -596,7 +601,7 @@ function dibujarAgua(GD,GL,now){
     }
   }
   const onda=(x,y,rr)=>{if(enLaguna(x,y)||corrienteEn(x,y))GL.lineStyle(2,0xcfe8ff,.55).strokeEllipse(x,y+4,rr*2.6+Math.sin(now*6)*2,rr*1.7)};
-  for(const j of g.jugadores)onda(j.x,j.y,j.r);
+  for(const j of g.jugadores)if(!j.ausente)onda(j.x,j.y,j.r);
   for(const z of g.zs)if(!z.d.vuela&&!z.bajo&&!z.parte)onda(z.x,z.y,z.r);
 }
 // Brazo del gusano: pozo, segmentos desde la base hasta la garra (se estira con z.ext) y la línea de aviso antes del golpe
@@ -662,7 +667,7 @@ function dibujarRadar(G,x,y,R0,now){
   for(const u of g.pus)dot(u.x,u.y,0x5ce1e6,3.5);
   for(const z of g.zs)dot(z.x,z.y,z.aliado>0?0x7dff8a:0xff4d4d,z.boss?6:z.t==='grandote'?4:2.5);
   for(const c of g.clones)dot(c.x,c.y,0x3ddc84,3.5);
-  for(const j of g.jugadores)if(j!==p)dot(j.x,j.y,hex(COLOR_J[j.n]),4);
+  for(const j of g.jugadores)if(j!==p&&!j.ausente)dot(j.x,j.y,hex(COLOR_J[j.n]),4);
   G.fillStyle(0xffffff,1).fillCircle(x,y,3);
   texto(x,y+R0+14,'Radar '+Math.ceil(p.radar)+' s',{size:12,fixed:true,depth:31,stroke:true});
 }

@@ -1,10 +1,10 @@
-// Pantalla con varios jugadores en la misma PC: una sola cámara mientras entran los dos; si se separan, dos mitades.
-// Con un jugador hay una sola cámara y nada de esto se usa. La interfaz del mundo (barra del jefe, radar, estados) va en una
-// cámara aparte, que no se mueve ni se aleja.
+// Pantalla con dos jugadores en la misma PC: una sola cámara mientras entran los dos; si se separan, dos mitades.
+// Con uno solo en esta PC (también en red) hay una sola cámara. De a dos, la interfaz del mundo (barra del jefe, radar, estados)
+// va en una cámara aparte, que no se mueve ni se aleja.
 const COLOR_J=['#ff8a3d','#4aa8ff','#5be08f','#f2c94c'];
 const ZOOM_JUNTOS=.8,ZOOM_MITAD=.85; // cuánto se aleja como mucho antes de dividirse, y el zoom de cada mitad
 const pantalla={dividida:false,orden:[0,1],vistas:[],zoom:1,salto:[0,0]}; // orden: a quién le toca la izquierda y a quién la derecha
-const deACuantos=()=>g.jugadores.length>1;
+const deACuantos=()=>g.jugadores.length>1,dosAca=()=>locales().length>1;
 
 // Centra la cámara en (x,y) sin salirse del mapa (si el mapa entra entero, queda centrado)
 function apuntarCamara(cam,x,y,zoom=1){
@@ -26,15 +26,17 @@ function cuantoAlejar(L,vw,vh){
 }
 function ubicarCamaras(sc,vw,vh,dt){
   const cam=sc.cameras.main;
-  if(!deACuantos()){
+  if(!dosAca()){
     if(sc.camUI){sc.cameras.remove(sc.camUI);sc.cameras.remove(sc.cam2);sc.camUI=sc.cam2=null;for(const o of sc.children.list)o.cameraFilter=0}
     pantalla.dividida=false;pantalla.vistas=[];
-    cam.setViewport(0,0,vw,vh);apuntarCamara(cam,g.p.x,g.p.y);return;
+    const a=g.p.caido&&masCercano(activos(),g.p.x,g.p.y)||g.p; // en red, si caíste mirás a un compañero
+    cam.setViewport(0,0,vw,vh);apuntarCamara(cam,a.x,a.y);return;
   }
   if(!sc.camUI){sc.cam2=sc.cameras.add(0,0,10,10);sc.camUI=sc.cameras.add(0,0,vw,vh)}
-  if(pantalla.de!==g.jugadores)Object.assign(pantalla,{de:g.jugadores,dividida:false,orden:[0,1],zoom:1,salto:[0,0],enPie:0}); // partida nueva
+  const mios=locales();
+  if(pantalla.de!==g.jugadores)Object.assign(pantalla,{de:g.jugadores,dividida:false,orden:mios.map(j=>j.n),zoom:1,salto:[0,0],enPie:0}); // partida nueva
   sc.camUI.setViewport(0,0,vw,vh);
-  const L=activos().length?activos():g.jugadores,lejos=cuantoAlejar(L,vw,vh),antes=pantalla.dividida;
+  const enPie=mios.filter(j=>!j.caido),L=enPie.length?enPie:mios,lejos=cuantoAlejar(L,vw,vh),antes=pantalla.dividida;
   if(L.length<2)pantalla.dividida=false; // con uno caído, se ve al que queda
   else if(!antes&&lejos>1/ZOOM_JUNTOS)pantalla.dividida=true;
   else if(antes&&lejos<1)pantalla.dividida=false; // se junta bastante después, así no parpadea en el borde
@@ -46,7 +48,7 @@ function ubicarCamaras(sc,vw,vh,dt){
     sc.cam2.setVisible(true);pantalla.zoom=1;pantalla.enPie=0;
   }else{
     sc.cam2.setVisible(false);cam.setViewport(0,0,vw,vh);
-    pantalla.vistas=[{cam,jugadores:g.jugadores,x:0,w:vw,h:vh}];
+    pantalla.vistas=[{cam,jugadores:mios,x:0,w:vw,h:vh}];
     const z=Math.max(ZOOM_JUNTOS,Math.min(1,1/Math.max(lejos,.01))),k=1-Math.exp(-7*dt);pantalla.zoom+=(z-pantalla.zoom)*k;
     const xs=L.map(j=>j.x),ys=L.map(j=>j.y),x=(Math.max(...xs)+Math.min(...xs))/2,y=(Math.max(...ys)+Math.min(...ys))/2,s=pantalla.salto;
     if(pantalla.enPie&&pantalla.enPie!==L.length){s[0]+=pantalla.x-x;s[1]+=pantalla.y-y} // cayó o volvió uno: la cámara va de a poco
@@ -66,8 +68,8 @@ const ladoDe=p=>pantalla.orden.indexOf(p.n);
 
 // Lo que va fijo en la pantalla para cada jugador: estados arriba, radar abajo, golpe y flecha al compañero caído
 function dibujarInterfazDeCadaUno(G,vw,vh,now){
-  for(const v of pantalla.vistas)for(const k of g.jugadores)if(k.caido)flechaAlCaido(G,v,k,now);
-  for(const j of g.jugadores)con(j,p=>{
+  for(const v of pantalla.vistas)flechas(G,v,now);
+  for(const j of locales())con(j,p=>{
     const der=ladoDe(p),v=pantalla.vistas.find(v=>v.jugadores.includes(p));if(!v)return;
     if(p.caido)return;
     if(p.hurt>0&&pantalla.dividida)G.fillStyle(0xe63946,.2).fillRect(v.x,0,v.w,vh);
@@ -76,11 +78,14 @@ function dibujarInterfazDeCadaUno(G,vw,vh,now){
   });
   if(pantalla.dividida)G.fillStyle(0x0b0c10,1).fillRect(Math.floor(vw/2)-2,0,4,vh);
 }
-function flechaAlCaido(G,v,k,now){
+// Dónde está cada compañero que no se ve: el caído siempre, y en red también los demás, más chico
+function flechas(G,v,now){for(const k of g.jugadores)if(!k.ausente&&!(v.jugadores.length<2&&v.jugadores[0]===k)&&(k.caido||k.control==='red'))flechaA(G,v,k,now)}
+function flechaA(G,v,k,now){
   const c=v.cam,x=(k.x-c.scrollX-v.w/2)*c.zoom+v.w/2,y=(k.y-c.scrollY-v.h/2)*c.zoom+v.h/2,b=30;
   if(x>b&&x<v.w-b&&y>b&&y<v.h-b)return;
   const px=v.x+clamp(x,b,v.w-b),py=clamp(y,b,v.h-b),a=Math.atan2(y-v.h/2,x-v.w/2),q=(t,d)=>[px+Math.cos(a+t)*d,py+Math.sin(a+t)*d];
-  G.fillStyle(0x0b0c10,.7).fillCircle(px,py,19);G.fillStyle(hex(COLOR_J[k.n]),.7+Math.sin(now*6)*.3).fillTriangle(...q(0,16),...q(2.4,13),...q(-2.4,13));
+  const m=k.caido?1:.7;
+  G.fillStyle(0x0b0c10,.7).fillCircle(px,py,19*m);G.fillStyle(hex(COLOR_J[k.n]),k.caido?.7+Math.sin(now*6)*.3:.9).fillTriangle(...q(0,16*m),...q(2.4,13*m),...q(-2.4,13*m));
 }
 // El caído, en el piso
 function dibujarCaido(p,now){

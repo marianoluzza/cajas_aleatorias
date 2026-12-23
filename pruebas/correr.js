@@ -6,9 +6,10 @@
 //   npm run probar -- --fotos            además guarda capturas en pruebas/fotos/
 // Si Chrome está en otro lado: poné la ruta en la variable de entorno CHROME.
 const {spawn}=require('child_process'),fs=require('fs'),os=require('os'),path=require('path');
+const probarServidor=require('./servidor.js'),dosChrome=require('./dos_chrome.js');
 const args=process.argv.slice(2),FOTOS=args.includes('--fotos'),SEMILLA=+(args.find(a=>a.startsWith('--semilla='))||'').split('=')[1]||1,FILTRO=args.find(a=>!a.startsWith('--'))||'',SOLO=(args.find(a=>a.startsWith('--solo='))||'').split('=')[1];
 // Un Chrome por grupo, a la vez. 'huella' va solo: apaga el sonido. En 'enemigos' no va ?sinzombies porque prueba qué sale en las oleadas.
-const GRUPOS=[{casos:['armas','danio'],url:'?mapa=barrio&sinzombies'},{casos:['poderes'],url:'?mapa=barrio&sinzombies'},{casos:['enemigos'],url:'?mapa=barrio'},{casos:['huella'],url:'?mapa=barrio'},{casos:['cooperativo'],url:'?mapa=barrio'},{casos:['controles','pantalla'],url:'?mapa=barrio&sinzombies'}].filter(G=>!SOLO||G.casos.includes(SOLO));
+const GRUPOS=[{casos:['armas','danio'],url:'?mapa=barrio&sinzombies'},{casos:['poderes'],url:'?mapa=barrio&sinzombies'},{casos:['enemigos'],url:'?mapa=barrio'},{casos:['huella'],url:'?mapa=barrio'},{casos:['cooperativo'],url:'?mapa=barrio'},{casos:['controles','pantalla'],url:'?mapa=barrio&sinzombies'},{antes:['controles'],casos:['red'],url:'?mapa=barrio'}].filter(G=>!SOLO||G.casos.includes(SOLO));
 const AHORA={}; // qué caso está corriendo en cada grupo, para decir cuál se trabó
 const PUERTO=20000+process.pid%20000,CARPETA_FOTOS=path.join(__dirname,'fotos');
 const CHROME=[process.env.CHROME,'C:/Program Files/Google/Chrome/Application/chrome.exe','C:/Program Files (x86)/Google/Chrome/Application/chrome.exe',path.join(os.homedir(),'AppData/Local/Google/Chrome/Application/chrome.exe'),
@@ -26,7 +27,7 @@ async function terminar(codigo){
 }
 setTimeout(()=>{console.log('TIEMPO AGOTADO: el juego no arrancó o un caso quedó trabado.',JSON.stringify(AHORA));terminar(2)},60000);
 
-async function abrir(url){
+async function abrir(url,cuando="typeof g!=='undefined'&&!!g&&g.state==='play'"){
   const perfil=fs.mkdtempSync(path.join(os.tmpdir(),'cajas-pruebas-'));
   const proceso=spawn(CHROME,['--headless=new','--remote-debugging-port=0','--user-data-dir='+perfil,'--no-first-run','--mute-audio','--window-size=1280,860','--use-angle=swiftshader','--enable-unsafe-swiftshader','about:blank'],{stdio:'ignore'});
   abiertos.push({proceso,perfil});
@@ -44,7 +45,7 @@ async function abrir(url){
   const ev=async e=>{const r=(await cdp('Runtime.evaluate',{expression:e,returnByValue:true,awaitPromise:true})).result;if(r.exceptionDetails)throw Error(r.exceptionDetails.exception?.description||r.exceptionDetails.text);return r.result.value};
   await cdp('Runtime.enable');await cdp('Page.enable');await cdp('Page.navigate',{url});
   let listo=false;
-  for(let i=0;i<200&&!listo;i++){await dormir(200);try{listo=await ev("typeof g!=='undefined'&&!!g&&g.state==='play'")}catch(e){}}
+  for(let i=0;i<200&&!listo;i++){await dormir(200);try{listo=await ev(cuando)}catch(e){}}
   if(!listo)throw Error('El juego no arrancó. '+[...errores].join('\n'));
   return{cdp,ev,errores};
 }
@@ -60,6 +61,7 @@ function abrirEnFila(G){
 async function grupo(G){
   const {cdp,ev,errores}=await abrirEnFila(G);let bien=0,mal=0;
   await ev(leer('ayudantes.js')+';1');
+  for(const archivo of G.antes||[])await ev(leer(`casos/${archivo}.js`)+';1'); // solo sus ayudantes, sin correr sus casos
   for(const archivo of G.casos){
     await ev(leer(`casos/${archivo}.js`)+';1');
     for(const k of (await ev('Object.keys(CASOS)')).filter(k=>k.includes(FILTRO))){
@@ -76,7 +78,18 @@ async function grupo(G){
   for(const e of errores)console.log('ERROR en la página:',e);
   return{bien,mal:mal+errores.size};
 }
-Promise.all(GRUPOS.map(grupo)).then(rs=>{
+// servidor.js y la partida entre dos Chrome no corren adentro de la página: cada uno devuelve [nombre, resultado]
+async function aparte(archivo,casos){
+  AHORA[archivo]='todo';let bien=0,mal=0;
+  for(const [k,r] of await casos()){if(!k.includes(FILTRO)&&r.ok)continue;if(r.ok)bien++;else mal++;if(!r.ok||FILTRO)console.log(r.ok?'OK ':'MAL',archivo+'/'+k,JSON.stringify(r))}
+  delete AHORA[archivo];return{bien,mal};
+}
+const ip=Object.values(os.networkInterfaces()).flat().find(d=>d.family==='IPv4'&&!d.internal&&!d.address.startsWith('169.254.'))?.address||'localhost';
+const APARTE=[['servidor',()=>probarServidor(PUERTO+2)],['dos_chrome',async()=>{
+  const red=spawn(process.execPath,['servidor.js','--red'],{cwd:path.join(__dirname,'..'),env:{...process.env,PORT:PUERTO+1,NO_ABRIR:'1'},stdio:'ignore'});
+  try{return await dosChrome({abrir,anfitrion:`http://localhost:${PUERTO+1}/`,invitado:`http://${ip}:${PUERTO+1}/`})}finally{red.kill()}
+}]].filter(([k])=>!SOLO||k===SOLO);
+Promise.all([...GRUPOS.map(grupo),...APARTE.map(a=>aparte(...a))]).then(rs=>{
   const bien=rs.reduce((n,r)=>n+r.bien,0),mal=rs.reduce((n,r)=>n+r.mal,0);
   console.log(`${bien} bien, ${mal} mal (semilla ${SEMILLA}, ${Math.round(performance.now()/1000)} s)`);
   terminar(mal||!bien?1:0);
