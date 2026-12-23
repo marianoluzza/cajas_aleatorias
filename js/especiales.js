@@ -70,7 +70,7 @@ function prender(c,enemy=false){if(c.fuego>0||c.mecha>0)return;c.mecha=.07;c.ene
 // Algo con fuego pasó por (x,y): prende los charcos que toque
 function prenderCerca(x,y,r,enemy=false){for(const c of g.charcos)if(Math.hypot(c.x-x,c.y-y)<r+c.r)prender(c,enemy)}
 function updateCharcos(dt){
-  const p=g.p,ardiendo=[],quemados=blancos({vuelan:false,aliados:true,agarrados:true}).filter(z=>z.burn>0);
+  const ardiendo=[],quemados=blancos({vuelan:false,aliados:true,agarrados:true}).filter(z=>z.burn>0);
   for(const c of [...g.charcos]){
     if(c.fuego>0){
       c.fuego-=dt;
@@ -89,7 +89,7 @@ function updateCharcos(dt){
   for(const z of blancos({vuelan:false})){
     if(ardiendo.some(c=>Math.hypot(c.x-z.x,c.y-z.y)<c.r+z.r*.6))herir(z,AJUSTES.naftaDanio*dt,{tag:'fuego',continuo:true,arde:1.5});
   }
-  if(!(p.jet>0)&&ardiendo.some(c=>c.enemy&&Math.hypot(c.x-p.x,c.y-p.y)<c.r+p.r*.5))damagePlayer(14*dt); // solo te quema el que prendió un zombie
+  cadaUno(p=>{if(!(p.jet>0)&&ardiendo.some(c=>c.enemy&&Math.hypot(c.x-p.x,c.y-p.y)<c.r+p.r*.5))damagePlayer(14*dt)}); // solo te quema el que prendió un zombie
 }
 
 /* ---------- rayo congelador ---------- */
@@ -155,7 +155,8 @@ function moverBoomerang(q,wall,sx,sy,dt){
   q.vx=Math.cos(a)*sp;q.vy=Math.sin(a)*sp;
   for(const z of blancos({x:q.x,y:q.y,r:15,agarrados:true}))if(!q.hit.has(z)){q.hit.add(z);herir(z,AJUSTES.boomerangDanio,{kx:q.vx*.35,ky:q.vy*.35})}
 }
-function atraparBoomerang(q){
+function atraparBoomerang(q){con(q.dueno,()=>guardarBoomerang(q))}
+function guardarBoomerang(q){
   const c=q.dueno;
   if(c.esClon){ // el del clon vuelve al clon (si ya no está, queda la caja)
     if(g.clones.includes(c)&&c.bar.includes(null))darleAlClon(c,'boomerang');
@@ -314,16 +315,16 @@ function moverEspecial(q,wall,sx,sy,dt){
 }
 function updateEspeciales(dt){
   g.orbita=(g.orbita||0)+dt*3.2;
-  for(const k of ['hielo','chorro'])if(g[k]){g[k].t-=dt;if(g[k].t<=0)g[k]=null}
-  updateCebos(dt);updateCharcos(dt);updateGancho(dt);
+  if(g.chorro){g.chorro.t-=dt;if(g.chorro.t<=0)g.chorro=null}
+  cadaUno(p=>{if(p.hielo){p.hielo.t-=dt;if(p.hielo.t<=0)p.hielo=null}});
+  updateCebos(dt);updateCharcos(dt);cadaUno(()=>updateGancho(dt));
 }
 
 /* ---------- los zombies que roban estas armas ---------- */
-// Un chorro en cono desde el zombie: gira despacio hacia vos. Devuelve true si te está pegando.
-function conoZ(z,dt,d,p,alcance,giro){
-  z.aa=girar(z.aa,Math.atan2(p.y-z.y,p.x-z.x),giro*dt);
+// ¿El jugador está dentro del cono que larga este zombie hacia z.aa? abre = radianes para cada lado
+function enConoZ(z,p,alcance,abre){
   let da=Math.atan2(p.y-z.y,p.x-z.x)-z.aa;da=Math.atan2(Math.sin(da),Math.cos(da));
-  return d<alcance+p.r&&Math.abs(da)<.42&&lineFree(z.x,z.y,p.x,p.y);
+  return Math.hypot(p.x-z.x,p.y-z.y)<alcance+p.r&&Math.abs(da)<abre;
 }
 Object.assign(USOS_ZOMBIE,{cebo:1,bidon:3,congelador:4,boomerang:4,guitarra:10,gancho:3,shuriken:3,matafuegos:4});
 Object.assign(ARMAS_ZOMBIE,{
@@ -342,7 +343,7 @@ Object.assign(ARMAS_ZOMBIE,{
       z.helada-=dt;z.aa=girar(z.aa,Math.atan2(p.y-z.y,p.x-z.x),1.2*dt);
       const L=rayoZ(z,z.aa,420),c=Math.cos(z.aa),s=Math.sin(z.aa);
       z.rayoFrio={x0:z.x+c*z.r,y0:z.y+s*z.r,x1:z.x+c*L,y1:z.y+s*L,f:frame};
-      if(jugadorEnRayo(z,z.aa,L)){damagePlayer(8*dt);p.lento=1.5}
+      cadaUno(p=>{if(jugadorEnRayo(z,z.aa,L)){damagePlayer(8*dt);p.lento=1.5}});
       z.snd=(z.snd||0)-dt;if(z.snd<=0){z.snd=.1;snd(R(1500,1900),.08,'sine',.02,.7)}
       if(z.helada<=0)z.cd=2;gastarZ(z,dt);return{stop:true,ang:z.aa};
     }
@@ -376,7 +377,8 @@ Object.assign(ARMAS_ZOMBIE,{
   },
   matafuegos(z,dt,d,p,ve){ // te llena de espuma: vas más lento
     if(z.soplo>0){
-      z.soplo-=dt;if(conoZ(z,dt,d,p,180,2)){damagePlayer(7*dt);p.lento=1.5}
+      z.soplo-=dt;z.aa=girar(z.aa,Math.atan2(p.y-z.y,p.x-z.x),2*dt);
+      cadaUno(p=>{if(enConoZ(z,p,180,.42)&&lineFree(z.x,z.y,p.x,p.y)){damagePlayer(7*dt);p.lento=1.5}});
       espuma(z.x,z.y,z.aa,2);tocarPiso('espuma',z.x+Math.cos(z.aa)*90,z.y+Math.sin(z.aa)*90,50,{fuerza:110*dt});
       z.snd=(z.snd||0)-dt;if(z.snd<=0){z.snd=.1;snd(R(2000,3000),.08,'sawtooth',.01,.8)}
       if(z.soplo<=0)z.cd=1.8;gastarZ(z,dt);return{speedMul:.5};

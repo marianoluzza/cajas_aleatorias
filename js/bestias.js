@@ -56,7 +56,7 @@ Object.assign(HABILIDADES,{
     if(z.orb===undefined){z.orb=haciaVos+Math.PI;z.sentido=Math.random()<.5?1:-1;z.vx=z.vy=0;z.estado='vuela';z.alto=1;z.radio=R(180,250);z.cd=R(2,4.5)}
     if(z.estado==='pica'){
       z.st-=dt;z.alto=Math.max(.12,z.alto-dt*4);
-      if(!z.pego&&d<z.r+p.r+6){z.pego=true;damagePlayer(AJUSTES.cuervoDanio);sonar('golpe_jugador',90,.08,'square',.04)}
+      cadaUno(p=>{if(!z.pego&&Math.hypot(p.x-z.x,p.y-z.y)<z.r+p.r+6){z.pego=true;damagePlayer(AJUSTES.cuervoDanio);sonar('golpe_jugador',90,.08,'square',.04)}});
       if(z.st<=0){z.estado='vuela';z.cd=R(2.5,4.5);z.orb=haciaVos+Math.PI}
       return{vx:z.vx,vy:z.vy,ang:z.aa};
     }

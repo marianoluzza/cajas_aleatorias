@@ -27,7 +27,7 @@ function explode(x,y,rad,dmg,o={}){
     const dx=z.x-x,dy=z.y-y,d=Math.hypot(dx,dy),f=1-Math.min(1,d/rad)*.5;
     herir(z,dmg*f,{tag:'explosion',kx:dx/(d||1)*600*f,ky:dy/(d||1)*600*f});
   }
-  if(o.player){const p=g.p,d=Math.hypot(p.x-x,p.y-y);if(d<rad+p.r)damagePlayer(o.player*(1-Math.min(1,d/rad)*.5))}
+  if(o.player)cadaUno(p=>{const d=Math.hypot(p.x-x,p.y-y);if(d<rad+p.r)damagePlayer(o.player*(1-Math.min(1,d/rad)*.5))});
   for(const m of g.mines)if(!m.boom&&Math.hypot(m.x-x,m.y-y)<rad)m.boom=.12;
   tocarPiso('explosion',x,y,rad*.8,{enemy:o.zombies===false}); // el combustible derramado se prende
 }
@@ -190,7 +190,7 @@ function throwIt(){
     if(it==='trineo'){say('¡Jo, jo, jo! ¡Ahí va el trineo!');sonar('trineo',1320,.5,'triangle',.05,1.5)}else{say('¡Ahí va el auto!');sonar('auto',110,.6,'sawtooth',.06,3)}
   }else if(it==='piedra'){
     const td=Math.min(480,Math.max(60,Math.hypot(g.mx-p.x,g.my-p.y)));
-    g.proj.push({k:'piedra',x:p.x+c*18,y:p.y+s*18,vx:c*720,vy:s*720,go:0,max:td,rot:0,alto:hitsObs(p.x,p.y,2)});sonar('lanzar',600,.1,'triangle',.05,.6);
+    g.proj.push({k:'piedra',x:p.x+c*18,y:p.y+s*18,vx:c*720,vy:s*720,go:0,max:td,rot:0,alto:hitsObs(p.x,p.y,2),dueno:p});sonar('lanzar',600,.1,'triangle',.05,.6);
   }else{
     const sp=it==='katana'?760:820,golpe=it==='katana'||it==='guitarra';
     g.proj.push({k:it,x:p.x+c*18,y:p.y+s*18,vx:c*sp,vy:s*sp,go:0,max:650,rot:0,dmg:golpe?60:22,alto:hitsObs(p.x,p.y,2)});sonar('lanzar',500,.08,'triangle',.05,.6);
@@ -245,8 +245,9 @@ function blink(){
 // Telequinesis: agarrar un zombie o una caja con el mouse y lanzarlo al soltar
 function tkGrab(){
   const p=g.p,max=AJUSTES.telequinesisAlcance;let obj=null,bd=80,kind='';
-  for(const z of g.zs){const d=Math.hypot(z.x-g.mx,z.y-g.my);if(d<bd&&Math.hypot(z.x-p.x,z.y-p.y)<max){bd=d;obj=z;kind='z'}}
-  if(!obj){bd=60;for(const b of g.boxes){const d=Math.hypot(b.x-g.mx,b.y-g.my);if(d<bd&&!b.fall&&Math.hypot(b.x-p.x,b.y-p.y)<max){bd=d;obj=b;kind='b'}}}
+  const libre=o=>!(o.held&&g.jugadores.length>1); // lo que ya agarró otro jugador no
+  for(const z of g.zs.filter(libre)){const d=Math.hypot(z.x-g.mx,z.y-g.my);if(d<bd&&Math.hypot(z.x-p.x,z.y-p.y)<max){bd=d;obj=z;kind='z'}}
+  if(!obj){bd=60;for(const b of g.boxes.filter(libre)){const d=Math.hypot(b.x-g.mx,b.y-g.my);if(d<bd&&!b.fall&&Math.hypot(b.x-p.x,b.y-p.y)<max){bd=d;obj=b;kind='b'}}}
   p.cd=.2;
   if(!obj){say('Apuntá a un zombie o a una caja (más cerca)');return}
   if(obj.boss||obj.parte){say('¡Es demasiado pesado para levantarlo!');return}
@@ -289,15 +290,18 @@ function pickUp(){
   g.fx.push({k:'poof',x:b.x,y:b.y,t:.35,c:'#d9a35b'});
 }
 
-function updateArmas(dt){
-  const p=g.p,enMano=g.bar[g.sel];
+// Lo que tiene en la mano cada jugador mientras mantiene el clic
+function usarMano(dt){
+  const enMano=g.bar[g.sel];
   if(g.down&&enMano==='lanzallamas')flames(dt);
   else if(g.down&&enMano==='laserrojo')thermal(dt);
   else if(g.down&&enMano==='minigun')minigun(dt);
   else if(g.down&&CHORROS[enMano])CHORROS[enMano](dt);
   else if(g.down&&(!enMano||ITEMS[enMano].auto))use();
   if(!(g.down&&enMano==='minigun')){g.spin=Math.max(0,g.spin-dt*1.5);g.mgT=0}
-
+}
+function updateArmas(dt){
+  cadaUno(()=>usarMano(dt));
   updateCascaras(dt);updateEspeciales(dt);
   // C4: si lo tiraste vuela un ratito; la lucecita titila
   for(const c of g.cargas){
@@ -314,11 +318,16 @@ function updateArmas(dt){
     if(Math.random()<dt*14){const a=Math.random()*7,r=Math.sqrt(Math.random())*f.r;g.fx.push({k:'fire',x:f.x+Math.cos(a)*r,y:f.y+Math.sin(a)*r,vx:R(-20,20),vy:R(-60,-20),t:.38})}
     tocarPiso('fuego',f.x,f.y,f.r*.8,{enemy:f.enemy});
     if(!f.enemy)for(const z of blancos({x:f.x,y:f.y,r:f.r,agarrados:true}))herir(z,0,{tag:'fuego',continuo:true,arde:1.5});
-    if(f.enemy&&Math.hypot(p.x-f.x,p.y-f.y)<f.r+p.r)damagePlayer(12*dt);
+    if(f.enemy)cadaUno(p=>{if(Math.hypot(p.x-f.x,p.y-f.y)<f.r+p.r)damagePlayer(12*dt)});
   }
-  if(g.beam){g.beam.t-=dt;if(g.beam.t<=0)g.beam=null}
-
-  // telequinesis
+  cadaUno(p=>{
+    if(p.beam){p.beam.t-=dt;if(p.beam.t<=0)p.beam=null}
+    updateTelequinesis(dt);
+  });
+  updateExplosivos(dt);updateProyectiles(dt);updateAutos(dt);
+}
+function updateTelequinesis(dt){
+  const p=g.p;
   if(g.tk){
     const t=g.tk,o=t.o;
     const gone=t.kind==='z'?!g.zs.includes(o):!g.boxes.includes(o);
@@ -332,6 +341,8 @@ function updateArmas(dt){
       t.vx=t.vx*.6+(o.x-ox)/dt*.4;t.vy=t.vy*.6+(o.y-oy)/dt*.4;
     }
   }
+}
+function updateExplosivos(dt){
   // granadas: vuelan, rebotan en paredes y explotan
   for(const n of [...g.nades]){
     n.fuse-=dt;
@@ -342,7 +353,7 @@ function updateArmas(dt){
   for(const m of [...g.mines]){
     m.arm-=dt;
     // las minas de un zombie evolucionado explotan cuando las pisás vos
-    const pisa=m.enemy?Math.hypot(p.x-m.x,p.y-m.y)<p.r+16:blancos({x:m.x,y:m.y,r:16,vuelan:false}).length>0;
+    const pisa=m.enemy?activos().some(p=>Math.hypot(p.x-m.x,p.y-m.y)<p.r+16):blancos({x:m.x,y:m.y,r:16,vuelan:false}).length>0;
     if(!m.boom&&m.arm<=0&&pisa)m.boom=.01;
     if(m.boom){m.boom-=dt;if(m.boom<=0){g.mines.splice(g.mines.indexOf(m),1);explode(m.x,m.y,100,AJUSTES.minaDanio,m.enemy?{zombies:false,player:28}:{})}}
   }
@@ -353,8 +364,8 @@ function updateArmas(dt){
     if(s.next<=0){s.next=.12;const off=(s.n-2.5)*70;explode(s.x+Math.cos(s.a)*off+R(-25,25),s.y+Math.sin(s.a)*off+R(-25,25),95,AJUSTES.ataqueDanio,s.enemy?{sonido:'bomba',zombies:false,player:22}:{sonido:'bomba'});s.n++;if(s.n>=6)g.strikes.splice(g.strikes.indexOf(s),1)}
   }
   for(const pl of [...g.planes]){pl.x+=pl.vx*dt;pl.y+=pl.vy*dt;pl.t-=dt;if(pl.t<=0)g.planes.splice(g.planes.indexOf(pl),1)}
-
-  // proyectiles del jugador
+}
+function updateProyectiles(dt){ // los de los jugadores
   for(const q of [...g.proj]){
     const sx=q.vx*dt,sy=q.vy*dt;q.x+=sx;q.y+=sy;q.go+=Math.hypot(sx,sy);if(q.spin!==0)q.rot+=dt*14;
     if(q.alto&&!hitsObs(q.x,q.y,6))q.alto=false; // tirado desde el jetpack arriba de algo: pasa por encima hasta salir
@@ -364,6 +375,7 @@ function updateArmas(dt){
     if(q.k==='piedra'){
       if(wall||q.go>=q.max){
         if(wall){q.x-=sx;q.y-=sy}
+        const p=q.dueno||g.p;if(p.caido){g.proj.splice(g.proj.indexOf(q),1);continue} // cayó antes que la piedra
         g.fx.push({k:'poof',x:p.x,y:p.y,t:.4,c:'#b98cff'});
         p.x=q.x;p.y=q.y;pushOut(p,p.r);p.inv=.7;
         g.fx.push({k:'poof',x:p.x,y:p.y,t:.4,c:'#b98cff'});
@@ -388,12 +400,13 @@ function updateArmas(dt){
     if(z){const kb=q.spin===0?.12:.4;herir(z,q.dmg,{tag:tagTiro(q),kx:q.vx*kb,ky:q.vy*kb});gone=true}
     if(gone){g.proj.splice(g.proj.indexOf(q),1);if(q.k==='zanahoria')splat(q.x,q.y,'#ff8c1a',6);else if(q.k==='banana')splat(q.x,q.y,'#ffe066',6);else if(q.spin===0&&wall)splat(q.x-sx,q.y-sy,'#ffe066',3)}
   }
-  // auto
+}
+function updateAutos(dt){
   for(const c of [...g.cars]){
     c.x+=c.vx*dt;c.y+=c.vy*dt;c.t-=dt;
-    if(c.enemy){ // Auto de un zombie: te atropella a vos
-      if(!c.hitP&&Math.hypot(p.x-c.x,p.y-c.y)<p.r+30){c.hitP=true;damagePlayer(30);knockPlayer(c.x-c.vx,c.y-c.vy,110);g.shake=.3;sonar('atropello',80,.15,'square',.06)}
-    }else for(const z of blancos({x:c.x,y:c.y,r:30,...TODOS}))if(!c.hit.has(z)){c.hit.add(z);herir(z,90,{kx:c.vx*.6,ky:c.vy*.6});sonar('atropello',80,.15,'square',.06)}
+    if(c.enemy)cadaUno(p=>{ // Auto de un zombie: te atropella a vos
+      if(!c.hit.has(p)&&Math.hypot(p.x-c.x,p.y-c.y)<p.r+30){c.hit.add(p);damagePlayer(30);knockPlayer(c.x-c.vx,c.y-c.vy,110);g.shake=.3;sonar('atropello',80,.15,'square',.06)}
+    });else for(const z of blancos({x:c.x,y:c.y,r:30,...TODOS}))if(!c.hit.has(z)){c.hit.add(z);herir(z,90,{kx:c.vx*.6,ky:c.vy*.6});sonar('atropello',80,.15,'square',.06)}
     if(c.regalos>0){ // el trineo va dejando cajas de regalo (donde haya lugar)
       c.regaloT-=dt;
       if(c.regaloT<=0){

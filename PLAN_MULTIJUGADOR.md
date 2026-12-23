@@ -87,8 +87,8 @@ La sala usa pedidos HTTP comunes, iguales en `servidor.js` y en Cloudflare. Así
 Un commit por paso, sin mezclar con balance ni mecánicas nuevas. `npm run probar` antes y después de cada uno.
 
 - [x] **0. Red de seguridad (R6).** Sumar a `pruebas/casos/` una partida simulada por mapa que resuma todo lo que pasó en un número, y guardar los de hoy. Tiene que correr con el sonido apagado (ver Evidencia).
-- [ ] **1. Cada jugador con lo suyo (R6).** Los atajos de `g` y `como()` más corto. *Listo cuando:* los números del paso 0 no cambian.
-- [ ] **2. Varios jugadores en las reglas, sin pantalla (R1).**
+- [x] **1. Cada jugador con lo suyo (R6).** Los atajos de `g` y `como()` más corto. *Listo cuando:* los números del paso 0 no cambian.
+- [x] **2. Varios jugadores en las reglas, sin pantalla (R1).**
   - Cada zombie elige al jugador más cercano que vea y no cambia en medio de un ataque.
   - El daño de zona, los tiros, los charcos y el contacto revisan a todos, no solo al elegido.
   - Un campo de persecución por jugador; los zombies y las cajas no aparecen encima de nadie.

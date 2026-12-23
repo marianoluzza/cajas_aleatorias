@@ -9,7 +9,6 @@ const CLIMAS={
 };
 function empezarClima(k,segundos){g.clima[k]=segundos;g.climaT[k]=.8}
 function updateClima(dt){
-  const p=g.p;
   g.relampago=Math.max(0,g.relampago-dt);
   for(const k in CLIMAS){
     if(!(g.clima[k]>0))continue;
@@ -17,7 +16,7 @@ function updateClima(dt){
     if(g.clima[k]<=0){g.clima[k]=0;say(k==='tormenta'?'Paró la tormenta':'Terminó la lluvia de meteoritos');continue}
     if(g.climaT[k]<=0){
       g.climaT[k]=R(...C.cada());
-      const pos=spotNear(p.x,p.y,AJUSTES.climaLejos,AJUSTES.climaCerca); // nunca justo encima tuyo
+      const p=alguno(),pos=spotNear(p.x,p.y,AJUSTES.climaLejos,AJUSTES.climaCerca); // nunca justo encima tuyo
       if(pos){const T=C.aviso();g.caidas.push({k,x:pos.x,y:pos.y,t:T,T,r:C.r(),rot:R(0,6),sono:false})}
     }
   }
@@ -38,7 +37,7 @@ function caeRayo(c){
     herir(z,AJUSTES.rayoDanio,{tag:'electrico',kx:dx/(d||1)*160,ky:dy/(d||1)*160});
     if(g.zs.includes(z)&&!z.boss&&!z.parte&&!z.bajo){cortarAtaque(z);z.aturde=.7} // quedan tarados un ratito
   }
-  const p=g.p;if(Math.hypot(p.x-c.x,p.y-c.y)<c.r+p.r*.5)damagePlayer(AJUSTES.rayoTeDuele);
+  cadaUno(p=>{if(Math.hypot(p.x-c.x,p.y-c.y)<c.r+p.r*.5)damagePlayer(AJUSTES.rayoTeDuele)});
   tocarPiso('electrico',c.x,c.y,c.r*.6);
 }
 function caeMeteorito(c){
@@ -88,8 +87,9 @@ function updatePildora(dt){
     if(Math.hypot(p.x-p.oleoX,p.y-p.oleoY)>15){p.oleoX=p.x;p.oleoY=p.y;derramar(p.x,p.y,R(14,18))}
   }
   const inv=invisible();
-  if(inv&&!p.eraInvisible){sonar('desaparecer',900,.2,'sine',.04,.4);for(const z of g.zs)if(noTeVe(z))cortarAtaque(z)}
-  if(!inv)for(const z of g.zs)z.perdido=undefined;
+  const mios=g.zs.filter(z=>!z.blanco||z.blanco===p); // los que te persiguen a vos
+  if(inv&&!p.eraInvisible){sonar('desaparecer',900,.2,'sine',.04,.4);for(const z of mios)if(noTeVe(z))cortarAtaque(z)}
+  if(!inv)for(const z of mios)z.perdido=undefined;
   p.eraInvisible=inv;
 }
 
@@ -102,14 +102,14 @@ function como(c,fn){
 }
 function nuevoClon(){
   const p=g.p,s=spotNear(p.x,p.y,60,30)||{x:p.x,y:p.y};
-  const c={x:s.x,y:s.y,r:14,hp:100,ang:p.ang,inv:.8,cd:.6,hurt:0,swing:0,walk:0,suit:0,armor:0,jet:0,lento:0,aterriza:null,efectos:{},esClon:true,
+  const c={x:s.x,y:s.y,r:14,hp:100,ang:p.ang,inv:.8,cd:.6,hurt:0,swing:0,walk:0,suit:0,armor:0,jet:0,lento:0,aterriza:null,efectos:{},esClon:true,dueno:p,
     t:AJUSTES.clonSegundos,bar:Array(10).fill(null),uses:Array(10).fill(0),sel:0,det:[],mx:s.x+50,my:s.y,beam:null,hielo:null,gancho:null,spin:0,mgT:0,tk:null,
     campo:new Int32Array(GW*GH),campoT:0,lado:Math.random()<.5?1:-1};
   // arranca con una copia de una de tus armas (la tuya no la perdés)
   const mias=g.bar.filter(k=>k&&ARMAS_CLON[k]&&!ARMAS_CLON[k].noInicial);
   if(mias.length)darleAlClon(c,mias[Math.floor(Math.random()*mias.length)]);
   g.clones.push(c);
-  if(g.clones.length>AJUSTES.clonMaximo)chauClon(g.clones[0],false);
+  const mios=g.clones.filter(o=>o.dueno===p);if(mios.length>AJUSTES.clonMaximo)chauClon(mios[0],false);
   g.fx.push({k:'poof',x:c.x,y:c.y,t:.4,c:'#7dffb0'});splat(c.x,c.y,'#7dffb0',14);sonar('clon',300,.4,'sine',.06,2.5);
   return c;
 }
@@ -175,7 +175,7 @@ function caminarClon(c,dt,x,y,vel){
   const l=Math.hypot(tx-c.x,ty-c.y);if(l<1)return;
   const st=Math.min(l,vel*dt);c.x+=(tx-c.x)/l*st;c.y+=(ty-c.y)/l*st;c.mov=true;
 }
-function updateClones(dt){for(const c of [...g.clones])updateClon(c,dt)}
+function updateClones(dt){for(const c of [...g.clones])con(c.dueno,()=>updateClon(c,dt))}
 function updateClon(c,dt){
   const p=g.p;
   for(const k of ['cd','inv','hurt','swing','suit','campoT','lento'])c[k]=Math.max(0,(c[k]||0)-dt);
@@ -239,4 +239,4 @@ function clonPara(z,d){
   return m;
 }
 
-function updatePoderes(dt){updatePildora(dt);updateClima(dt);updateClones(dt)}
+function updatePoderes(dt){cadaUno(()=>updatePildora(dt));updateClima(dt);updateClones(dt)}

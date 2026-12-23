@@ -51,10 +51,10 @@ function pushOut(o,r){
 }
 function freeSpot(minD,maxD,r){
   for(let i=0;i<120;i++){
-    const x=R(r,W-r),y=R(r,H-r),d=Math.hypot(x-g.p.x,y-g.p.y);
+    const x=R(r,W-r),y=R(r,H-r),d=lejosDe(x,y);
     if(d>=minD&&d<=maxD&&!hitsObs(x,y,r))return{x,y};
   }
-  for(let i=0;i<300;i++){const x=R(r,W-r),y=R(r,H-r);if(!hitsObs(x,y,r)&&Math.hypot(x-g.p.x,y-g.p.y)>minD*.6)return{x,y}}
+  for(let i=0;i<300;i++){const x=R(r,W-r),y=R(r,H-r);if(!hitsObs(x,y,r)&&lejosDe(x,y)>minD*.6)return{x,y}}
   return{...mapa.spawn};
 }
 function spotNear(x,y,rad,minD=0){
@@ -100,6 +100,7 @@ function sonar(clave,...pitido){
 
 /* ---------- récords (uno por mapa) ---------- */
 const bests={};
+const claveRecord=id=>g&&g.jugadores.length>1?id+'_'+g.jugadores.length+'j':id; // los del cooperativo van aparte, según cuántos juegan
 function bestOf(id){
   if(bests[id]==null){let v=0;try{v=+localStorage.getItem('cajas_best_'+id)||0;if(id==='barrio')v=Math.max(v,+localStorage.getItem('cajas_best')||0)}catch(e){}bests[id]=v}
   return bests[id];
@@ -121,15 +122,20 @@ function nuevoJugador(s,n=0){
     campo:new Int32Array(GW*GH)}; // campo: por dónde lo persiguen los zombies (ver flow)
 }
 function con(j,fn){const antes=g.p;g.p=j;try{return fn(j)}finally{g.p=antes}}
+let cuantosJuegan=1; // jugadores de la próxima partida
+const activos=()=>g.jugadores.filter(j=>!j.caido);            // los que están en pie
+function cadaUno(fn){for(const j of activos())con(j,fn)}
+function alguno(){const L=activos();return L.length>1?L[Math.floor(Math.random()*L.length)]:L[0]||g.p}
+const lejosDe=(x,y)=>Math.min(...activos().map(j=>Math.hypot(x-j.x,y-j.y))); // distancia al jugador más cercano
+const masGente=k=>1+k*(g.jugadores.length-1);                 // cuánto crece algo por cada jugador de más
 function newGame(){
-  const s=mapa.spawn;
-  g={p:nuevoJugador(s),zs:[],boxes:[],proj:[],eproj:[],cars:[],fx:[],decals:[],nades:[],mines:[],cascaras:[],cebos:[],charcos:[],chorro:null,orbita:0,strikes:[],planes:[],pus:[],cargas:[],fuegos:[],
+  const s=mapa.spawn,jugadores=Array.from({length:cuantosJuegan},(_,n)=>nuevoJugador(n?lugarLibreCerca(s.x+n*44,s.y,14):s,n));
+  g={p:jugadores[0],jugadores,zs:[],boxes:[],proj:[],eproj:[],cars:[],fx:[],decals:[],nades:[],mines:[],cascaras:[],cebos:[],charcos:[],chorro:null,orbita:0,strikes:[],planes:[],pus:[],cargas:[],fuegos:[],
      puT:R(...AJUSTES.powerupCada)*.6,wave:0,toSpawn:0,spawnT:0,boxT:3,between:null,score:0,boss:null,bossPending:false,
      state:'play',paused:false,flowT:0,heli:null,heliT:R(8,14),shake:0,clones:[],clima:{tormenta:0,meteoritos:0},climaT:{},caidas:[],relampago:0,reloj:0};
-  g.jugadores=[g.p];
   for(const k of PROPIO)Object.defineProperty(g,k,{get(){return this.p[k]},set(v){this.p[k]=v}});
-  for(let i=0;i<2;i++)g.boxes.push(newBox(freeSpot(120,320,22)));
-  flow();
+  for(let i=0;i<2*g.jugadores.length;i++)g.boxes.push(newBox(freeSpot(120,320,22)));
+  cadaUno(()=>flow());
 }
 
 function say(t){if(g?.callado)return;const m=$('msg');m.textContent=t;m.style.opacity=1;clearTimeout(say.t);say.t=setTimeout(()=>m.style.opacity=0,2200)}
@@ -144,13 +150,14 @@ function decal(k,x,y,r,max){
 
 /* ---------- actualizar ---------- */
 function update(dt){
-  const p=g.p;g.reloj+=dt;
-  p.cd=Math.max(0,p.cd-dt);p.inv=Math.max(0,p.inv-dt);p.hurt=Math.max(0,p.hurt-dt);p.swing=Math.max(0,p.swing-dt);p.lento=Math.max(0,(p.lento||0)-dt);
-  g.shake=Math.max(0,g.shake-dt);
-  for(const [k,msg] of [['suit','Se terminó el Traje de superhéroe'],['radar','Al radar se le acabó la batería'],['clari','Se terminó la clarividencia'],['speed','Se terminó la velocidad extra'],['jet','Se acabó el combustible del jetpack']])
-    if(p[k]>0){p[k]-=dt;if(p[k]<=0){p[k]=0;say(msg)}}
-  movePlayer(dt);
-  g.flowT-=dt;if(g.flowT<=0){flow();g.flowT=.25}
+  g.reloj+=dt;g.shake=Math.max(0,g.shake-dt);
+  cadaUno(p=>{
+    p.cd=Math.max(0,p.cd-dt);p.inv=Math.max(0,p.inv-dt);p.hurt=Math.max(0,p.hurt-dt);p.swing=Math.max(0,p.swing-dt);p.lento=Math.max(0,(p.lento||0)-dt);
+    for(const [k,msg] of [['suit','Se terminó el Traje de superhéroe'],['radar','Al radar se le acabó la batería'],['clari','Se terminó la clarividencia'],['speed','Se terminó la velocidad extra'],['jet','Se acabó el combustible del jetpack']])
+      if(p[k]>0){p[k]-=dt;if(p[k]<=0){p[k]=0;say(msg)}}
+    movePlayer(dt);
+  });
+  g.flowT-=dt;if(g.flowT<=0){cadaUno(()=>flow());g.flowT=.25}
   updateArmas(dt);
   updatePowerups(dt);
   updatePoderes(dt); // poderes.js: clon, clima y píldora
@@ -158,12 +165,37 @@ function update(dt){
   updateCajas(dt);
   updateHeli(dt);
   updateEnemigos(dt);
-  if(p.hp<=0){p.hp=0;gameOver();return}
+  for(const j of activos())if(j.hp<=0)con(j,caer);
+  if(!activos().length){gameOver();return}
   updateFx(dt);
 }
 
+/* ---------- caídos (cooperativo) ---------- */
+// El que se queda sin vida queda en el piso, sin hacer nada y sin que lo ataquen, hasta que alguien lo levante o empiece otra oleada.
+function caer(p){
+  p.hp=0;p.down=false;p.hurt=0;p.mov=false;p.beam=p.hielo=null;p.spin=0;
+  if(p.tk)tkRelease();
+  if(p.gancho){if(p.gancho.o)p.gancho.o.held=false;p.gancho=null}
+  p.caido=true;
+  if(g.jugadores.length<2||!activos().length)return;
+  if(hitsObs(p.x,p.y,p.r)){const s=lugarLibreCerca(p.x,p.y,p.r);p.x=s.x;p.y=s.y} // que se pueda llegar hasta él
+  p.volando=false;p.aterriza=null;
+  splat(p.x,p.y,'#e63946',14);g.fx.push({k:'txt',x:p.x,y:p.y-24,t:1.2,s:'¡cayó!',c:'#ff7070'});sonar('barra_llena',150,.4,'sawtooth',.06,.4);
+  say('¡Caíste! Volvés en la próxima oleada, si queda alguien en pie');
+}
+function revivir(p,vida){
+  p.caido=false;p.hp=vida;p.inv=2;p.cd=.3;pushOut(p,p.r);con(p,()=>flow());
+  g.fx.push({k:'poof',x:p.x,y:p.y,t:.4,c:'#fff3b0'},{k:'txt',x:p.x,y:p.y-24,t:1.2,s:'¡de pie!',c:'#fff3b0'});splat(p.x,p.y,'#fff3b0',16);
+}
+// Empieza otra oleada: los caídos vuelven al lado de alguno que esté en pie
+function vuelvenLosCaidos(){
+  for(const j of g.jugadores.filter(j=>j.caido)){
+    const de=alguno(),s=spotNear(de.x,de.y,90,40)||de;j.x=s.x;j.y=s.y;revivir(j,AJUSTES.coopVuelve);
+  }
+}
+
 function movePlayer(dt){
-  const p=g.p,k=keys;
+  const p=g.p;
   p.ang=Math.atan2(g.my-p.y,g.mx-p.x);
   // jetpack: al acabarse, si quedaste arriba de algo, te lleva volando al lugar libre más cercano
   if(p.volando&&!(p.jet>0)&&!p.aterriza){
@@ -178,17 +210,22 @@ function movePlayer(dt){
   }
   if(g.gancho?.estado==='sube')return; // el gancho de escalada te está llevando
   const vuela=p.jet>0;
-  const mx=(k.KeyD?1:0)-(k.KeyA?1:0),my=(k.KeyS?1:0)-(k.KeyW?1:0);
+  const [mx,my]=haciaDonde(p);
   const vel=210*(p.suit>0?1.2:1)*(p.speed>0?AJUSTES.velocidadExtra:1)*(vuela?AJUSTES.jetpackVelocidad:1)*(g.spin>0&&g.bar[g.sel]==='minigun'?.55:1)*(p.lento>0?.5:1)*(!vuela&&enLaguna(p.x,p.y)?AJUSTES.lagunaLento:1); // con la minigun girando o en una laguna caminás más lento
   p.mov=!!(mx||my);
   if(mx||my){
-    const l=Math.hypot(mx,my);p.x+=mx/l*vel*dt;p.y+=my/l*vel*dt;p.walk+=dt*12;
+    const l=Math.max(1,Math.hypot(mx,my));p.x+=mx/l*vel*dt;p.y+=my/l*vel*dt;p.walk+=dt*12; // con la palanca a medias camina más despacio
     if(p.speed>0){g.haloT=(g.haloT||0)-dt;if(g.haloT<=0){g.haloT=.03;g.fx.push({k:'halo',x:p.x,y:p.y,t:.45})}}
   }
   if(vuela){p.x=Math.max(p.r,Math.min(W-p.r,p.x));p.y=Math.max(p.r,Math.min(H-p.r,p.y));return} // volando: ni paredes, ni agua, ni cintas
   const bp=enCinta(p.x,p.y);if(bp)p.x+=bp.dir*AJUSTES.cintaVelocidad*dt;
   const cr=corrienteEn(p.x,p.y);if(cr){p.x+=cr.vx*dt;p.y+=cr.vy*dt} // el río te lleva
   pushOut(p,p.r);
+}
+// Para dónde quiere caminar: de -1 a 1 en cada eje
+function haciaDonde(p){
+  if(p.n)return p.camina||[0,0];
+  return[(keys.KeyD?1:0)-(keys.KeyA?1:0),(keys.KeyS?1:0)-(keys.KeyW?1:0)];
 }
 // El lugar libre (sin obstáculos) más cerca de (x,y), buscando en anillos cada vez más grandes
 function lugarLibreCerca(x,y,r){
@@ -204,14 +241,13 @@ function lugarLibreCerca(x,y,r){
 }
 
 function updatePowerups(dt){
-  const p=g.p;
   g.puT-=dt;
-  if(g.puT<=0){g.puT=R(...AJUSTES.powerupCada);if(g.pus.length<3)spawnPowerup(freeSpot(200,800,20))}
+  if(g.puT<=0){g.puT=R(...AJUSTES.powerupCada)/masGente(AJUSTES.coopCajas);if(g.pus.length<2+g.jugadores.length)spawnPowerup(freeSpot(200,800,20))}
   for(const u of [...g.pus]){
-    u.t+=dt;if(Math.hypot(u.x-p.x,u.y-p.y)>p.r+20)continue;
+    u.t+=dt;const de=activos().find(p=>Math.hypot(u.x-p.x,u.y-p.y)<=p.r+20);if(!de)continue;
     g.pus.splice(g.pus.indexOf(u),1);g.fx.push({k:'poof',x:u.x,y:u.y,t:.4,c:'#5ce1e6'});
     if(ASSETS.sonidos.powerup&&escena?.cache.audio.exists('powerup_0'))sonar('powerup');else{snd(880,.1,'square',.05,1.5);setTimeout(()=>snd(1320,.15,'square',.05),90)}
-    applyPowerup(u.k);
+    con(de,()=>applyPowerup(u.k));
   }
 }
 function spawnPowerup(pos,k){const ks=Object.keys(POWERUPS);g.pus.push({...pos,k:k||ks[Math.floor(Math.random()*ks.length)],t:0})}
@@ -238,8 +274,8 @@ function updateCajas(dt){
   const cinta=AJUSTES.cintaVelocidad;
   g.boxT-=dt;
   if(g.boxT<=0){
-    g.boxT=R(4,7);
-    if(g.boxes.length<7){
+    g.boxT=R(4,7)/masGente(AJUSTES.coopCajas);
+    if(g.boxes.length<5+2*g.jugadores.length){
       const maq=mapa.belts.filter(b=>!b.rodante); // las cintas rodantes del shopping no largan cajas
       if(maq.length&&Math.random()<.65){
         const b=maq[Math.floor(Math.random()*maq.length)];
@@ -266,15 +302,14 @@ function updateCajas(dt){
 // helicóptero (La Trinchera)
 function updateHeli(dt){
   if(!mapa.heli)return;
-  const p=g.p;
   g.heliT-=dt;
   if(!g.heli&&g.heliT<=0){
-    const dir=Math.random()<.5?1:-1,y=Math.max(150,Math.min(H-150,p.y+R(-250,250)));
+    const p=alguno(),dir=Math.random()<.5?1:-1,y=Math.max(150,Math.min(H-150,p.y+R(-250,250)));
     g.heli={x:dir>0?-300:W+300,y,vx:dir*280,vy:R(-30,30),dropX:p.x+R(-250,250),dropped:false,rot:0,snd:0};
   }
   const h=g.heli;if(!h)return;
   h.x+=h.vx*dt;h.y+=h.vy*dt;h.rot+=dt*30;h.snd-=dt;
-  if(h.snd<=0&&!heliConArchivo()){h.snd=.13;const d=Math.hypot(h.x-p.x,h.y-p.y);if(d<1000)snd(55,.06,'square',.05*(1-d/1000))}
+  if(h.snd<=0&&!heliConArchivo()){h.snd=.13;const d=lejosDe(h.x,h.y);if(d<1000)snd(55,.06,'square',.05*(1-d/1000))}
   if(!h.dropped&&Math.abs(h.x-h.dropX)<20){
     h.dropped=true;const pos=spotNear(h.x,h.y,260);
     if(pos){g.boxes.push(newBox(pos,{fall:.7}));say('¡El helicóptero tiró una caja!')}
@@ -297,15 +332,15 @@ function bucle(clave,nivel,dt){
   b.so.setVolume(b.v*(ASSETS.sonidos[clave].vol??.5));
 }
 function sonidosBucle(dt){
-  const jugando=g&&g.state==='play'&&!g.paused,p=jugando&&g.p;
-  const alc=ASSETS.sonidos.helicoptero?.alcance||1400,cerca=h=>h?Math.max(0,1-Math.hypot(h.x-p.x,h.y-p.y)/alc)**1.5:0;
+  const jugando=g&&g.state==='play'&&!g.paused,vivos=jugando?activos():[];
+  const alc=ASSETS.sonidos.helicoptero?.alcance||1400,cerca=h=>h?Math.max(0,1-lejosDe(h.x,h.y)/alc)**1.5:0;
   // suena el que esté más cerca: el de La Trinchera o el jefe Helicóptero SWAT
   bucle('helicoptero',jugando?Math.max(cerca(g.heli),cerca(g.boss&&g.boss.d.id==='helicoptero'&&g.boss)):0,jugando?dt:1);
-  bucle('jetpack',jugando&&(p.jet>0||p.aterriza)?(p.mov?1:.35):0,jugando?dt:1);
+  bucle('jetpack',Math.max(0,...vivos.map(p=>p.jet>0||p.aterriza?(p.mov?1:.35):0)),jugando?dt:1);
   for(const k in CHORROS)bucle(k,jugando&&g.chorro?.k===k?1:0,jugando?dt:1);
   bucle('lluvia',jugando&&g.clima.tormenta>0?1:0,jugando?dt/4:1);
-  bucle('electro',jugando&&conEfecto('electrostatica')?1:0,jugando?dt:1);
-  bucle('acido_siseo',jugando&&g.decals.some(d=>d.k==='acido'&&Math.hypot(d.x-p.x,d.y-p.y)<d.r)?1:0,jugando?dt:1);
+  bucle('electro',vivos.some(p=>p.efectos.electrostatica>0)?1:0,jugando?dt:1);
+  bucle('acido_siseo',jugando&&g.decals.some(d=>d.k==='acido'&&lejosDe(d.x,d.y)<d.r)?1:0,jugando?dt:1);
 }
 
 function updateFx(dt){

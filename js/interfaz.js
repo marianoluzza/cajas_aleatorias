@@ -30,11 +30,11 @@ function showMenu(){
   (document.querySelector(`[data-map="${mapaId}"]`)||btns[0])?.focus();
 }
 function gameOver(){
-  g.state='over';g.tk=null;g.beam=null;
-  const nuevo=g.score>bestOf(mapaId);if(nuevo)saveBest(mapaId,g.score);
+  g.state='over';for(const j of g.jugadores)j.tk=j.beam=null;
+  const clave=claveRecord(mapaId),nuevo=g.score>bestOf(clave);if(nuevo)saveBest(clave,g.score);
   sonar('fin',200,.6,'sawtooth',.06,.25);
   showOv(`<h2>¡Te atraparon!</h2><p>${MAPAS[mapaId].nombre}: llegaste a la oleada <b>${g.wave}</b> con <b>${g.score}</b> puntos.</p>
-    <p>${nuevo?'¡Nuevo récord!':'Récord: <b>'+bestOf(mapaId)+'</b>'}</p>
+    <p>${nuevo?'¡Nuevo récord!':'Récord: <b>'+bestOf(clave)+'</b>'}</p>
     <button id="go">Jugar de nuevo</button> <button id="menu" class="sec">Elegir mapa</button>`);
 }
 function start(id){

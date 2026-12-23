@@ -13,26 +13,42 @@ function spawnZombie(){
 }
 function spawnBoss(){
   const n=g.wave/AJUSTES.jefeCada-1,d=JEFES[n%JEFES.length],vuelta=Math.floor(n/JEFES.length);
-  const hp=Math.round(d.hp*(1+vuelta*.6)),pos=freeSpot(500,1100,d.r+6);
+  const hp=Math.round(d.hp*(1+vuelta*.6)*masGente(AJUSTES.coopJefe)),pos=freeSpot(500,1100,d.r+6);
   const z={...pos,t:'jefe',d,boss:true,hp,max:hp,r:d.r,sp:d.sp,kx:0,ky:0,ang:0,flash:0,ph:0,fly:0,held:false,burn:0,cd:2.5,cd2:4,state:'',st:0};
   g.zs.push(z);g.boss=z;
   banner('¡Jefe: '+d.name+'!');say(d.desc);sonar('jefe',80,1,'sawtooth',.08,.5);g.shake=.4;
 }
 function nextWave(){
-  g.wave++;
+  g.wave++;vuelvenLosCaidos();
   const jefe=g.wave%AJUSTES.jefeCada===0;
-  g.toSpawn=jefe?Math.round(2+g.wave):4+g.wave*3;g.spawnT=jefe?2.5:0;
+  g.toSpawn=Math.round((jefe?2+g.wave:4+g.wave*3)*masGente(AJUSTES.coopZombies)-1e-6);g.spawnT=jefe?2.5:0;
   if(jefe)g.bossPending=true;else banner('Oleada '+g.wave);
   if(!jefe)sonar('oleada',220,.25,'sawtooth',.05,2);
 }
 function updateOleadas(dt){
-  const p=g.p;
   if(g.bossPending){g.bossPending=false;spawnBoss()}
-  if(g.toSpawn>0){g.spawnT-=dt;if(g.spawnT<=0){spawnZombie();g.toSpawn--;g.spawnT=Math.max(.25,.9-g.wave*.05)}}
+  if(g.toSpawn>0){g.spawnT-=dt;if(g.spawnT<=0){spawnZombie();g.toSpawn--;g.spawnT=Math.max(.25,.9-g.wave*.05)/masGente(AJUSTES.coopZombies)}}
   else if(!g.zs.some(z=>!(z.aliado>0))){
-    if(g.between===null){g.between=g.wave?3:1.2;if(g.wave){banner('¡Oleada '+g.wave+' superada!');p.hp=Math.min(100,p.hp+15)}}
+    if(g.between===null){g.between=g.wave?3:1.2;if(g.wave){banner('¡Oleada '+g.wave+' superada!');cadaUno(p=>{p.hp=Math.min(100,p.hp+15)})}}
     g.between-=dt;if(g.between<=0){g.between=null;nextWave()}
   }
+}
+
+/* ---------- a quién persigue ---------- */
+// ¿Está en medio de un ataque? Mientras dura no cambia de jugador.
+const atacando=z=>!!(z.rayo||z.fase||z.state||['tk','llama','leap','hipno','gancho','helada','soplo','tira','apunta','rafaga','derrama','huye'].some(k=>z[k]>0)||
+  (z.item==='minigun'&&z.giro>0)||['avisa','pica','carga','rayo','brazos','asoma'].includes(z.estado));
+// El jugador al que persigue cada zombie: el más cercano que vea. No cambia por poca diferencia, así no duda entre dos.
+function elegirBlanco(z){
+  const L=activos(),b=z.blanco;
+  if(L.length<2)return z.blanco=L[0]||g.p;
+  if(b&&atacando(z)){if(!b.caido)return b;cortarAtaque(z)}
+  let m=null,md=Infinity;
+  for(const j of L){
+    const d=Math.hypot(j.x-z.x,j.y-z.y)*(j===b?.7:1)+(con(j,()=>noTeVe(z))?1e4:0);
+    if(d<md){md=d;m=j}
+  }
+  return z.blanco=m;
 }
 
 /* ---------- a quién le pega ---------- */
@@ -198,7 +214,7 @@ const ARMAS_ZOMBIE={
       z.rayoT-=dt;z.aa=girar(z.aa,Math.atan2(p.y-z.y,p.x-z.x),1.1*dt);
       const L=rayoZ(z,z.aa,750),c=Math.cos(z.aa),s=Math.sin(z.aa);
       z.rayo={x0:z.x+c*8,y0:z.y+s*8,x1:z.x+c*L,y1:z.y+s*L};
-      if(jugadorEnRayo(z,z.aa,L)){damagePlayer(24*dt);p.x+=c*150*dt;p.y+=s*150*dt;pushOut(p,p.r)}
+      cadaUno(p=>{if(jugadorEnRayo(z,z.aa,L)){damagePlayer(24*dt);p.x+=c*150*dt;p.y+=s*150*dt;pushOut(p,p.r)}});
       if(Math.random()<dt*15)decal('quemadura',z.rayo.x1+R(-5,5),z.rayo.y1+R(-5,5),R(6,10),AJUSTES.quemaduraSegundos);
       z.snd=(z.snd||0)-dt;if(z.snd<=0){z.snd=.08;sonar('termico',R(200,240),.09,'sawtooth',.02)}
       const a=z.aa;if(z.rayoT<=0){z.rayo=null;z.cd=2}
@@ -212,8 +228,7 @@ const ARMAS_ZOMBIE={
     if(z.llama>0){
       z.llama-=dt;z.aa=girar(z.aa,Math.atan2(p.y-z.y,p.x-z.x),2*dt);
       for(let n=0;n<2;n++){const a=z.aa+R(-.28,.28),s=R(320,440);g.fx.push({k:'fire',x:z.x+Math.cos(z.aa)*20,y:z.y+Math.sin(z.aa)*20,vx:Math.cos(a)*s,vy:Math.sin(a)*s,t:.38})}
-      let da=Math.atan2(p.y-z.y,p.x-z.x)-z.aa;da=Math.atan2(Math.sin(da),Math.cos(da));
-      if(d<175+p.r&&Math.abs(da)<.45&&chorroLlega(z,p.x,p.y,p.r))damagePlayer(24*dt);
+      cadaUno(p=>{if(enConoZ(z,p,175,.45)&&chorroLlega(z,p.x,p.y,p.r))damagePlayer(24*dt)});
       chorroAlPiso('fuego',z,z.aa,[45,100,150],12,.18,{enemy:true});
       if(Math.random()<dt*8){const t=R(60,160),a=z.aa+R(-.3,.3);decal('hollin',z.x+Math.cos(a)*t,z.y+Math.sin(a)*t,R(12,20),8)}
       z.snd=(z.snd||0)-dt;if(z.snd<=0){z.snd=.09;sonar('fuego',R(90,140),.1,'sawtooth',.025,.6)}
@@ -440,7 +455,7 @@ const HABILIDADES={
       z.avisos.splice(z.avisos.indexOf(a),1);
       g.zs.push({x:a.x,y:a.y,t:'brazo',d:BRAZO_GUSANO,parte:z,hp:1,max:1,r:BRAZO_GUSANO.r,sp:0,kx:0,ky:0,ang:Math.atan2(p.y-a.y,p.x-a.x),flash:0,ph:0,fly:0,held:false,burn:0,cd:0,cd2:0,vida:z.rage?4.5:5,sale:0});
       decal('tierra',a.x,a.y,30,25);splat(a.x,a.y,'#7a5534',8);sonar('pisoton',45,.3,'sawtooth',.08,.4);g.shake=Math.max(g.shake,.15);
-      if(Math.hypot(p.x-a.x,p.y-a.y)<40+p.r){damagePlayer(15);knockPlayer(a.x,a.y,60)}
+      cadaUno(p=>{if(Math.hypot(p.x-a.x,p.y-a.y)<40+p.r){damagePlayer(15);knockPlayer(a.x,a.y,60)}});
     }
     const haciaVos=Math.atan2(p.y-z.y,p.x-z.x);
     if(z.estado==='bajo'||z.estado==='brazos'){
@@ -514,10 +529,10 @@ const HABILIDADES={
       }
     }else if(z.fase==='golpe'){ // se estira de golpe
       z.ft-=dt;z.ext=B.alcance*(1-Math.max(0,z.ft)/.18);
-      if(!z.pego){
+      if(!z.pego)cadaUno(p=>{
         const c=Math.cos(z.aa),sn=Math.sin(z.aa),L=z.r*1.6+z.ext,t=Math.max(0,Math.min(L,(p.x-z.x)*c+(p.y-z.y)*sn));
         if(Math.hypot(z.x+c*t-p.x,z.y+sn*t-p.y)<p.r+12){z.pego=true;damagePlayer(B.golpe);knockPlayer(z.x,z.y,70);g.shake=Math.max(g.shake,.25);sonar('golpe_jugador',90,.08,'square',.04)}
-      }
+      });
       if(z.ft<=0){z.fase='vuelve';z.ft=.45}
     }else if(z.fase==='vuelve'){ // queda estirado un ratito y vuelve (buen momento para pegarle)
       z.ft-=dt;if(z.ft<.25)z.ext+=(0-z.ext)*Math.min(1,dt*10);
@@ -552,8 +567,10 @@ const HABILIDADES={
       quieto=true;z.st-=dt;z.aa=girar(z.aa,haciaVos,(z.rage?.55:.42)*dt);
       const c=Math.cos(z.aa),s=Math.sin(z.aa);let L=z.r+40;while(L<900&&!hitsObs(z.x+c*L,z.y+s*L,2))L+=8;
       z.rayo={x0:z.x+c*z.r*.3,y0:z.y+s*z.r*.3,x1:z.x+c*L,y1:z.y+s*L};z.rayoAncho=18;
-      const t=Math.max(0,Math.min(L,(p.x-z.x)*c+(p.y-z.y)*s));
-      if(Math.hypot(z.x+c*t-p.x,z.y+s*t-p.y)<p.r+9){damagePlayer(18*dt);p.x+=c*120*dt;p.y+=s*120*dt;pushOut(p,p.r)}
+      cadaUno(p=>{
+        const t=Math.max(0,Math.min(L,(p.x-z.x)*c+(p.y-z.y)*s));
+        if(Math.hypot(z.x+c*t-p.x,z.y+s*t-p.y)<p.r+9){damagePlayer(18*dt);p.x+=c*120*dt;p.y+=s*120*dt;pushOut(p,p.r)}
+      });
       if(Math.random()<dt*15)decal('quemadura',z.rayo.x1+R(-6,6),z.rayo.y1+R(-6,6),R(8,12),AJUSTES.quemaduraSegundos);
       z.s2=(z.s2||0)-dt;if(z.s2<=0){z.s2=.08;sonar('termico',R(200,240),.09,'sawtooth',.02)}
       if(z.st<=0){z.rayo=null;z.estado='vuela';z.cd=z.rage?3:4.5}
@@ -593,10 +610,10 @@ const HABILIDADES={
   },
   carnicero(z,dt,d){
     const p=g.p;
-    if(z.state==='carga'){z.st-=dt;z.flash=Math.floor(z.st*10)%2?.05:0;if(z.st<=0){z.state='embiste';z.st=.9;z.hitP=false;const a=Math.atan2(p.y-z.y,p.x-z.x);z.lvx=Math.cos(a)*560;z.lvy=Math.sin(a)*560;sonar('carga',90,.6,'sawtooth',.08,.4)}return{stop:true}}
+    if(z.state==='carga'){z.st-=dt;z.flash=Math.floor(z.st*10)%2?.05:0;if(z.st<=0){z.state='embiste';z.st=.9;z.hitP=new Set();const a=Math.atan2(p.y-z.y,p.x-z.x);z.lvx=Math.cos(a)*560;z.lvy=Math.sin(a)*560;sonar('carga',90,.6,'sawtooth',.08,.4)}return{stop:true}}
     if(z.state==='embiste'){
       z.st-=dt;if(z.st<=0)z.state='';
-      if(!z.hitP&&d<z.r+p.r+6){z.hitP=true;damagePlayer(25);knockPlayer(z.x,z.y,90);g.shake=.35}
+      cadaUno(p=>{if(!z.hitP.has(p)&&Math.hypot(p.x-z.x,p.y-z.y)<z.r+p.r+6){z.hitP.add(p);damagePlayer(25);knockPlayer(z.x,z.y,90);g.shake=.35}});
       return{vx:z.lvx,vy:z.lvy};
     }
     if(z.state==='pisa'){
@@ -604,7 +621,7 @@ const HABILIDADES={
       if(z.st<=0){
         z.state='';g.fx.push({k:'onda',x:z.x,y:z.y,r:190,t:.5});decal('crater',z.x,z.y,55,AJUSTES.marcasSegundos);
         g.shake=.45;sonar('pisoton',45,.5,'sawtooth',.12,.4);
-        if(d<190+p.r){damagePlayer(20);knockPlayer(z.x,z.y,90)}
+        cadaUno(p=>{if(Math.hypot(p.x-z.x,p.y-z.y)<190+p.r){damagePlayer(20);knockPlayer(z.x,z.y,90)}});
       }
       return{stop:true};
     }
@@ -714,44 +731,50 @@ function pasoHacia(D,px,py,tx,ty){
   return bc>=0?[(bc%GW+.5)*CELL,(((bc/GW)|0)+.5)*CELL]:[tx,ty];
 }
 function updateEnemigos(dt){
-  const p=g.p,cinta=AJUSTES.cintaVelocidad;
   for(const z of [...g.zs])if(z.burn>0){z.burn-=dt;herir(z,10*dt,{tag:'fuego',continuo:true})}
   for(const z of [...g.zs]){
     if(!g.zs.includes(z))continue;
     z.flash=Math.max(0,z.flash-dt);
     if(z.held)continue;
     if(updateFrio(z,dt))continue; // congelado o mareado
-    const d=Math.hypot(p.x-z.x,p.y-z.y),cebo=ceboPara(z),D=cebo?cebo.campo:p.campo;
-    const hab=z.aliado>0?aliado:HABILIDADES[z.boss?z.d.id:z.t];
-    let r=cebo?irAlCebo(z,cebo):noTeVe(z)?deambular(z):hab?hab(z,dt,d):null; // si sos invisible, te pierde
-    if(!g.zs.includes(z))continue;
-    if(!cebo&&(!r||(r.speedMul&&r.tx===undefined))){const c=clonPara(z,d);if(c)r={...r,tx:c.x,ty:c.y}} // tu clon lo distrae
-    let vx,vy;
-    if(r&&r.vx!==undefined){vx=r.vx;vy=r.vy;z.ang=r.ang??Math.atan2(vy,vx)}
-    else if(r&&r.stop){vx=vy=0;z.ang=r.ang??Math.atan2(p.y-z.y,p.x-z.x)}
-    else{
-      let tx=cebo?cebo.x:p.x,ty=cebo?cebo.y:p.y;
-      if(r&&r.tx!==undefined){tx=r.tx;ty=r.ty}
-      else{
-        [tx,ty]=pasoHacia(D,z.x,z.y,tx,ty);
-      }
-      const dx=tx-z.x,dy=ty-z.y,l=Math.hypot(dx,dy)||1,sp=z.sp*(r&&r.speedMul||1)*(z.fly>0?.2:1);
-      vx=dx/l*sp;vy=dy/l*sp;z.ang=Math.atan2(dy,dx);
-    }
-    const len=lentitud(z);vx*=len;vy*=len; // frío y espuma
-    if(!z.d.vuela&&!z.bajo&&!z.parte){ // agua de El Bosque: la laguna frena y el río arrastra
-      if(enLaguna(z.x,z.y)){vx*=AJUSTES.lagunaLento;vy*=AJUSTES.lagunaLento}
-      const cr=corrienteEn(z.x,z.y);if(cr){vx+=cr.vx;vy+=cr.vy}
-    }
-    const ox=z.x,oy=z.y;
-    z.ph+=dt*Math.hypot(vx,vy)/12;
-    z.x+=(vx+z.kx)*dt;z.y+=(vy+z.ky)*dt;
-    const bz=!z.d.vuela&&!z.bajo&&!z.parte&&enCinta(z.x,z.y);if(bz)z.x+=bz.dir*cinta*dt;
-    const decay=z.fly>0?.35:.02;
-    z.kx*=Math.pow(decay,dt);z.ky*=Math.pow(decay,dt);z.fly=Math.max(0,z.fly-dt);
-    // si va directo a una caja y se traba contra una pared, se rinde un rato
-    if(r&&r.tx!==undefined){pushOut(z,z.r);if(Math.hypot(z.x-ox,z.y-oy)<z.sp*dt*.3){z.stuck=(z.stuck||0)+dt;if(z.stuck>1.2){z.giveUp=5;z.stuck=0}}else z.stuck=0}
+    con(elegirBlanco(z),()=>moverEnemigo(z,dt)); // acá adentro, g.p es el jugador al que persigue
   }
+  chocarEnemigos(dt);updateTirosEnemigos(dt);
+}
+function moverEnemigo(z,dt){
+  const p=g.p,cinta=AJUSTES.cintaVelocidad;
+  const d=Math.hypot(p.x-z.x,p.y-z.y),cebo=ceboPara(z),D=cebo?cebo.campo:p.campo;
+  const hab=z.aliado>0?aliado:HABILIDADES[z.boss?z.d.id:z.t];
+  let r=cebo?irAlCebo(z,cebo):noTeVe(z)?deambular(z):hab?hab(z,dt,d):null; // si sos invisible, te pierde
+  if(!g.zs.includes(z))return;
+  if(!cebo&&(!r||(r.speedMul&&r.tx===undefined))){const c=clonPara(z,d);if(c)r={...r,tx:c.x,ty:c.y}} // tu clon lo distrae
+  let vx,vy;
+  if(r&&r.vx!==undefined){vx=r.vx;vy=r.vy;z.ang=r.ang??Math.atan2(vy,vx)}
+  else if(r&&r.stop){vx=vy=0;z.ang=r.ang??Math.atan2(p.y-z.y,p.x-z.x)}
+  else{
+    let tx=cebo?cebo.x:p.x,ty=cebo?cebo.y:p.y;
+    if(r&&r.tx!==undefined){tx=r.tx;ty=r.ty}
+    else{
+      [tx,ty]=pasoHacia(D,z.x,z.y,tx,ty);
+    }
+    const dx=tx-z.x,dy=ty-z.y,l=Math.hypot(dx,dy)||1,sp=z.sp*(r&&r.speedMul||1)*(z.fly>0?.2:1);
+    vx=dx/l*sp;vy=dy/l*sp;z.ang=Math.atan2(dy,dx);
+  }
+  const len=lentitud(z);vx*=len;vy*=len; // frío y espuma
+  if(!z.d.vuela&&!z.bajo&&!z.parte){ // agua de El Bosque: la laguna frena y el río arrastra
+    if(enLaguna(z.x,z.y)){vx*=AJUSTES.lagunaLento;vy*=AJUSTES.lagunaLento}
+    const cr=corrienteEn(z.x,z.y);if(cr){vx+=cr.vx;vy+=cr.vy}
+  }
+  const ox=z.x,oy=z.y;
+  z.ph+=dt*Math.hypot(vx,vy)/12;
+  z.x+=(vx+z.kx)*dt;z.y+=(vy+z.ky)*dt;
+  const bz=!z.d.vuela&&!z.bajo&&!z.parte&&enCinta(z.x,z.y);if(bz)z.x+=bz.dir*cinta*dt;
+  const decay=z.fly>0?.35:.02;
+  z.kx*=Math.pow(decay,dt);z.ky*=Math.pow(decay,dt);z.fly=Math.max(0,z.fly-dt);
+  // si va directo a una caja y se traba contra una pared, se rinde un rato
+  if(r&&r.tx!==undefined){pushOut(z,z.r);if(Math.hypot(z.x-ox,z.y-oy)<z.sp*dt*.3){z.stuck=(z.stuck||0)+dt;if(z.stuck>1.2){z.giveUp=5;z.stuck=0}}else z.stuck=0}
+}
+function chocarEnemigos(dt){
   // separación entre zombies (los jefes casi no se mueven)
   for(let i=0;i<g.zs.length;i++)for(let j=i+1;j<g.zs.length;j++){
     const a=g.zs[i],b=g.zs[j],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy),m=a.r+b.r;
@@ -767,13 +790,16 @@ function updateEnemigos(dt){
     const ox=z.x,oy=z.y;pushOut(z,z.r);
     if(z.fly>0&&Math.hypot(z.kx,z.ky)>300&&Math.abs(ox-z.x)+Math.abs(oy-z.y)>.5){z.fly=0;z.kx=z.ky=0;g.shake=.15;herir(z,35);continue}
     if(z.held||z.hielo>0||z.aturde>0)continue;
-    const d=Math.hypot(z.x-p.x,z.y-p.y);
-    if(d<z.r+p.r+3&&p.inv<=0&&!(z.aliado>0)&&!noTeVe(z)){
-      damagePlayer(z.d.dps*dt);if(Math.random()<dt*4)sonar('golpe_jugador',90,.08,'square',.04);
-    }
+    cadaUno(p=>{
+      if(Math.hypot(z.x-p.x,z.y-p.y)<z.r+p.r+3&&p.inv<=0&&!(z.aliado>0)&&!noTeVe(z)){
+        damagePlayer(z.d.dps*dt);if(Math.random()<dt*4)sonar('golpe_jugador',90,.08,'square',.04);
+      }
+    });
   }
-  // tiros y ácido enemigos
-  const campo=p.armor>0&&p.armorTipo==='campo';p.campoFlash=Math.max(0,(p.campoFlash||0)-dt);
+}
+function updateTirosEnemigos(dt){ // y el ácido
+  cadaUno(p=>{p.campoFlash=Math.max(0,(p.campoFlash||0)-dt)});
+  const conCampo=activos().filter(p=>p.armor>0&&p.armorTipo==='campo');
   for(const q of [...g.eproj]){
     const sx=q.vx*dt,sy=q.vy*dt;q.x+=sx;q.y+=sy;q.go+=Math.hypot(sx,sy);
     if(q.vuelve&&!q.rebotado&&q.go>=q.max&&g.zs.includes(q.vuelve)){ // boomerang de un zombie: pega la vuelta
@@ -788,23 +814,24 @@ function updateEnemigos(dt){
       if(zh)herir(zh,Math.max(q.dmg,6)*2,{tag:tagTiro(q),kx:q.vx*.1,ky:q.vy*.1});
       splat(q.x-sx,q.y-sy,q.c,4);continue;
     }
-    if(campo&&Math.hypot(q.x-p.x,q.y-p.y)<p.r+24){ // ¡rebota!
+    const rebota=conCampo.find(p=>Math.hypot(q.x-p.x,q.y-p.y)<p.r+24);
+    if(rebota){ // ¡rebota!
+      const p=rebota;
       const a=Math.atan2(-q.vy,-q.vx)+R(-.15,.15),v=Math.hypot(q.vx,q.vy)*1.1;
       q.rebotado=true;q.vx=Math.cos(a)*v;q.vy=Math.sin(a)*v;q.x=p.x+Math.cos(a)*(p.r+26);q.y=p.y+Math.sin(a)*(p.r+26);q.go=0;q.max=700;delete q.tx;
       p.campoFlash=.2;sonar('rebote',900,.05,'square',.03,1.5);
-      gastarArmadura(Math.max(q.k==='cohete'?AJUSTES.campoReboteCohete:q.dmg*AJUSTES.campoRebote,AJUSTES.campoReboteMin)); // rebotar también gasta el campo
+      con(p,()=>gastarArmadura(Math.max(q.k==='cohete'?AJUSTES.campoReboteCohete:q.dmg*AJUSTES.campoRebote,AJUSTES.campoReboteMin))); // rebotar también gasta el campo
       continue;
     }
-    const wall=(q.go>=(q.libre||0)&&hitsObs(q.x,q.y,3))||q.x<0||q.y<0||q.x>W||q.y>H,hit=Math.hypot(q.x-p.x,q.y-p.y)<p.r+q.r;
+    const wall=(q.go>=(q.libre||0)&&hitsObs(q.x,q.y,3))||q.x<0||q.y<0||q.x>W||q.y>H,hit=activos().find(p=>Math.hypot(q.x-p.x,q.y-p.y)<p.r+q.r); // a quién le pegó
     if(!hit&&!wall&&q.go<q.max)continue;
     g.eproj.splice(g.eproj.indexOf(q),1);
-    if(hit)damagePlayer(q.dmg);
-    if(q.k==='balon'&&hit)knockPlayer(p.x-q.vx,p.y-q.vy,45);
-    if(q.k==='baba'){if(hit)p.lento=1.3;const x=wall?q.x-sx:q.x,y=wall?q.y-sy:q.y;derramar(x,y,15);splat(x,y,q.c,7);continue}
+    if(hit)con(hit,p=>{damagePlayer(q.dmg);if(q.k==='balon')knockPlayer(p.x-q.vx,p.y-q.vy,45);if(q.k==='baba')p.lento=1.3});
+    if(q.k==='baba'){const x=wall?q.x-sx:q.x,y=wall?q.y-sy:q.y;derramar(x,y,15);splat(x,y,q.c,7);continue}
     if(q.k==='cohete'){explotaCohete(wall?q.x-sx:q.x,wall?q.y-sy:q.y,true);continue}
     if(q.k==='acido'){const x=wall?q.x-sx:q.x,y=wall?q.y-sy:q.y;decal('acido',x,y,R(34,44),AJUSTES.acidoSegundos);splat(x,y,'#9fd356',8)}
     else splat(q.x-sx,q.y-sy,q.c,3);
   }
   // charcos de ácido queman si los pisás
-  for(const d of g.decals)if(d.k==='acido'&&Math.hypot(d.x-p.x,d.y-p.y)<d.r){damagePlayer(15*dt);if(!conArchivo('acido_siseo')&&Math.random()<dt*3)snd(300,.05,'sine',.03,.5)}
+  for(const d of g.decals)if(d.k==='acido')cadaUno(p=>{if(Math.hypot(d.x-p.x,d.y-p.y)<d.r){damagePlayer(15*dt);if(!conArchivo('acido_siseo')&&Math.random()<dt*3)snd(300,.05,'sine',.03,.5)}});
 }

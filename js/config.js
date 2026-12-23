@@ -205,6 +205,8 @@ const AJUSTES={
   ganchoAlcance:480, ganchoDanio:25, ganchoMareo:1,
   shurikenDanio:50, shurikenAtraviesa:3,
   matafuegosDanio:14, matafuegosGolpe:70, matafuegosNube:130,
+  coopZombies:.6, coopJefe:.6, coopCajas:.6, // por cada jugador de más: parte extra de zombies por oleada, de vida de los jefes y de cajas y powerups
+  coopVuelve:25,           // con cuánta vida vuelve en la oleada siguiente el que estaba caído
   jefeCada:3,              // cada cuántas oleadas aparece un jefe
   marcasSegundos:45,       // cuánto duran los cráteres
   quemaduraSegundos:6,     // cuánto tardan en apagarse las marcas del visor láser
