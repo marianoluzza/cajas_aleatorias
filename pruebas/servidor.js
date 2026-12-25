@@ -20,7 +20,7 @@ const SDP='v=0\r\na=candidate:1 1 udp 2113937151 1234-ab.local 50000 typ host ge
 const CASOS={
   async entrega_el_juego({solo}){const r=[];for(const f of ['/','/index.html?mapa=barrio','/js/motor.js','/css/estilos.css','/assets/manifest.js','/node_modules/phaser/dist/phaser.min.js'])r.push((await pedir(solo,f)).estado);return{ok:r.every(e=>e===200),r}},
   async no_entrega_lo_demas({solo}){
-    const mal=[];for(const f of ['/.git/config','/.git/HEAD','/package.json','/servidor.js','/PLAN_MULTIJUGADOR.md','/pruebas/correr.js','/js/../.git/config','/js/..%2f.git%2fconfig','/js/..%5c.git%5cconfig','/js%2f..%2fpackage.json','/%2e%2e/','/node_modules/phaser/package.json','/JS/../package.json','/js/','/js/motor.js/../../package.json','/js/motor.js::$DATA','/index.html::$DATA'])
+    const mal=[];for(const f of ['/.git/config','/.git/HEAD','/package.json','/servidor.js','/README.md','/pruebas/correr.js','/js/../.git/config','/js/..%2f.git%2fconfig','/js/..%5c.git%5cconfig','/js%2f..%2fpackage.json','/%2e%2e/','/node_modules/phaser/package.json','/JS/../package.json','/js/','/js/motor.js/../../package.json','/js/motor.js::$DATA','/index.html::$DATA'])
       {const r=await pedir(solo,f);if(r.estado<400)mal.push(f)}
     return{ok:!mal.length,mal};
   },

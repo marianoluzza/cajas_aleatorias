@@ -146,4 +146,5 @@ El código es [MIT](LICENSE). Los sonidos conservan la licencia de cada autor, d
 
 - Sprites y sonidos propios
 - Más mapas, zombies y jefes
-- Mecánicas nuevas con los tipos de daño: ver el final de `PLAN_REFACTOR.md`
+- Mecánicas nuevas con los tipos de daño: que la lluvia apague el fuego, que el agua de El Bosque conduzca la electricidad, un enemigo inmune al fuego y débil al hielo, que al SWAT el fuego le haga todo el daño, que las casas cubran de las explosiones
+- En red: que el que se corta pueda volver a la misma partida

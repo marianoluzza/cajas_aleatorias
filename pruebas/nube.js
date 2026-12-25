@@ -5,7 +5,7 @@ const armar=require('../nube/armar.js'),NUBE=path.join(__dirname,'../nube'),WRAN
 const dormir=ms=>new Promise(r=>setTimeout(r,ms));
 const CASOS={
   async entrega_el_juego({pedir}){const r=[];for(const f of ['/','/?sala=ABCD','/js/motor.js','/css/estilos.css','/assets/manifest.js','/phaser.min.js'])r.push((await pedir(f)).estado);return{ok:r.every(e=>e===200)&&!fs.existsSync(path.join(NUBE,'pagina/node_modules')),r}},
-  async no_entrega_lo_demas({pedir}){const mal=[];for(const f of ['/.git/config','/package.json','/servidor.js','/salas.js','/worker.mjs','/salas/worker.mjs','/functions/sala/[[ruta]].js','/wrangler.jsonc','/README.md','/PLAN_MULTIJUGADOR.md','/pruebas/correr.js','/assets/LEEME.md','/%2e%2e/worker.mjs','/no_existe'])if((await pedir(f)).estado!==404)mal.push(f);return{ok:!mal.length,mal}},
+  async no_entrega_lo_demas({pedir}){const mal=[];for(const f of ['/.git/config','/package.json','/servidor.js','/salas.js','/worker.mjs','/salas/worker.mjs','/functions/sala/[[ruta]].js','/wrangler.jsonc','/README.md','/pruebas/correr.js','/assets/LEEME.md','/%2e%2e/worker.mjs','/no_existe'])if((await pedir(f)).estado!==404)mal.push(f);return{ok:!mal.length,mal}},
   async se_encuentran({pedir}){
     const s=(await pedir('/sala','POST')).json,q=p=>`/sala/${s.codigo}/${p}`,ice=(await pedir('/sala/'+s.codigo.toLowerCase())).json.ice;
     const e=(await pedir(q('entrar'),'POST',{oferta:'hola'})).json,p=(await pedir(q('pedidos?clave='+s.clave))).json.pedidos,sin=(await pedir(q('pedidos?clave=no'))).estado;
