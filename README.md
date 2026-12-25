@@ -38,6 +38,8 @@ En el menú, **2 en esta PC**: uno con teclado y mouse y otro con joystick, o lo
 
 ### En red, hasta 4
 
+Desde casas distintas, sin instalar nada: todos abren **https://cajas-aleatorias.pages.dev**, uno va a **Jugar en red…** → **Crear una sala** y les pasa el código a los demás.
+
 Desde otras PCs de la misma red, también sin internet:
 
 1. En una PC, doble clic en `Jugar en red.bat`. La ventana negra muestra la dirección para las demás (algo como `192.168.0.5:8080`). Si Windows pregunta por el firewall, permití las redes privadas.
@@ -125,6 +127,7 @@ Nombres: jefes `carnicero`, `reina`, `brujo`, `helicoptero`, `super`, `gusano`, 
 
 - `npm run probar -- fuego`: solo los casos con "fuego" en el nombre, con el detalle.
 - `npm run probar -- --solo=danio`: solo un archivo de `pruebas/casos/` (o `servidor`, o `dos_chrome`).
+- `npm run probar -- --solo=publicado`: una partida entre dos Chrome en la dirección publicada.
 - `npm run probar -- --solo=nube`: el juego como queda en Cloudflare, corriendo en tu PC. Pide `npm install` en `nube/` e internet.
 - `npm run probar -- --semilla=7`: lo mismo con otro azar.
 - `npm run probar -- --fotos`: además guarda capturas en `pruebas/fotos/`.

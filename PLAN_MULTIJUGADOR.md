@@ -99,7 +99,7 @@ Un commit por paso, sin mezclar con balance ni mecánicas nuevas. `npm run proba
 - [x] **4. Dos en la misma PC (R2, R4).** Elegir 1 o 2 jugadores en el menú, vida y barra para cada uno, color por jugador, cámara compartida y dividida. *Listo cuando:* hay fotos de juntos, separados y uno caído, y anda fluido con la pantalla dividida.
 - [ ] **Parar y jugar.** *(Joystick probado: "anda bien el joystick, segui con lo otro". Falta opinión sobre la dificultad, D3.)* Acá ya se ve si el cooperativo es divertido y se ajusta D3. Recién después, la red.
 - [ ] **5. En red por LAN (R1, R5).** *(Hecho y probado con dos Chrome en la misma PC; falta jugar entre dos PCs con internet cortada.)* Anfitrión e invitado, salas en `servidor.js`, `Jugar en red.bat`. Primero dos pestañas, después dos PCs. *Listo cuando:* una prueba con dos Chrome termina una oleada con el mismo resultado en los dos, y jugaste entre dos PCs con internet cortada.
-- [ ] **6. Cloudflare.** *(Preparado y probado en esta PC, en `nube/`. Cuenta: "El juego va en mi cuenta personal de CF, la de marianoluzza". Visto bueno: "dale, armalo así y publicalo en cajas-aleatorias.pages.dev". Falta iniciar sesión y publicar.)* La página va en Pages y las salas en un Worker sin dirección pública (un Durable Object por sala), porque Pages no puede tener Durable Objects propios. *Listo cuando:* juegan dos casas distintas.
+- [ ] **6. Cloudflare.** *(Preparado y probado en esta PC, en `nube/`. Cuenta: "El juego va en mi cuenta personal de CF, la de marianoluzza". Visto bueno: "dale, armalo así y publicalo en cajas-aleatorias.pages.dev". Publicado el 25/12/2026 en https://cajas-aleatorias.pages.dev. Falta jugar entre dos casas.)* La página va en Pages y las salas en un Worker sin dirección pública (un Durable Object por sala), porque Pages no puede tener Durable Objects propios. *Listo cuando:* juegan dos casas distintas.
 - [ ] **7. Hasta 4 (R1).** Cuatro a la vez, alguien que se va y vuelve, avisos claros si no conecta. Decidir si hace falta TURN según lo que haya pasado en el paso 6.
 
 ## Cuidados
@@ -163,7 +163,8 @@ Un commit por paso, sin mezclar con balance ni mecánicas nuevas. `npm run proba
 - **Paso 5, suite completa:** 328 bien, 0 mal, con las semillas 1 y 7, y las huellas iguales.
 - **Paso 6, en esta PC (25/12/2026):** `npm run probar -- --solo=nube` levanta la versión de Cloudflare con wrangler, página y salas por separado: 21 bien, 0 mal, con una partida entre dos Chrome.
 - **Paso 6, revisión de alguien que no lo escribió:** encontró un error grave que las pruebas no veían: con la pestaña del anfitrión tapada, la sala se perdía a los 75 s. Se reprodujo y se arregló. También: una sala cerrada reaparecía, se podían probar códigos para encontrar salas ajenas, 8 pedidos trababan la entrada, y el cartel "Se perdió la sala" quedaba puesto aunque volviera. Todo con prueba, salvo lo de gastar el cupo de la cuenta, que queda anotado en Cuidados.
-- **Falta:** dos PCs de verdad, con internet cortada, y ajustar la dificultad jugando.
+- **Paso 6, publicado (25/12/2026):** en https://cajas-aleatorias.pages.dev, partida entera entre dos Chrome de la misma PC: 11 bien, 0 mal (`npm run probar -- --solo=publicado`). La sala aguantó 85 s con pedidos cada 17, y cerrada no reapareció. El tope de códigos es aproximado, como avisa Cloudflare: cortó después de 36 pedidos seguidos, no de 20. No se entregan `.git`, `package.json` ni el código del Worker.
+- **Falta:** dos casas distintas, dos PCs de verdad, con internet cortada, y ajustar la dificultad jugando.
 
 **Correcciones:**
 
