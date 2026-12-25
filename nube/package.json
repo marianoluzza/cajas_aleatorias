@@ -1,0 +1,14 @@
+{
+  "name": "cajas-aleatorias-nube",
+  "description": "Publica el juego en Cloudflare. Va aparte para que Jugar.bat no baje estas herramientas",
+  "private": true,
+  "scripts": {
+    "armar": "node armar.js",
+    "probar": "node ../pruebas/correr.js --solo=nube",
+    "revisar": "wrangler deploy --dry-run -c salas/wrangler.jsonc",
+    "publicar": "node armar.js && wrangler deploy -c salas/wrangler.jsonc && wrangler pages deploy --branch main"
+  },
+  "devDependencies": {
+    "wrangler": "^4.177.0"
+  }
+}

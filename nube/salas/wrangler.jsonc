@@ -1,0 +1,18 @@
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "cajas-aleatorias-salas",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-12-17",
+  // Sin dirección pública: se entra solo por la página
+  "workers_dev": false,
+  "preview_urls": false,
+  "durable_objects": {"bindings": [{"name": "SALAS", "class_name": "Sala"}]},
+  "migrations": [{"tag": "v1", "new_sqlite_classes": ["Sala"]}],
+  // Por dirección y por minuto. El anfitrión en la sala hace 60 y el que entra unos 60: alcanza para 4 en la misma casa
+  "ratelimits": [
+    {"name": "TOPE_SALAS", "namespace_id": "7301", "simple": {"limit": 10, "period": 60}},
+    {"name": "TOPE_CODIGOS", "namespace_id": "7303", "simple": {"limit": 20, "period": 60}},
+    {"name": "TOPE_PEDIDOS", "namespace_id": "7302", "simple": {"limit": 400, "period": 60}}
+  ],
+  "observability": {"enabled": true, "traces": {"enabled": true}}
+}

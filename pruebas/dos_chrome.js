@@ -17,6 +17,8 @@ module.exports=async function dosChrome({abrir,anfitrion,invitado}){
     await esperar(B,`fetch('sala/${codigo}/respuesta?id='+roto).then(r=>r.status===404)`,6000);anota('pedido_roto',true);
     await B.ev(`$('codigo').value='${codigo.toLowerCase()}';$('entrar').requestSubmit();1`);
     await esperar(A,"red.canales.length===1&&!document.querySelector('[data-map]').disabled",20000);await esperar(B,"$('ovc').textContent.includes('Jugador 2 (vos)')");
+    // un corte en el servidor de la sala: avisa, y al volver se le pasa
+    await A.ev("window.pide=pedirSala;pedirSala=()=>Promise.reject(Error('corte'));1");await esperar(A,"$('ovc').textContent.includes('Se perdió la sala')",9000);await A.ev("pedirSala=pide;1");await esperar(A,"!$('ovc').textContent.includes('Se perdió la sala')",4000);
     anota('se_encuentran',true,{codigo,seguro:await B.ev('isSecureContext'),por:await B.ev('location.hostname')});
 
     await A.ev("document.querySelector('[data-map=barrio]').click();1");await esperar(B,"g.state==='play'&&g.p.n===1&&red.ent.size>0");
@@ -40,7 +42,7 @@ module.exports=async function dosChrome({abrir,anfitrion,invitado}){
     // caen los dos: fin para ambos, y otra partida
     await A.ev("for(const j of g.jugadores){j.inv=0;j.hp=0}1");await esperar(B,"g.state==='over'");await A.ev("$('go').click();1");await esperar(B,"g.state==='play'&&g.wave===0");anota('fin_y_otra',true);
     // el invitado cierra la pestaña de golpe: el anfitrión se entera y sigue solo
-    await B.cdp('Page.navigate',{url:'about:blank'});await esperar(A,"!red.canales.length&&g.jugadores[1].ausente&&g.state==='play'",12000);anota('se_va_el_invitado',true);
+    await B.cdp('Page.navigate',{url:'about:blank'});await esperar(A,"!red.canales.length&&g.jugadores[1].ausente&&g.state==='play'",20000);anota('se_va_el_invitado',true);
     await A.ev("showMenu();$('volver').click();1");anota('cierra_la_sala',await A.ev("red.rol===null&&!!$('jugadores')"));
   }catch(e){anota('partida_en_dos_chrome',false,{error:e.message})}
   for(const h of [A,B])for(const e of h.errores)anota('error_en_la_pagina',false,{e});

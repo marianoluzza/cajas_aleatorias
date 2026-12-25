@@ -1,0 +1,8 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  // La página, en cajas-aleatorias.pages.dev. Las salas van aparte (salas/), porque Pages no puede tener Durable Objects propios
+  "name": "cajas-aleatorias",
+  "pages_build_output_dir": "./pagina",
+  "compatibility_date": "2026-12-17",
+  "services": [{"binding": "SALAS", "service": "cajas-aleatorias-salas"}]
+}

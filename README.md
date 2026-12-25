@@ -112,7 +112,9 @@ Nombres: jefes `carnicero`, `reina`, `brujo`, `helicoptero`, `super`, `gusano`, 
 - `js/red.js`: juego en red: qué manda el que creó la sala, cómo lo muestran los demás y cómo se mueve cada uno sin sentir la demora.
 - `js/sala.js`: juego en red: la conexión entre navegadores (WebRTC) y las pantallas de la sala.
 - `servidor.js`: servidor local que usan `Jugar.bat` y `Jugar en red.bat` (con `--red`).
-- `salas.js`: las salas con código, para que los navegadores se encuentren. Lo usa `servidor.js`.
+- `salas.js`: las salas con código, para que los navegadores se encuentren. Lo usan `servidor.js` y `nube/`.
+- `entrega.js`: qué archivos del juego se entregan.
+- `nube/`: la versión para publicar en Cloudflare, así se juega entre casas distintas. Tiene su propio `npm install`; `npm run probar` la prueba en tu PC y `npm run publicar` la sube.
 - `js/interfaz.js`: menú, pausa, ayuda, barra rápida, teclado y mouse.
 - `js/debug.js`: modo prueba (parámetros en la dirección, ver arriba).
 - `pruebas/`: pruebas automáticas (ver abajo).
@@ -123,6 +125,7 @@ Nombres: jefes `carnicero`, `reina`, `brujo`, `helicoptero`, `super`, `gusano`, 
 
 - `npm run probar -- fuego`: solo los casos con "fuego" en el nombre, con el detalle.
 - `npm run probar -- --solo=danio`: solo un archivo de `pruebas/casos/` (o `servidor`, o `dos_chrome`).
+- `npm run probar -- --solo=nube`: el juego como queda en Cloudflare, corriendo en tu PC. Pide `npm install` en `nube/` e internet.
 - `npm run probar -- --semilla=7`: lo mismo con otro azar.
 - `npm run probar -- --fotos`: además guarda capturas en `pruebas/fotos/`.
 

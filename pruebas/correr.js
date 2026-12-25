@@ -2,11 +2,12 @@
 //   npm run probar                       todo (medio minuto)
 //   npm run probar -- fuego              solo los casos con "fuego" en el nombre
 //   npm run probar -- --solo=danio       solo un archivo de pruebas/casos/
+//   npm run probar -- --solo=nube        como va a quedar en Cloudflare (aparte: pide npm install en nube/, e internet)
 //   npm run probar -- --semilla=7        las mismas pruebas con otro azar
 //   npm run probar -- --fotos            además guarda capturas en pruebas/fotos/
 // Si Chrome está en otro lado: poné la ruta en la variable de entorno CHROME.
 const {spawn}=require('child_process'),fs=require('fs'),os=require('os'),path=require('path');
-const probarServidor=require('./servidor.js'),dosChrome=require('./dos_chrome.js');
+const probarNube=require('./nube.js'),probarServidor=require('./servidor.js'),dosChrome=require('./dos_chrome.js');
 const args=process.argv.slice(2),FOTOS=args.includes('--fotos'),SEMILLA=+(args.find(a=>a.startsWith('--semilla='))||'').split('=')[1]||1,FILTRO=args.find(a=>!a.startsWith('--'))||'',SOLO=(args.find(a=>a.startsWith('--solo='))||'').split('=')[1];
 // Un Chrome por grupo, a la vez. 'huella' va solo: apaga el sonido. En 'enemigos' no va ?sinzombies porque prueba qué sale en las oleadas.
 const GRUPOS=[{casos:['armas','danio'],url:'?mapa=barrio&sinzombies'},{casos:['poderes'],url:'?mapa=barrio&sinzombies'},{casos:['enemigos'],url:'?mapa=barrio'},{casos:['huella'],url:'?mapa=barrio'},{casos:['cooperativo'],url:'?mapa=barrio'},{casos:['controles','pantalla'],url:'?mapa=barrio&sinzombies'},{antes:['controles'],casos:['red'],url:'?mapa=barrio'}].filter(G=>!SOLO||G.casos.includes(SOLO));
@@ -25,7 +26,7 @@ async function terminar(codigo){
   for(const c of abiertos)try{fs.rmSync(c.perfil,{recursive:true,force:true,maxRetries:5,retryDelay:200})}catch(e){} // si Chrome todavía lo tiene tomado, queda en la carpeta temporal
   process.exit(codigo);
 }
-setTimeout(()=>{console.log('TIEMPO AGOTADO: el juego no arrancó o un caso quedó trabado.',JSON.stringify(AHORA));terminar(2)},60000);
+setTimeout(()=>{console.log('TIEMPO AGOTADO: el juego no arrancó o un caso quedó trabado.',JSON.stringify(AHORA));terminar(2)},SOLO==='nube'?150000:60000); // nube espera a que una sala se duerma varias veces
 
 async function abrir(url,cuando="typeof g!=='undefined'&&!!g&&g.state==='play'"){
   const perfil=fs.mkdtempSync(path.join(os.tmpdir(),'cajas-pruebas-'));
@@ -88,7 +89,7 @@ const ip=Object.values(os.networkInterfaces()).flat().find(d=>d.family==='IPv4'&
 const APARTE=[['servidor',()=>probarServidor(PUERTO+2)],['dos_chrome',async()=>{
   const red=spawn(process.execPath,['servidor.js','--red'],{cwd:path.join(__dirname,'..'),env:{...process.env,PORT:PUERTO+1,NO_ABRIR:'1'},stdio:'ignore'});
   try{return await dosChrome({abrir,anfitrion:`http://localhost:${PUERTO+1}/`,invitado:`http://${ip}:${PUERTO+1}/`})}finally{red.kill()}
-}]].filter(([k])=>!SOLO||k===SOLO);
+}],['nube',()=>probarNube(PUERTO+4,url=>dosChrome({abrir,anfitrion:url,invitado:url}))]].filter(([k])=>SOLO?k===SOLO:k!=='nube');
 Promise.all([...GRUPOS.map(grupo),...APARTE.map(a=>aparte(...a))]).then(rs=>{
   const bien=rs.reduce((n,r)=>n+r.bien,0),mal=rs.reduce((n,r)=>n+r.mal,0);
   console.log(`${bien} bien, ${mal} mal (semilla ${SEMILLA}, ${Math.round(performance.now()/1000)} s)`);

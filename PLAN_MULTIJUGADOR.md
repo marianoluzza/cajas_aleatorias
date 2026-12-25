@@ -99,7 +99,7 @@ Un commit por paso, sin mezclar con balance ni mecánicas nuevas. `npm run proba
 - [x] **4. Dos en la misma PC (R2, R4).** Elegir 1 o 2 jugadores en el menú, vida y barra para cada uno, color por jugador, cámara compartida y dividida. *Listo cuando:* hay fotos de juntos, separados y uno caído, y anda fluido con la pantalla dividida.
 - [ ] **Parar y jugar.** *(Joystick probado: "anda bien el joystick, segui con lo otro". Falta opinión sobre la dificultad, D3.)* Acá ya se ve si el cooperativo es divertido y se ajusta D3. Recién después, la red.
 - [ ] **5. En red por LAN (R1, R5).** *(Hecho y probado con dos Chrome en la misma PC; falta jugar entre dos PCs con internet cortada.)* Anfitrión e invitado, salas en `servidor.js`, `Jugar en red.bat`. Primero dos pestañas, después dos PCs. *Listo cuando:* una prueba con dos Chrome termina una oleada con el mismo resultado en los dos, y jugaste entre dos PCs con internet cortada.
-- [ ] **6. Cloudflare.** Publicar la página y las salas (un Durable Object por sala). **Necesita tu permiso aparte:** qué cuenta, qué dirección y el visto bueno para publicar. *Listo cuando:* juegan dos casas distintas.
+- [ ] **6. Cloudflare.** *(Preparado y probado en esta PC, en `nube/`. Cuenta: "El juego va en mi cuenta personal de CF, la de marianoluzza". Visto bueno: "dale, armalo así y publicalo en cajas-aleatorias.pages.dev". Falta iniciar sesión y publicar.)* La página va en Pages y las salas en un Worker sin dirección pública (un Durable Object por sala), porque Pages no puede tener Durable Objects propios. *Listo cuando:* juegan dos casas distintas.
 - [ ] **7. Hasta 4 (R1).** Cuatro a la vez, alguien que se va y vuelve, avisos claros si no conecta. Decidir si hace falta TURN según lo que haya pasado en el paso 6.
 
 ## Cuidados
@@ -116,16 +116,20 @@ Un commit por paso, sin mezclar con balance ni mecánicas nuevas. `npm run proba
 - El borde rojo al lastimarte y el radar van en la mitad de cada uno.
 
 **Red**
-- `servidor.js` entrega solo lo que está en `ENTREGA`: una carpeta nueva que use el juego hay que sumarla ahí. A la LAN se abre solo con `--red`.
+- `servidor.js` y lo que se publica en Cloudflare salen de la misma lista, `entrega.js`: una carpeta nueva que use el juego hay que sumarla ahí. A la LAN se abre solo con `--red`.
 - Una pestaña tapada recibe mensajes pero no dibuja ni avanza. Todo lo que el invitado haga correr por su cuenta tiene que ponerse al día al volver.
 - Lo que manda el otro navegador no es de confiar: lo que se muestra con `innerHTML` tiene que ser un número o pasar por `escapar()`. Un dato general nuevo va en `GENERALES` (`js/red.js`).
-- Antes de publicar en Cloudflare (paso 6): un tope de salas por dirección. Hoy una sola PC puede ocupar las 100. Y un anfitrión con malas intenciones puede trabarle la página a un invitado mandándole datos mal formados; se arregla recargando.
+- En Cloudflare hay un tope por dirección: 10 salas nuevas, 20 búsquedas de código y 400 pedidos por minuto. En la LAN no: una sola PC puede ocupar las 100 salas.
+- Cloudflare duerme una sala a los segundos sin pedidos y pierde lo que tenía en memoria: todo lo de la sala tiene que quedar guardado (`nube/salas/worker.mjs`).
+- El plan gratis de Cloudflare da 100.000 pedidos por día para **toda la cuenta**. Alguien con malas intenciones puede gastarlos: hasta las 21 fallarían las salas y los demás Workers de esa cuenta. La página sigue andando.
+- Al publicar, comprobar antes que la sesión sea la de la cuenta personal (`npx wrangler whoami` en `nube/`): `wrangler` usa la que esté abierta.
+- Un anfitrión con malas intenciones puede trabarle la página a un invitado mandándole datos mal formados; se arregla recargando.
 - Windows va a preguntar por el firewall la primera vez.
 - Si el anfitrión tapa o minimiza la pestaña, el navegador la frena. Ahí la partida se pausa para todos, con un aviso.
 - En redes wifi de invitados, que aíslan los equipos entre sí, la conexión directa por LAN puede fallar.
 - Sin internet hace falta la copia local de Phaser (`npm install`, que ya hace `Jugar.bat`).
 - Cuánto pesa el estado: 76 KB por segundo para cada invitado, con 60 zombies y 3 jugadores tirando con la minigun (`npm run probar -- --solo=red peso`). No hizo falta optimizar.
-- Chrome no dice la dirección de la PC al conectarse: manda un nombre `.local`, que en algunas redes no se encuentra. `salas.js` suma la dirección que ve el servidor. En Cloudflare eso no sirve: ahí hace falta un servidor STUN en `ice`.
+- Chrome no dice la dirección de la PC al conectarse: manda un nombre `.local`, que en algunas redes no se encuentra. `salas.js` suma la dirección que ve el servidor. En Cloudflare eso no sirve: ahí se usa el servidor STUN de Cloudflare, en `ice`.
 - Todo campo nuevo de un zombie, tiro, etc. viaja solo. Si es algo que solo usa el que corre la partida, sumarlo a `NO_VA`; si es un reloj que baja parejo, a `RELOJ` (`js/red.js`). Una lista nueva en `g` que se dibuje va en `LISTAS`.
 
 ## Datos de Cloudflare (consultados el 23/12/2026)
@@ -133,6 +137,8 @@ Un commit por paso, sin mezclar con balance ni mecánicas nuevas. `npm run proba
 - Los archivos estáticos son [gratis y sin límite de pedidos](https://developers.cloudflare.com/workers/static-assets/billing-and-limitations/).
 - Los Durable Objects [no corren en Sudamérica](https://developers.cloudflare.com/durable-objects/reference/data-location/): van al este de EE.UU. Para armar la sala no molesta; para correr la partida sí, y por eso D6.
 - El [plan gratis](https://developers.cloudflare.com/durable-objects/platform/pricing/) da 100.000 pedidos por día.
+- Su [STUN](https://developers.cloudflare.com/realtime/turn/faq/) es gratis y sin límite.
+- En el plan gratis, si se pasa el límite del día las salas dan error hasta las 21 (medianoche UTC); no se cobra nada. Una hora de partida gasta unos 1.200 pedidos.
 - [TURN](https://developers.cloudflare.com/realtime/turn/) cuesta US$ 0,05 por GB.
 
 ## Evidencia y correcciones
@@ -155,6 +161,8 @@ Un commit por paso, sin mezclar con balance ni mecánicas nuevas. `npm run proba
 - **Paso 5, sin internet:** con el router prendido y sin internet el juego no arrancaba, porque esperaba las letras de Google (más de 12 s). Ahora arranca en 1 s con las letras de la PC.
 - **Paso 5, revisión de alguien que no lo escribió:** encontró 10 problemas. Nueve se reprodujeron con una prueba y se arreglaron. Los principales: con la pestaña tapada tu jugador seguía caminando y tirando solo, los relojes de los powerups quedaban viejos al volver, y Enter en la sala arrancaba una partida falsa. El décimo, el tope de salas por dirección, queda para el paso 6.
 - **Paso 5, suite completa:** 328 bien, 0 mal, con las semillas 1 y 7, y las huellas iguales.
+- **Paso 6, en esta PC (25/12/2026):** `npm run probar -- --solo=nube` levanta la versión de Cloudflare con wrangler, página y salas por separado: 21 bien, 0 mal, con una partida entre dos Chrome.
+- **Paso 6, revisión de alguien que no lo escribió:** encontró un error grave que las pruebas no veían: con la pestaña del anfitrión tapada, la sala se perdía a los 75 s. Se reprodujo y se arregló. También: una sala cerrada reaparecía, se podían probar códigos para encontrar salas ajenas, 8 pedidos trababan la entrada, y el cartel "Se perdió la sala" quedaba puesto aunque volviera. Todo con prueba, salvo lo de gastar el cupo de la cuenta, que queda anotado en Cuidados.
 - **Falta:** dos PCs de verdad, con internet cortada, y ajustar la dificultad jugando.
 
 **Correcciones:**

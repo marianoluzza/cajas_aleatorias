@@ -12,3 +12,7 @@ recursos/
 
 # Capturas de npm run probar -- --fotos
 /pruebas/fotos/
+
+# Lo que se publica en Cloudflare: lo arma nube/armar.js
+/nube/pagina/
+.wrangler/

@@ -63,6 +63,7 @@ async function mirarPedidos(sala,ice){
   while(red.sala===sala){
     try{
       const {pedidos}=await pedirSala('GET',`/${sala.codigo}/pedidos?clave=${sala.clave}`);fallas=0;
+      if(sala.perdida){sala.perdida=false;if(red.sala===sala&&g.state==='menu')showSala()} // era un corte y volvió
       for(const p of pedidos)await atenderPedido(sala,ice,p).catch(()=>pedirSala('POST',`/${sala.codigo}/responder?clave=${sala.clave}`,{id:p.id,rechazado:true})); // que no vuelva a aparecer
     }catch(e){if(red.sala===sala&&(e.estado===404||++fallas===5)){sala.perdida=true;if(g.state==='menu')showSala();if(e.estado===404)return}}
     await dormir(g.state==='play'?3000:1000);
@@ -113,7 +114,7 @@ async function entrarSala(codigo){
   despertarSonido();
   const {ice}=await pedirSala('GET','/'+codigo),pc=new RTCPeerConnection({iceServers:ice}),dc=pc.createDataChannel('juego');
   try{
-    const abierto=new Promise((si,no)=>{dc.onopen=si;setTimeout(()=>no(Error('Se encontraron, pero no se pudieron conectar. Fijate que las dos PCs estén en la misma red y que el firewall deje pasar al navegador.')),ESPERA.respuesta+ESPERA.abrir)});
+    const abierto=new Promise((si,no)=>{dc.onopen=si;setTimeout(()=>no(Error('Se encontraron, pero no se pudieron conectar. '+(ice.length?'La conexión a internet de alguno de los dos no deja ir directo. Prueben con otra red, por ejemplo la del celular.':'Fijate que las dos PCs estén en la misma red y que el firewall deje pasar al navegador.'))),ESPERA.respuesta+ESPERA.abrir)});
     abierto.catch(()=>{});
     const juntas=conDirecciones(pc,ice);await pc.setLocalDescription(await pc.createOffer());await juntas;
     const {id}=await pedirSala('POST',`/${codigo}/entrar`,{oferta:pc.localDescription.sdp});
@@ -175,7 +176,7 @@ function showSala(){
     ${!anfi?'':S.perdida?'<p class="error">Se perdió la sala: los que están siguen, pero no puede entrar nadie más.</p>'
       :dir?`<p>En la otra PC, abrí <b class="dir">${dir.replace('http://','')}</b> en el navegador, entrá a <b>Jugar en red</b> y poné <b>${S.codigo}</b>.</p>${S.direcciones.length>1?`<p class="nota">Si no abre, probá con ${S.direcciones.slice(1).map(d=>d.replace('http://','')).join(' o ')}.</p>`:''}`
       :location.hostname==='localhost'||location.hostname==='127.0.0.1'?'<p>Así solo entran desde esta misma PC. Para que entren otras de la red, cerrá la ventana negra y abrí el juego con <b>Jugar en red.bat</b>.</p>'
-      :`<p>Los demás entran en esta misma dirección, a <b>Jugar en red</b>, con el código <b>${S.codigo}</b>.</p>`}
+      :`<p>Los demás entran en esta misma dirección, a <b>Jugar en red</b>, con el código <b>${S.codigo}</b>.</p><p class="nota">Si dejás esta pestaña tapada varios minutos, puede que no puedan entrar.</p>`}
     <div class="lugares">${Array.from({length:MAX_JUGADORES},(_,n)=>n<total?`<span style="--col:${COLOR_J[n]}">Jugador ${n+1}${quien(n)?' ('+quien(n)+')':''}</span>`:'<span class="libre">Lugar libre</span>').join('')}</div>
     ${anfi?`<p><b>${total>red.mios.length?'Elegí el mapa para empezar:':'Esperando a que entre alguien…'}</b></p>
       <div class="maps">${Object.entries(MAPAS).map(([id,m])=>`<button data-map="${id}"${total>red.mios.length?'':' disabled'}><span>${m.nombre}</span><small>${m.desc}</small></button>`).join('')}</div>`

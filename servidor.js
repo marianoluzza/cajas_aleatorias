@@ -1,13 +1,13 @@
 // Servidor local para jugar: Phaser necesita que los archivos se sirvan por http (no con doble clic) para cargar imágenes y sonidos.
 //   node servidor.js         solo para esta PC (Jugar.bat)
 //   node servidor.js --red   además entran otras PCs de la misma red (Jugar en red.bat)
-// Entrega solo los archivos del juego (ver ENTREGA) y las salas para jugar en red (salas.js).
+// Entrega solo los archivos del juego (ver entrega.js) y las salas para jugar en red (salas.js).
 const http=require('http'),fs=require('fs'),path=require('path'),os=require('os'),{exec}=require('child_process');
-const {crearSalas}=require('./salas.js');
+globalThis.crypto??=require('crypto').webcrypto; // Node 18 no lo trae puesto
+const {crearSalas}=require('./salas.js'),{ENTREGA}=require('./entrega.js');
 const PUERTO=process.env.PORT||8080,RAIZ=__dirname,RED=process.argv.includes('--red');
 const TIPOS={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json',
   '.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.svg':'image/svg+xml','.ogg':'audio/ogg','.mp3':'audio/mpeg','.wav':'audio/wav'};
-const ENTREGA=/^\/(index\.html|node_modules\/phaser\/dist\/phaser\.min\.js|(css|js|assets)\/([\w-][\w.-]*\/)*[\w-][\w.-]*\.(js|css|json|png|jpg|webp|svg|ogg|mp3|wav))$/;
 // Las direcciones de esta PC en la red (sin las de máquinas virtuales). Primero las de una red de casa
 const VIRTUAL=/vEthernet|WSL|VirtualBox|VMware|Hyper-V|Docker|Loopback/i,orden=ip=>ip.startsWith('192.168.')?0:ip.startsWith('10.')?1:2;
 const direcciones=()=>!RED?[]:Object.entries(os.networkInterfaces()).filter(([n])=>!VIRTUAL.test(n)).flatMap(([,L])=>L).filter(d=>d.family==='IPv4'&&!d.internal&&!d.address.startsWith('169.254.'))
