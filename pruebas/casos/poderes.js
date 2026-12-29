@@ -18,6 +18,7 @@ var CASOS={
   ...Object.fromEntries(Object.keys(ITEMS).filter(k=>ITEMS[k].w>0&&!ITEMS[k].soloCoop).map(k=>['clon_con_'+k,()=>{
     if(k!=='boomerang')Math.random=azar;dar('zanahoria');g.bar[1]='minas';g.uses[1]=2;applyPowerup('clon');const c=g.clones[0];c.bar.fill(null);c.uses.fill(0);c.sel=0;c.t=99;darleAlClon(c,k);if(k==='banana'||k==='botiquin')c.hp=50;
     const x0=g.p.x,z=zombi('grandote',k==='minas'?1380:1450,800,{hp:4000,max:4000}),z2=zombi('comun',1440,860,{hp:3000,max:3000});let uso=0;const u0=c.uses[0];
+    if(k==='necronomicon')for(const y of [700,900])killZ(zombi('comun',1380,y)); // necesita alguien a quien levantar
     const n0=c.x;pasar(7,()=>{c.hp=Math.max(c.hp,60);if(c.bar[0]!==k||c.uses[0]!==u0)uso=1;if(g.p.hp<100&&!g.zs.some(z=>D(z,g.p)<z.r+26))uso=2;g.p.hp=100});
     const danio=8000-1000-(z.hp+z2.hp),pasivos=['botiquin','cebo','bidon','hipnosis','doble','piedra','congelador'];
     return{ok:uso===1&&g.bar[0]==='zanahoria'&&g.bar[1]==='minas'&&g.uses[1]===2&&!g.bar.slice(2).some(Boolean)&&g.p.x===x0&&(danio>15||pasivos.includes(k))&&!g.callado&&!g.beam&&!g.gancho,uso,danio:danio|0}}])),

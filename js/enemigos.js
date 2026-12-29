@@ -25,10 +25,11 @@ function nextWave(){
   if(jefe)g.bossPending=true;else banner('Oleada '+g.wave);
   if(!jefe)sonar('oleada',220,.25,'sawtooth',.05,2);
 }
+const deLaOleada=z=>!(z.aliado>0)&&!z.d.fijo; // los que hay que eliminar para pasar a la siguiente
 function updateOleadas(dt){
   if(g.bossPending){g.bossPending=false;spawnBoss()}
   if(g.toSpawn>0){g.spawnT-=dt;if(g.spawnT<=0){spawnZombie();g.toSpawn--;g.spawnT=Math.max(.25,.9-g.wave*.05)/masGente(AJUSTES.coopZombies)}}
-  else if(!g.zs.some(z=>!(z.aliado>0))){
+  else if(!g.zs.some(deLaOleada)){
     if(g.between===null){g.between=g.wave?3:1.2;if(g.wave){banner('¡Oleada '+g.wave+' superada!');cadaUno(p=>{p.hp=Math.min(100,p.hp+15)})}}
     g.between-=dt;if(g.between<=0){g.between=null;nextWave()}
   }
@@ -86,12 +87,12 @@ const REACCIONES={
   espuma:{antes(z,o){z.burn=0;if(o.frena)z.lento=o.frena}},             // frena = segundos que queda lento
   hielo:{despues(z,o){enfriar(z,o.enfria||0)}}                          // enfria = cuánto lo congela (también lo apaga)
 };
-// Al piso: el fuego, las explosiones y la electricidad prenden el combustible; la espuma apaga.
+// Al piso: el fuego, las explosiones y la electricidad prenden el combustible; la espuma apaga. La luz del fuego y de los rayos cierra al Trapezoedro.
 // enemy = lo prendió un zombie (ese fuego te quema a vos; el tuyo no). fuerza = cuánto achica la espuma los fuegos de los cohetes.
 const PISO={
-  fuego:(x,y,r,o)=>prenderCerca(x,y,r,o.enemy),
+  fuego:(x,y,r,o)=>{prenderCerca(x,y,r,o.enemy);encandilar(x,y,r)},
   explosion:(x,y,r,o)=>prenderCerca(x,y,r,o.enemy),
-  electrico:(x,y,r,o)=>prenderCerca(x,y,r,o.enemy),
+  electrico:(x,y,r,o)=>{prenderCerca(x,y,r,o.enemy);encandilar(x,y,r)},
   espuma:(x,y,r,o)=>apagar(x,y,r,o.fuerza)
 };
 function tocarPiso(tag,x,y,r,o={}){PISO[tag]?.(x,y,r,o)}
@@ -131,16 +132,20 @@ function herir(z,dano,o={}){
   if(z.d.mecanico)sonar('golpe_metal',600,.04,'square',.03,.6);else sonar('zombie_herido',140,.06,'square',.04,.5);
   if(z.hp<=0)killZ(z);else reac?.despues?.(z,o);
 }
+// Los que no se pueden arrastrar ni levantar
+const pesado=o=>!!(o.boss||o.d?.fijo);
 function killZ(z){
+  if(z.presa)soltarPresa(z);
   if(z.hielo>0){splat(z.x,z.y,'#bfefff',22);sonar('hielo_rompe',1500,.2,'triangle',.05,.4)}
   g.zs.splice(g.zs.indexOf(z),1);
-  g.score+=z.d.pts;splat(z.x,z.y,z.d.chispas||'#4e7a2c',14);
-  g.fx.push({k:'txt',x:z.x,y:z.y-20,t:.8,s:'+'+z.d.pts});
+  splat(z.x,z.y,z.d.chispas||'#4e7a2c',14);
+  if(!z.revivido){g.score+=z.d.pts;g.fx.push({k:'txt',x:z.x,y:z.y-20,t:.8,s:'+'+z.d.pts});recordar(z)} // al que levantaste vos ya lo habías cobrado
   if(z.d.inflamable)morirInflamable(z);
   if(z.d.mecanico){ // el helicóptero o el platillo se viene abajo: cráter y fuego
     decal('crater',z.x,z.y,z.r*1.6,AJUSTES.marcasSegundos);g.fuegos.push({x:z.x,y:z.y,r:80,t:AJUSTES.fuegoSegundos,enemy:true});
     for(let i=0;i<10;i++)g.fx.push({k:'smoke',x:z.x+R(-40,40),y:z.y+R(-40,40),r:R(14,26),t:R(.8,1.4),m:1.4});sonar('bomba',60,.6,'sawtooth',.1,.3);
   }else decal('mancha',z.x,z.y,z.r*1.3,AJUSTES.manchaSegundos);
+  if(z.t==='cofre'){g.boxes.push(newBox({x:z.x,y:z.y},z.guarda?{item:z.guarda}:{}));say('¡El cofre soltó lo que tenía adentro!')}
   if(z.item){const pos=hitsObs(z.x,z.y,18)?spotNear(z.x,z.y,120):{x:z.x,y:z.y};if(pos){g.boxes.push(newBox(pos,{item:z.item}));say('¡Soltó la caja que había robado!')}}
   if(z.mochila)for(const it of z.mochila){const pos=spotNear(z.x,z.y,140,40);if(pos)g.boxes.push(newBox(pos,{item:it}))}
   if(z.boss){
@@ -349,8 +354,8 @@ const ARMAS_ZOMBIE={
   }
 };
 
-// Las cajas que un zombie o tu clon pueden agarrar (el crucifijo no es para ellos)
-const agarrable=b=>!b.held&&!b.fall&&!ITEMS[b.item].soloCoop;
+// Las cajas que un zombie o tu clon pueden agarrar (el crucifijo no es para ellos, y de un cofre que ya se despertó desconfían)
+const agarrable=b=>!b.held&&!b.fall&&!b.visto&&!ITEMS[b.item].soloCoop;
 
 // Los brazos del Gusano Gigante: el daño que reciben va al gusano
 // alcance = cuánto se estira para agarrarte, golpe = daño del manotazo, pasa = parte del daño que le llega al gusano
@@ -364,6 +369,7 @@ const ARMAS_SUPER=['pistola','escopeta','laser','laserrojo','lanzallamas','grana
 function aliado(z,dt){
   const p=g.p;
   z.aliado-=dt;
+  if(z.aliado<=0&&z.revivido){desarmar(z);return null}
   if(z.aliado<=0){z.aliado=0;g.fx.push({k:'txt',x:z.x,y:z.y-24,t:1,s:'¡se despertó!',c:'#ff7ad9'});return null}
   const e=masCercano(blancos({vuelan:false}),z.x,z.y,700);
   if(e){
@@ -403,6 +409,7 @@ const HABILIDADES={
       let b=null,bd=650;
       for(const c of g.boxes){if(!agarrable(c))continue;const dd=Math.hypot(c.x-z.x,c.y-z.y);if(dd<bd){bd=dd;b=c}}
       if(!b||bd>d*1.3)return null;
+      if(bd<z.r+18&&b.trampa){despertarCofre(b);return{stop:true}} // ¡se quiso robar la equivocada!
       if(bd<z.r+18){
         g.boxes.splice(g.boxes.indexOf(b),1);z.item=b.item;z.usos=usosZombie(z.item);
         g.fx.push({k:'poof',x:b.x,y:b.y,t:.4,c:'#b98cff'});sonar('robo',500,.15,'square',.05,.5);
@@ -430,7 +437,8 @@ const HABILIDADES={
       else{
         const a=Math.atan2(z.y-b.y,z.x-b.x),dd=Math.hypot(z.x-b.x,z.y-b.y);
         b.x+=Math.cos(a)*420*dt;b.y+=Math.sin(a)*420*dt;
-        if(dd<z.r+20){
+        if(dd<z.r+20&&b.trampa){despertarCofre(b);z.atrae=null}
+        else if(dd<z.r+20){
           g.boxes.splice(g.boxes.indexOf(b),1);z.mochila.push(b.item);z.atrae=null;
           g.fx.push({k:'poof',x:b.x,y:b.y,t:.4,c:'#b98cff'});sonar('robo',500,.15,'square',.05,.5);
           say('¡El Súper Evolucionado se trajo una caja ('+ITEMS[b.item].name+')!');
@@ -745,6 +753,7 @@ function updateEnemigos(dt){
   for(const z of [...g.zs]){
     if(!g.zs.includes(z))continue;
     z.flash=Math.max(0,z.flash-dt);
+    if(z.d.fijo){z.x=z.cx??=z.x;z.y=z.cy??=z.y;z.kx=z.ky=0}
     if(z.held)continue;
     if(updateFrio(z,dt))continue; // congelado o mareado
     con(elegirBlanco(z),()=>{g.quien=null;moverEnemigo(z,dt)}); // acá adentro, g.p es el jugador al que persigue (y los avisos son para todos)
@@ -788,7 +797,7 @@ function chocarEnemigos(dt){
   // separación entre zombies (los jefes casi no se mueven)
   for(let i=0;i<g.zs.length;i++)for(let j=i+1;j<g.zs.length;j++){
     const a=g.zs[i],b=g.zs[j],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy),m=a.r+b.r;
-    if(d<m&&d>0&&!a.d.vuela&&!b.d.vuela&&!a.bajo&&!b.bajo&&!a.parte&&!b.parte){const o=m-d,wa=a.boss?.1:1,wb=b.boss?.1:1,fa=wa/(wa+wb),fb=wb/(wa+wb),ux=dx/d,uy=dy/d;a.x-=ux*o*fa;a.y-=uy*o*fa;b.x+=ux*o*fb;b.y+=uy*o*fb}
+    if(d<m&&d>0&&!a.d.vuela&&!b.d.vuela&&!a.bajo&&!b.bajo&&!a.parte&&!b.parte){const o=m-d,wa=a.boss?.1:a.d.fijo?.001:1,wb=b.boss?.1:b.d.fijo?.001:1,fa=wa/(wa+wb),fb=wb/(wa+wb),ux=dx/d,uy=dy/d;a.x-=ux*o*fa;a.y-=uy*o*fa;b.x+=ux*o*fb;b.y+=uy*o*fb}
   }
   // zombies lanzados con telequinesis: golpean a otros y se estrellan contra las paredes
   for(const z of [...g.zs]){

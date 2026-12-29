@@ -138,7 +138,7 @@ const lejosDe=(x,y)=>Math.min(...activos().map(j=>Math.hypot(x-j.x,y-j.y))); // 
 const masGente=k=>1+k*(g.jugadores.filter(j=>!j.ausente).length-1); // cuánto crece algo por cada jugador de más
 function newGame(){
   const s=mapa.spawn,jugadores=Array.from({length:cuantosJuegan},(_,n)=>nuevoJugador(n?lugarLibreCerca(s.x+n*44,s.y,14):s,n));
-  g={p:jugadores[0],quien:null,jugadores,zs:[],boxes:[],proj:[],eproj:[],cars:[],fx:[],decals:[],nades:[],mines:[],cascaras:[],cebos:[],charcos:[],chorro:null,orbita:0,strikes:[],planes:[],pus:[],cargas:[],fuegos:[],
+  g={p:jugadores[0],quien:null,jugadores,zs:[],boxes:[],proj:[],eproj:[],cars:[],fx:[],decals:[],nades:[],mines:[],cascaras:[],cebos:[],trapezos:[],tumbas:[],charcos:[],chorro:null,orbita:0,strikes:[],planes:[],pus:[],cargas:[],fuegos:[],
      puT:R(...AJUSTES.powerupCada)*.6,wave:0,toSpawn:0,spawnT:0,boxT:3,between:null,score:0,boss:null,bossPending:false,
      state:'play',paused:false,flowT:0,heli:null,heliT:R(8,14),shake:0,clones:[],clima:{tormenta:0,meteoritos:0},climaT:{},caidas:[],relampago:0,reloj:0};
   for(const k of PROPIO)Object.defineProperty(g,k,{get(){return this.p[k]},set(v){this.p[k]=v}});
@@ -285,21 +285,24 @@ function applyPowerup(k,efecto){ // efecto: para elegir qué hace la píldora (m
   say('¡'+POWERUPS[k].name+'! '+POWERUPS[k].corto);
 }
 
+// ¿Esta caja nueva es falsa? (ver el cofre en bestias.js) Hay una sola a la vez.
+const tocaTrampa=()=>AJUSTES.cofreChance>0&&g.wave>=ZT.cofre.desde&&!g.boxes.some(b=>b.trampa)&&!g.zs.some(z=>z.t==='cofre')&&Math.random()<AJUSTES.cofreChance;
+function cajaNueva(pos){const b=newBox(pos);if(tocaTrampa())b.trampa=true;g.boxes.push(b)}
 // cajas (en La Fábrica salen de las máquinas por las cintas)
 function updateCajas(dt){
   const cinta=AJUSTES.cintaVelocidad;
   g.boxT-=dt;
   if(g.boxT<=0){
     g.boxT=R(4,7)/masGente(AJUSTES.coopCajas);
-    if(g.boxes.length<5+2*g.jugadores.length){
+    if(g.boxes.filter(b=>!b.trampa).length<5+2*g.jugadores.length){
       const maq=mapa.belts.filter(b=>!b.rodante); // las cintas rodantes del shopping no largan cajas
       if(maq.length&&Math.random()<.65){
         const b=maq[Math.floor(Math.random()*maq.length)];
-        g.boxes.push(newBox({x:b.sx,y:b.y+b.h/2}));g.fx.push({k:'poof',x:b.sx,y:b.y+b.h/2,t:.35,c:'#f2c94c'});
-      }else g.boxes.push(newBox(freeSpot(150,750,22)));
+        cajaNueva({x:b.sx,y:b.y+b.h/2});g.fx.push({k:'poof',x:b.sx,y:b.y+b.h/2,t:.35,c:'#f2c94c'});
+      }else cajaNueva(freeSpot(150,750,22));
     }
   }
-  for(const b of g.boxes){
+  for(const b of [...g.boxes]){
     b.t+=dt;if(b.fall>0)b.fall=Math.max(0,b.fall-dt);
     if(b.held)continue;
     const bt=enCinta(b.x,b.y);
@@ -308,6 +311,7 @@ function updateCajas(dt){
     if(b.vx||b.vy){
       b.x+=b.vx*dt;b.y+=b.vy*dt;
       const z=Math.hypot(b.vx,b.vy)>250&&blancos({x:b.x,y:b.y,r:18,...TODOS})[0];
+      if(z&&b.trampa){despertarCofre(b);continue} // tirado con la telequinesis: se despierta justo ahí
       if(z){herir(z,30,{kx:b.vx*.5,ky:b.vy*.5});b.vx*=-.3;b.vy*=-.3}
       const ox=b.x,oy=b.y;pushOut(b,18);if(ox!==b.x||oy!==b.y){b.vx*=-.3;b.vy*=-.3}
       b.vx*=Math.pow(.05,dt);b.vy*=Math.pow(.05,dt);if(Math.hypot(b.vx,b.vy)<10)b.vx=b.vy=0;

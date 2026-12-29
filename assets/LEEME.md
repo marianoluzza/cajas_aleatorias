@@ -20,7 +20,8 @@ La imagen se estira al tamaño que ya tenía el dibujo, así que conviene que se
 | `z_comun`, `z_corredor`, `z_lobo`, `z_grandote`, `z_swat`, `z_evolucionado`, `z_rugbier`, `z_rugbier_sin` (sin el balón), `z_cuervo`, `z_viscosidad` | Zombies | 5 veces su radio (65 a 115) |
 | `jefe_carnicero`, `jefe_reina`, `jefe_brujo` | Jefes | 130 a 200 |
 | `it_caja` | Caja sorpresa | 48×48 |
-| `it_katana`, `it_pistola`, `it_laser`, `it_laserrojo`, `it_escopeta`, `it_lanzallamas`, `it_granada`, `it_minas`, `it_ataque`, `it_piedra`, `it_doble`, `it_telequinesis`, `it_superheroe`, `it_zanahoria`, `it_auto`, `it_minigun`, `it_c4`, `it_detonador`, `it_lanzacohetes`, `it_cebo`, `it_bidon`, `it_congelador`, `it_boomerang`, `it_guitarra`, `it_gancho`, `it_shuriken`, `it_matafuegos` | Íconos de objetos (barra, mano, proyectiles) | 48×48 |
+| `it_cofre`, `z_cofre` | Cofre de los Profundos: haciéndose pasar por caja, y despierto (este no gira: se dibuja derecho) | 48×48 y 110×110 |
+| `it_katana`, `it_pistola`, `it_laser`, `it_laserrojo`, `it_escopeta`, `it_lanzallamas`, `it_granada`, `it_minas`, `it_ataque`, `it_piedra`, `it_doble`, `it_telequinesis`, `it_superheroe`, `it_zanahoria`, `it_auto`, `it_minigun`, `it_c4`, `it_detonador`, `it_lanzacohetes`, `it_cebo`, `it_bidon`, `it_congelador`, `it_boomerang`, `it_guitarra`, `it_gancho`, `it_shuriken`, `it_matafuegos`, `it_trapezoedro`, `it_necronomicon` | Íconos de objetos (barra, mano, proyectiles) | 48×48 |
 | `it_radar`, `it_chaleco`, `it_campo`, `it_clarividencia`, `it_velocidad`, `it_jetpack`, `it_clon`, `it_tormenta`, `it_meteoritos`, `it_pildora` | Powerups | 48×48 |
 | `it_regeneracion`, `it_gigantismo`, `it_electrostatica`, `it_oleo`, `it_transparencia` | Efectos de la píldora extraña | 48×48 |
 | `it_balon` | Balón del rugbier | 48×48 |

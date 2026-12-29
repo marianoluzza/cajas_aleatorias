@@ -75,6 +75,10 @@ const ITEMS={
     desc:'A los zombies comunes los elimina; a los demás los lastima y te los trae, un ratito mareados. También trae cajas. Si se clava en una casa, una pared o un árbol, te lleva volando hasta ahí. A los jefes los lastima, pero no los puede traer.'},
   shuriken:{name:'Shurikens místicos',w:8,usos:3,unidad:'shurikens',
     desc:'Tres estrellas mágicas que giran alrededor tuyo hasta que las lanzás (no lastiman por estar cerca). Clic: tirás una. F: todas juntas en abanico. Doblan un poquito hacia los zombies y atraviesan a varios.'},
+  trapezoedro:{name:'Trapezoedro Resplandeciente',w:5,
+    desc:'Una caja de otro mundo con un cristal negro adentro. Clic: la dejás; con F la tirás. Al segundo se abre, y unos tentáculos agarran a los zombies que estén cerca y se los tragan. ¡Pero si te quedás cerca también te agarran a vos! Caminá para el otro lado y te soltás. A los jefes los lastima, pero no se los puede tragar, y no llega a los que vuelan. No soporta la luz: el fuego o un rayo la cierran.'},
+  necronomicon:{name:'Necronomicón',w:5,
+    desc:'Un libro que se lee solo. Clic (o F): los zombies que eliminaste hace poco cerca tuyo se levantan y pelean de tu lado un rato; después se desarman. Con el libro en la mano ves en el piso cuáles se van a levantar. Si no hay ninguno, no se gasta. Los jefes no vuelven, ni los que se tragó alguien.'},
   matafuegos:{name:'Matafuegos',w:7,usos:5,unidad:'segundos de espuma',auto:true,barra:true,fin:'Matafuegos vacío',
     desc:'Mantené el clic: la espuma apaga el fuego, lastima y deja lentos a los zombies. Lo mejor es tirarlo con F: pega un golpazo y revienta en una nube de espuma.'}
 };
@@ -115,7 +119,7 @@ const PILDORA={
 // hp = vida, sp = velocidad, r = tamaño, dps = daño por segundo, pts = puntos
 // desde = oleada en la que empiezan a aparecer, peso = qué tan seguido aparecen
 // vuela = pasa por encima de las paredes y de lo que está en el piso. inflamable = al morir deja un charco de combustible.
-// inerte = no piensa: no se distrae, no se hipnotiza ni se lo comen. mecanico (jefes) = suena a metal y se cae prendido fuego.
+// inerte = no piensa: no se distrae, no se hipnotiza ni se lo comen. fijo = no hay forma de moverlo de su lugar, y la oleada termina aunque siga ahí. mecanico (jefes) = suena a metal y se cae prendido fuego.
 // dano = por cuánto se multiplica cada tipo de daño (menos de 1 resiste, más de 1 sufre; lo que no figura vale 1). Los tipos:
 //   balistica (balas y perdigones), energia (pistola de energía, visor láser), fuego, hielo, electrico (rayos y electrostática), espuma (chorro del matafuegos),
 //   explosion, golpe (cuerpo a cuerpo) e impacto (objetos tirados, boomerang, shurikens, autos, zombies revoleados...)
@@ -141,6 +145,10 @@ const ZT={
   viscosidad:{name:'Viscosidad',hp:90,sp:46,r:19,dps:14,pts:40,skin:'#de9c30',shirt:'#6b4312',desde:5,peso:2,inflamable:true,enfria:1.8,alBalazo:'¡blup!',chispas:'#c98a2b',
     dano:{balistica:.35,fuego:1.8,hielo:1.8,electrico:1.8,energia:1.8,espuma:1.8},
     desc:'Un moco de combustible. Las balas se le hunden y casi no le hacen nada, pero el fuego, el hielo, los rayos y la energía le hacen mucho más. Escupe baba que te frena y se come a los zombies lastimados para crecer. Al morir deja un charco de combustible: ¡prendelo!'},
+  // No sale en las oleadas: es una caja falsa (ver updateCajas) que despierta cuando alguien la abre. desde = oleada en la que empiezan a aparecer
+  cofre:{name:'Cofre de los Profundos',hp:160,sp:0,r:22,dps:18,pts:60,skin:'#3f7d6a',shirt:'#16332e',desde:3,peso:0,refuerzo:true,inerte:true,fijo:true,chispas:'#3f7d6a',aparece:'haciéndose pasar por una caja',
+    dano:{electrico:1.8,fuego:.6},
+    desc:'Parece una caja más, pero tiene percebes, gotea y cada tanto se le escapa una mirada (más si le apuntás). Si alguien lo abre, asoma una masa llena de ojos y bocas que lo agarra y se lo come: a vos, o a un zombie. Caminá para el otro lado y te soltás. No se mueve de su lugar y, si no pesca nada, se vuelve a cerrar. Si lo eliminás, te da lo que tenía adentro. Está empapado: los rayos le duelen mucho y el fuego poco. La clarividencia lo delata.'},
   // refuerzo = no salen en las oleadas: los pone El Gusano Gigante
   gusanito:{name:'Gusano mutante',hp:18,sp:105,r:11,dps:8,pts:10,skin:'#d98c95',shirt:'#a8505e',desde:25,peso:0,refuerzo:true,de:'El Gusano Gigante',
     desc:'Sale de los huevos del Gusano Gigante. Chiquito y rápido, viene en grupo. Si rompés los huevos antes, no nacen.'},
@@ -210,6 +218,12 @@ const AJUSTES={
   ganchoAlcance:480, ganchoDanio:25, ganchoMareo:1,
   shurikenDanio:50, shurikenAtraviesa:3,
   matafuegosDanio:14, matafuegosGolpe:70, matafuegosNube:130,
+  trapezoSegundos:7, trapezoAbre:1, trapezoAlcance:190, trapezoBrazos:5, // Trapezoedro: cuánto queda abierto, cuánto tarda en abrirse, hasta dónde llega y cuántos agarra a la vez
+  trapezoTira:260, trapezoTraga:160, trapezoJefe:35, // a los zombies: velocidad con la que los arrastra y daño por segundo en la boca; a un jefe, daño por segundo
+  trapezoTeTira:100, trapezoTeDuele:14, // a vos: con qué fuerza te arrastra (caminás a 210, así que te podés soltar) y daño por segundo en la boca
+  necroCuantos:5, necroAlcance:600, necroRecuerda:25, necroSegundos:20, // Necronomicón: a cuántos levanta, desde qué distancia, hasta cuántos segundos después de eliminados y cuánto pelean de tu lado
+  cofreChance:.1, cofreAlcance:140, cofreEspera:.45, cofreDuerme:5, // Cofre de los Profundos: qué tan seguido una caja nueva es falsa (0 = nunca; hay una sola a la vez), hasta dónde llega, cuánto tarda en atacar y cuánto espera sin pescar nada antes de cerrarse
+  cofreTira:240, cofreTraga:90, cofreTeTira:120, // a los zombies: velocidad con la que los arrastra y daño por segundo; a vos: con qué fuerza te arrastra (caminás a 210)
   coopZombies:.6, coopJefe:.6, coopCajas:.6, // por cada jugador de más: parte extra de zombies por oleada, de vida de los jefes y de cajas y powerups
   botiquinVida:50, crucifijoVida:50, ayudarAlcance:80, // cuánto curan, y qué tan cerca tenés que estar del compañero
   coopVuelve:25,           // con cuánta vida vuelve en la oleada siguiente el que estaba caído

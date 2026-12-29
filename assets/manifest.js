@@ -69,6 +69,15 @@ const ASSETS={
     hielo_rompe:{archivos:['assets/sonidos/glass_002.ogg'],vol:.6},
     cebo:{archivos:['assets/sonidos/slime_000.ogg'],vol:.5},
     cebo_comer:{archivos:['assets/sonidos/slime_000.ogg'],vol:.25,cada:.4,max:.3},
+    trapezoedro_abre:{archivos:['assets/sonidos/trapezoedro_abre_v3.ogg'],vol:.7},
+    trapezoedro_agarra:{archivos:['assets/sonidos/trapezoedro_agarra_v1.ogg'],vol:.35,cada:.1}, // un tentáculo agarró a alguien
+    trapezoedro_traga:{archivos:['assets/sonidos/trapezoedro_traga_v2.ogg'],vol:.7},
+    trapezoedro_cierra:{archivos:['assets/sonidos/forceField_003.ogg'],vol:.5},
+    cofre_abre:{archivos:['assets/sonidos/refuerzos_v2.ogg'],vol:.7}, // la caja falsa se despierta
+    cofre_agarra:{archivos:['assets/sonidos/trapezoedro_agarra_v1.ogg'],vol:.4},
+    cofre_traga:{archivos:['assets/sonidos/viscosa_v1.ogg'],vol:.7},
+    cofre_cierra:{archivos:['assets/sonidos/impactSoft_medium_001.ogg'],vol:.6},
+    necronomicon:{archivos:['assets/sonidos/super_cerebro_v1.ogg'],vol:.6},
     boomerang:{archivos:['assets/sonidos/cloth3.ogg','assets/sonidos/cloth4.ogg'],vol:.3,cada:.15},
     boomerang_atrapa:{archivos:['assets/sonidos/impactSoft_medium_000.ogg'],vol:.6},
     gancho:{archivos:['assets/sonidos/gancho_v2.ogg'],vol:.6},

@@ -1,6 +1,6 @@
 // Salas para jugar en red: los navegadores se encuentran con un código de 4 letras (pedidos a /sala, ver salas.js) y después se
 // conectan directo entre ellos con WebRTC. Lo que se mandan lo arma y lo entiende red.js; acá están la conexión y las pantallas.
-const RED_VERSION=1,MAX_JUGADORES=4;
+const RED_VERSION=2,MAX_JUGADORES=4;
 const ESPERA={respuesta:25e3,abrir:15e3,silencio:15e3}; // ms
 
 /* ---------- mensajes ---------- */

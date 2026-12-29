@@ -123,6 +123,26 @@ function icon(c,t,s){
     for(const k of [-1,1]){c.moveTo(k*5,-9);c.quadraticCurveTo(k*12,-12,k*13,-4);c.moveTo(k*5,0);c.quadraticCurveTo(k*10,-4,k*16,2);c.moveTo(k*5,8);c.quadraticCurveTo(k*9,3,k*13,9)}
     c.stroke();c.lineCap='butt';c.fillStyle='#ffd0e0';circ(c,-9,-9,2.5);
   }
+  else if(t==='trapezoedro'){ // caja de metal con relieves raros, abierta, y adentro el cristal negro con vetas rojas
+    c.fillStyle='#3a3323';c.beginPath();c.moveTo(-19,-5);c.lineTo(-13,-21);c.lineTo(15,-19);c.lineTo(19,-3);c.closePath();c.fill(); // tapa
+    c.fillStyle='#120a1a';c.beginPath();c.moveTo(-15,-6);c.lineTo(-11,-18);c.lineTo(13,-16);c.lineTo(16,-4);c.closePath();c.fill();
+    c.fillStyle='#8a7440';c.beginPath();c.moveTo(-20,0);c.lineTo(20,2);c.lineTo(16,21);c.lineTo(-17,20);c.closePath();c.fill();
+    c.fillStyle='#b89a55';c.beginPath();c.moveTo(-20,0);c.lineTo(20,2);c.lineTo(19,6);c.lineTo(-19,4);c.closePath();c.fill();
+    c.strokeStyle='#4f4122';c.lineWidth=2;c.beginPath();for(const x of [-10,0,10]){c.moveTo(x-3,17);c.quadraticCurveTo(x-6,9,x,9);c.quadraticCurveTo(x+5,9,x+2,14)}c.stroke();
+    c.fillStyle='#e0304a55';circ(c,1,-6,14);
+    c.fillStyle='#1a0f26';c.beginPath();c.moveTo(-9,-3);c.lineTo(-6,-14);c.lineTo(3,-19);c.lineTo(11,-11);c.lineTo(9,1);c.lineTo(-2,4);c.closePath();c.fill();
+    c.fillStyle='#3d2456';c.beginPath();c.moveTo(-6,-14);c.lineTo(3,-19);c.lineTo(2,-8);c.closePath();c.fill();
+    c.strokeStyle='#ff4d5e';c.lineWidth=1.6;c.beginPath();c.moveTo(-9,-3);c.lineTo(2,-8);c.lineTo(11,-11);c.moveTo(-6,-14);c.lineTo(2,-8);c.lineTo(9,1);c.moveTo(3,-19);c.lineTo(2,-8);c.lineTo(-2,4);c.stroke();
+  }
+  else if(t==='necronomicon'){ // libro de cuero con una cara cosida y un broche
+    c.rotate(-.12);c.fillStyle='#3a2415';rr(c,-16,-21,34,43,4);c.fill();c.fillStyle='#e6d9b0';c.fillRect(-12,-17,29,37); // hojas
+    c.fillStyle='#7a5230';rr(c,-18,-22,32,43,4);c.fill();c.fillStyle='#5b3a20';c.fillRect(-18,-22,6,43);
+    c.fillStyle='#96683f';c.beginPath();c.ellipse(1,-2,11,15,0,0,7);c.fill();
+    c.fillStyle='#24120a';for(const s of [-1,1]){c.beginPath();c.ellipse(1+s*4.8,-6,3.4,2.8,s*.4,0,7);c.fill()}
+    c.fillStyle='#9dff5a';circ(c,-3.6,-6,1.5);circ(c,5.6,-6,1.5);
+    c.strokeStyle='#24120a';c.lineWidth=1.8;c.beginPath();c.moveTo(1,-3);c.lineTo(-.5,2);c.lineTo(2.5,2);c.moveTo(-6,7);c.quadraticCurveTo(1,4,8,7);for(let i=0;i<5;i++){c.moveTo(-5+i*3,4);c.lineTo(-5+i*3,9)}c.stroke();
+    c.fillStyle='#c9a227';rr(c,9,-4,10,7,2);c.fill();
+  }
   else if(t==='bidon'){ // bidón rojo con pico
     c.fillStyle='#8a1c28';rr(c,-15,-13,30,34,4);c.fill();c.fillStyle='#d7263d';rr(c,-15,-13,27,31,4);c.fill();
     c.strokeStyle='#8a1c28';c.lineWidth=3;c.beginPath();c.moveTo(-10,-7);c.lineTo(7,12);c.moveTo(7,-7);c.lineTo(-10,12);c.stroke();
@@ -260,9 +280,9 @@ function zombieSprite(c,z,x,y,ang,o={}){
   if(z.t==='gris_psiquico'||z.t==='gris_rayo'){gris(c,z,x,y,ang,fl,ss);return}
   if(z.t==='gusanito'){gusanito(c,z,x,y,ang,fl,ss);return}
   if(z.t==='huevo'){huevoGusano(c,r,x,y,fl,ss);return}
-  if(z.t==='rugbier'||z.t==='viscosidad'||z.t==='cuervo'){ // bestias.js
+  if(z.t==='rugbier'||z.t==='viscosidad'||z.t==='cuervo'||z.t==='cofre'){ // bestias.js
     c.save();c.translate(x,y-lift);c.rotate(ang);
-    if(z.t==='rugbier')rugbierSprite(c,z,r,fl);else if(z.t==='cuervo')cuervoSprite(c,r);else viscosidadSprite(c,r);
+    if(z.t==='cofre')cofreSprite(c,r);else if(z.t==='rugbier')rugbierSprite(c,z,r,fl);else if(z.t==='cuervo')cuervoSprite(c,r);else viscosidadSprite(c,r);
     c.restore();return;
   }
   if(z.boss&&d.id==='brujo'&&z.rage){c.fillStyle='#ff3b3b33';circ(c,x,y-lift,r*1.7)}

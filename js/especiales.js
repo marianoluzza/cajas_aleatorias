@@ -1,5 +1,5 @@
 // Armas especiales: cebo, bidón de combustible, rayo congelador, boomerang, guitarra, gancho de escalada,
-// shurikens místicos y matafuegos. Se enganchan con armas.js (use, throwIt, updateArmas) y con enemigos.js.
+// shurikens místicos, matafuegos, Trapezoedro y Necronomicón. Se enganchan con armas.js (use, throwIt, updateArmas) y con enemigos.js.
 
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 // Chorros: armas que largan algo mientras mantenés el clic (armas.js las llama en cada cuadro)
@@ -43,7 +43,7 @@ function updateCebos(dt){
   }
 }
 // Interrumpe lo que esté haciendo un zombie (rayo, llamarada, salto, agarre...)
-function cortarAtaque(z){z.rayo=null;z.tk=0;z.llama=0;z.leap=0;z.hipno=0;z.huye=0;z.gancho=0;z.helada=0;z.soplo=0;z.tira=0;if(z.t==='cuervo'&&z.estado){z.estado='vuela';z.cd=2}if(z.item==='minigun')z.giro=0}
+function cortarAtaque(z){z.rayo=null;z.tk=0;z.llama=0;z.leap=0;z.hipno=0;z.huye=0;z.gancho=0;z.helada=0;z.soplo=0;z.tira=0;if(z.presa)soltarPresa(z);if(z.t==='cuervo'&&z.estado){z.estado='vuela';z.cd=2}if(z.item==='minigun')z.giro=0}
 
 /* ---------- bidón de combustible: charcos que se prenden fuego ---------- */
 function derramar(x,y,r,crece=0){
@@ -202,7 +202,7 @@ function updateGancho(dt){
         if(z.t==='comun'){herir(z,9999,{tag:'golpe',kx:k.ux*300,ky:k.uy*300});continue} // a los comunes los atraviesa
         herir(z,AJUSTES.ganchoDanio,{tag:'golpe'});
         if(!g.zs.includes(z))continue;
-        if(z.boss||z.parte){say('¡Es demasiado pesado para traerlo!');k.estado='vuelve';return}
+        if(pesado(z)||z.parte){say('¡Es demasiado pesado para traerlo!');k.estado='vuelve';return}
         cortarAtaque(z);z.held=true;k.estado='trae';k.o=z;k.t=1.6;return;
       }
       if((!k.alto&&hitsObs(k.x,k.y,1))||k.x<0||k.y<0||k.x>W||k.y>H){
@@ -281,11 +281,105 @@ function reventarMatafuegos(x,y){
   sonar('matafuegos_golpe',90,.25,'square',.07,.5);sonar('chorro_nube',2500,.4,'sawtooth',.02,.3);
 }
 
+/* ---------- Trapezoedro Resplandeciente ---------- */
+// Se abre y larga tentáculos: cada uno agarra a uno, lo arrastra hasta la boca y se lo traga. Primero van por los zombies y,
+// si queda un tentáculo libre, por los jugadores. enemy = lo tiró un zombie: solo busca jugadores. manso = el de tu clon: a vos no te agarra.
+// brazos: {o = a quién, va = de 0 a 1 mientras el tentáculo sale a buscarlo, tiene = ya lo agarró}
+function ponerTrapezo(x,y,o={}){
+  const pos=hitsObs(x,y,16)?lugarLibreCerca(x,y,16):{x,y};
+  g.trapezos.push({x:pos.x,y:pos.y,t:AJUSTES.trapezoAbre+AJUSTES.trapezoSegundos,brazos:[],...o});
+  sonar('mina',300,.08,'square',.04,.7);
+  say(o.enemy?'¡Un zombie abrió un Trapezoedro! ¡Alejate de los tentáculos!':'Se está abriendo… ¡alejate, que a vos también te agarra!');
+}
+const abierto=t=>t.t<=AJUSTES.trapezoSegundos;
+const loAgarro=o=>g.trapezos.some(t=>t.brazos.some(b=>b.o===o))||g.zs.some(z=>z.presa?.o===o); // un tentáculo o un cofre
+const seDejaAgarrar=p=>!(p.jet>0)&&!p.aterriza&&!(p.inv>0); // volando no llega
+// Lleva a o hacia (x,y) hasta que quede a 'hueco' del borde; devuelve true cuando ya está en la boca
+function arrastrar(o,x,y,hueco,vel,dt){
+  const dx=x-o.x,dy=y-o.y,d=Math.hypot(dx,dy)||1,falta=d-o.r-hueco,st=Math.min(Math.max(0,falta),vel*dt);
+  o.x+=dx/d*st;o.y+=dy/d*st;pushOut(o,o.r);return falta<10;
+}
+// Mastica a un zombie que está en la boca (x,y). Del que se traga no queda nada para el Necronomicón.
+function tragar(z,dano,x,y,color,clave){
+  z.sinCuerpo=true;herir(z,dano,{continuo:true});z.sinCuerpo=false;if(g.zs.includes(z))return;
+  g.fx.push({k:'txt',x,y:y-34,t:.8,s:'¡glup!',c:'#c9a0ff'});splat(x,y,color,8);sonar(clave,120,.18,'sine',.07,.4);
+}
+function sueltaBrazo(b){if(b.tiene&&b.o.d&&!pesado(b.o)){b.o.held=false;b.o.kx=b.o.ky=0;b.o.aturde=.5}}
+function cerrarTrapezo(t){
+  t.brazos.forEach(sueltaBrazo);g.trapezos.splice(g.trapezos.indexOf(t),1);
+  g.fx.push({k:'poof',x:t.x,y:t.y,t:.4,c:'#8e5bd6'});splat(t.x,t.y,'#2a1040',14);sonar('trapezoedro_cierra',200,.3,'sawtooth',.05,.3);
+}
+// Fuego o un rayo en (x,y): si toca a un Trapezoedro abierto, lo cierra
+function encandilar(x,y,r){
+  for(const t of [...g.trapezos])if(abierto(t)&&Math.hypot(t.x-x,t.y-y)<r+14){g.fx.push({k:'txt',x:t.x,y:t.y-30,t:1,s:'¡la luz!',c:'#ffe066'});cerrarTrapezo(t)}
+}
+// ¿El tentáculo sigue con el que buscaba? Se suelta si murió, cambió de bando, se fue lejos o empezó a volar
+function sigueAgarrado(t,b){
+  const o=b.o,lejos=Math.hypot(o.x-t.x,o.y-t.y)>AJUSTES.trapezoAlcance+30+(o.d?o.r:0);
+  if(!o.d)return !lejos&&activos().includes(o)&&seDejaAgarrar(o);
+  if(!g.zs.includes(o)||o.aliado>0||o.bajo)return false;
+  return pesado(o)?!lejos:b.tiene||!(lejos||o.held); // held sin tenerlo: lo agarró otra cosa antes
+}
+function proximoParaAgarrar(t){
+  const A=AJUSTES.trapezoAlcance,sirve=o=>!loAgarro(o)&&lineFree(t.x,t.y,o.x,o.y);
+  const z=t.enemy?null:masCercano(blancos({x:t.x,y:t.y,r:A,vuelan:false,brazos:false}).filter(sirve),t.x,t.y);
+  return z||(t.manso?null:masCercano(activos().filter(p=>seDejaAgarrar(p)&&sirve(p)),t.x,t.y,A));
+}
+function updateTrapezos(dt){
+  for(const t of [...g.trapezos]){
+    const antes=abierto(t);t.t-=dt;if(!abierto(t))continue;
+    if(!antes){sonar('trapezoedro_abre',70,1,'sawtooth',.07,.6);g.shake=Math.max(g.shake,.2);splat(t.x,t.y,'#2a1040',12)}
+    if(t.t<=0){cerrarTrapezo(t);continue}
+    t.brazos=t.brazos.filter(b=>sigueAgarrado(t,b)||sueltaBrazo(b));
+    t.cd=(t.cd||0)-dt;
+    if(t.cd<=0&&t.brazos.length<AJUSTES.trapezoBrazos){const o=proximoParaAgarrar(t);if(o){t.brazos.push({o,va:0,tiene:false});t.cd=.12}}
+    for(const b of t.brazos){
+      const o=b.o,z=o.d?o:null;
+      if(!b.tiene){
+        b.va=Math.min(1,b.va+dt*5);if(b.va<1)continue;
+        b.tiene=true;sonar('trapezoedro_agarra',180,.12,'sawtooth',.04,.5);
+        if(z&&!pesado(z)){cortarAtaque(z);z.held=true}
+        else if(!z)con(o,()=>say('¡Te agarró un tentáculo! ¡Caminá para el otro lado!'));
+      }
+      if(z&&pesado(z)){herir(z,AJUSTES.trapezoJefe*dt,{continuo:true});z.lento=Math.max(z.lento||0,.2);continue} // muy grande para la boca: lo frena y lo aprieta
+      if(!arrastrar(o,t.x,t.y,z?16:12,z?AJUSTES.trapezoTira:AJUSTES.trapezoTeTira,dt))continue;
+      if(z)tragar(z,AJUSTES.trapezoTraga*dt,t.x,t.y,'#2a1040','trapezoedro_traga');else con(o,()=>damagePlayer(AJUSTES.trapezoTeDuele*dt));
+    }
+  }
+}
+
+/* ---------- Necronomicón ---------- */
+// tumbas: dónde cayó cada zombie eliminado hace poco {tipo, x, y, t = segundos que le quedan para poder levantarlo}
+function recordar(z){
+  if(z.boss||z.parte||z.d.inerte||z.sinCuerpo)return;
+  g.tumbas.push({tipo:z.t,x:z.x,y:z.y,t:AJUSTES.necroRecuerda});if(g.tumbas.length>40)g.tumbas.shift();
+}
+function tumbasCerca(o,n=AJUSTES.necroCuantos){ // las que se levantarían si el libro lo lee 'o': las más cercanas
+  const d=t=>Math.hypot(t.x-o.x,t.y-o.y);return g.tumbas.filter(t=>d(t)<AJUSTES.necroAlcance).sort((a,b)=>d(a)-d(b)).slice(0,n);
+}
+function levantar(t,extra){
+  g.tumbas.splice(g.tumbas.indexOf(t),1);
+  g.zs.push(makeZombie(t.tipo,{x:t.x,y:t.y},{aturde:.7,...extra})); // sale del piso medio mareado: da tiempo a correrse
+  decal('tierra',t.x,t.y,26,20);splat(t.x,t.y,'#7a5534',8);g.fx.push({k:'poof',x:t.x,y:t.y,t:.4,c:'#7dff5a'});
+}
+function leerNecronomicon(){
+  const L=tumbasCerca(g.p);g.p.cd=.4;
+  if(!L.length){say('No hay a quién levantar: primero eliminá zombies cerca');return}
+  for(const t of L)levantar(t,{aliado:AJUSTES.necroSegundos,revivido:true});
+  consume();g.shake=Math.max(g.shake,.2);sonar('necronomicon',90,.8,'sawtooth',.06,2);
+  say(L.length>1?`¡Se levantaron ${L.length}! Pelean de tu lado un rato`:'¡Se levantó uno! Pelea de tu lado un rato');
+}
+// Al que levantaste se le acabó el tiempo
+function desarmar(z){g.zs.splice(g.zs.indexOf(z),1);splat(z.x,z.y,'#d8e0b8',14);g.fx.push({k:'txt',x:z.x,y:z.y-24,t:1,s:'¡se desarmó!',c:'#b6ff9a'})}
+function updateTumbas(dt){for(const t of [...g.tumbas]){t.t-=dt;if(t.t<=0)g.tumbas.splice(g.tumbas.indexOf(t),1)}}
+
 /* ---------- lo que comparten ---------- */
 // Clic y F para estas armas. Devuelven true si el objeto era uno de estos.
 function usarEspecial(it){
   if(CHORROS[it])return true; // se manejan en updateArmas() mientras mantenés el clic
   if(it==='cebo'){g.p.cd=.35;ponerCebo(g.p.x,g.p.y);consume();return true}
+  if(it==='trapezoedro'){g.p.cd=.35;ponerTrapezo(g.p.x,g.p.y,g.p.esClon?{manso:true}:{});consume();return true}
+  if(it==='necronomicon'){leerNecronomicon();return true}
   if(it==='boomerang'){tirarBoomerang();return true}
   if(it==='guitarra'){guitarrazo();return true}
   if(it==='gancho'){tirarGancho();return true}
@@ -293,8 +387,9 @@ function usarEspecial(it){
   return false;
 }
 function lanzarEspecial(it){
-  if(it==='boomerang'||it==='gancho'){usarEspecial(it);return true}
+  if(it==='boomerang'||it==='gancho'||it==='necronomicon'){usarEspecial(it);return true}
   if(it==='cebo'){tirarObjeto('cebo',620,40,420);consume();return true}
+  if(it==='trapezoedro'){tirarObjeto(it,620,40,420,g.p.esClon?{manso:true}:{});consume();return true}
   if(it==='bidon'){tirarObjeto('bidon',620,40,420,{carga:g.uses[g.sel]/ITEMS.bidon.usos});consume();return true}
   if(it==='matafuegos'){tirarObjeto('matafuegos',760,80,560);consume();return true}
   if(it==='shuriken'){g.p.cd=.35;const n=Math.ceil(g.uses[g.sel]);for(let i=0;i<n;i++)lanzarShuriken((i-(n-1)/2)*.22);return true} // todos juntos en abanico
@@ -304,20 +399,20 @@ function lanzarEspecial(it){
 function moverEspecial(q,wall,sx,sy,dt){
   if(q.k==='boomerang'&&q.fase){moverBoomerang(q,wall,sx,sy,dt);return true}
   if(q.k==='shuriken'){moverShuriken(q,wall,sx,sy,dt);return true}
-  if(q.k!=='cebo'&&q.k!=='bidon'&&q.k!=='matafuegos')return false;
-  const z=q.k==='cebo'?null:blancos({x:q.x,y:q.y,r:12,agarrados:true})[0];
+  if(!['cebo','bidon','matafuegos','trapezoedro'].includes(q.k))return false;
+  const z=q.k==='cebo'||q.k==='trapezoedro'?null:blancos({x:q.x,y:q.y,r:12,agarrados:true})[0];
   if(!wall&&!z&&q.go<q.max)return true;
   g.proj.splice(g.proj.indexOf(q),1);
   const x=wall?q.x-sx:q.x,y=wall?q.y-sy:q.y;
   if(z)herir(z,q.k==='bidon'?20:AJUSTES.matafuegosGolpe,{kx:q.vx*.5,ky:q.vy*.5});
-  if(q.k==='cebo')ponerCebo(x,y);else if(q.k==='bidon')reventarBidon(x,y,q.carga);else reventarMatafuegos(x,y);
+  if(q.k==='cebo')ponerCebo(x,y);else if(q.k==='trapezoedro')ponerTrapezo(x,y,q.manso?{manso:true}:{});else if(q.k==='bidon')reventarBidon(x,y,q.carga);else reventarMatafuegos(x,y);
   return true;
 }
 function updateEspeciales(dt){
   g.orbita=(g.orbita||0)+dt*3.2;
   if(g.chorro){g.chorro.t-=dt;if(g.chorro.t<=0)g.chorro=null}
   cadaUno(p=>{if(p.hielo){p.hielo.t-=dt;if(p.hielo.t<=0)p.hielo=null}});
-  updateCebos(dt);updateCharcos(dt);cadaUno(()=>updateGancho(dt));
+  updateCebos(dt);updateTrapezos(dt);updateTumbas(dt);updateCharcos(dt);cadaUno(()=>updateGancho(dt));
 }
 
 /* ---------- los zombies que roban estas armas ---------- */
@@ -326,7 +421,7 @@ function enConoZ(z,p,alcance,abre){
   let da=Math.atan2(p.y-z.y,p.x-z.x)-z.aa;da=Math.atan2(Math.sin(da),Math.cos(da));
   return Math.hypot(p.x-z.x,p.y-z.y)<alcance+p.r&&Math.abs(da)<abre;
 }
-Object.assign(USOS_ZOMBIE,{cebo:1,bidon:3,congelador:4,boomerang:4,guitarra:10,gancho:3,shuriken:3,matafuegos:4});
+Object.assign(USOS_ZOMBIE,{cebo:1,bidon:3,congelador:4,boomerang:4,guitarra:10,gancho:3,shuriken:3,matafuegos:4,trapezoedro:1,necronomicon:1});
 Object.assign(ARMAS_ZOMBIE,{
   cebo(z){return ARMAS_ZOMBIE.zanahoria(z)}, // ¡mmm, cerebro!
   bidon(z,dt,d){ // derrama combustible cerca tuyo y al final lo prende
@@ -374,6 +469,16 @@ Object.assign(ARMAS_ZOMBIE,{
   shuriken(z,dt,d,p,ve){
     if(ve&&d<520&&z.cd<=0){enemyShot(z,'shuriken',560,10,'#c9a0ff',9,.05,700).gira=true;sonar('shuriken',1200,.1,'triangle',.04,1.6);z.cd=.8;gastarZ(z)}
     return ve&&d<260?{stop:true}:null;
+  },
+  trapezoedro(z,dt,d,p,ve){ // te lo deja cerca: los tentáculos te buscan a vos
+    if(ve&&d<450&&z.cd<=0){const a=Math.atan2(z.y-p.y,z.x-p.x),l=Math.min(d,120);ponerTrapezo(p.x+Math.cos(a)*l,p.y+Math.sin(a)*l,{enemy:true});z.cd=3;gastarZ(z)}
+    return null;
+  },
+  necronomicon(z,dt,d){ // levanta a los que eliminaste, pero en contra tuyo
+    if(z.cd>0||d>650)return null;
+    const L=tumbasCerca(z,3);if(!L.length)return null;
+    for(const t of L)levantar(t);
+    say('¡Un zombie leyó el Necronomicón! ¡Se levantan los que habías eliminado!');sonar('necronomicon',90,.8,'sawtooth',.06,2);z.cd=3;gastarZ(z);return null;
   },
   matafuegos(z,dt,d,p,ve){ // te llena de espuma: vas más lento
     if(z.soplo>0){

@@ -74,7 +74,7 @@ function aplicarDebug(){
   if(ij>=0){
     g.wave=(ij+1)*AJUSTES.jefeCada;g.toSpawn=0;g.between=null;spawnBoss();
   }else if(DEBUG.oleada>1){g.wave=DEBUG.oleada-1;nextWave()}
-  for(const [t,n] of DEBUG.zombies)if(ZT[t])for(let i=0;i<n;i++)g.zs.push(makeZombie(t,freeSpot(300,700,ZT[t].r+4)));
+  for(const [t,n] of DEBUG.zombies)if(ZT[t])for(let i=0;i<n;i++)if(t==='cofre')g.boxes.push(newBox(freeSpot(120,400,22),{trampa:true}));else g.zs.push(makeZombie(t,freeSpot(300,700,ZT[t].r+4)));
   // cartelito para acordarse de que está en modo prueba
   const partes=[DEBUG.jefe&&'jefe '+DEBUG.jefe,DEBUG.oleada&&'oleada '+DEBUG.oleada,DEBUG.dios&&'invencible',DEBUG.infinito&&'armas infinitas',DEBUG.sinzombies&&'sin oleadas'].filter(Boolean);
   setTimeout(()=>say(DEBUG.errores.length?'Modo prueba: no existe '+DEBUG.errores.join(', ')+' (mirá la consola, F12)':'Modo prueba'+(partes.length?': '+partes.join(', '):'')),300);

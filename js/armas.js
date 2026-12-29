@@ -263,12 +263,12 @@ function blink(){
 // Telequinesis: agarrar un zombie o una caja con el mouse y lanzarlo al soltar
 function tkGrab(){
   const p=g.p,max=AJUSTES.telequinesisAlcance;let obj=null,bd=80,kind='';
-  const libre=o=>!(o.held&&g.jugadores.length>1); // lo que ya agarró otro jugador no
+  const libre=o=>!(o.held&&g.jugadores.length>1)&&!loAgarro(o); // lo que ya agarró otro jugador o un Trapezoedro no
   for(const z of g.zs.filter(libre)){const d=Math.hypot(z.x-g.mx,z.y-g.my);if(d<bd&&Math.hypot(z.x-p.x,z.y-p.y)<max){bd=d;obj=z;kind='z'}}
   if(!obj){bd=60;for(const b of g.boxes.filter(libre)){const d=Math.hypot(b.x-g.mx,b.y-g.my);if(d<bd&&!b.fall&&Math.hypot(b.x-p.x,b.y-p.y)<max){bd=d;obj=b;kind='b'}}}
   p.cd=.2;
   if(!obj){say('Apuntá a un zombie o a una caja (más cerca)');return}
-  if(obj.boss||obj.parte){say('¡Es demasiado pesado para levantarlo!');return}
+  if(pesado(obj)||obj.parte){say('¡Es demasiado pesado para levantarlo!');return}
   obj.held=true;
   g.tk={o:obj,kind,slot:g.sel,vx:0,vy:0};
   g.uses[g.sel]--;g.dirty=true;sonar('tk_agarrar',400,.3,'sine',.05,2);
@@ -279,7 +279,7 @@ function hipnotizar(){
   p.cd=.2;
   if(!z){say('Apuntá a un zombie (más cerca)');return}
   if(z.boss||z.parte){say('¡Es demasiado poderoso para hipnotizarlo!');return}
-  if(z.d.inerte){say('Los huevos no se pueden hipnotizar');return}
+  if(z.d.inerte){say(z.t==='huevo'?'Los huevos no se pueden hipnotizar':'¡Tiene demasiados ojos para hipnotizarlo!');return}
   cortarAtaque(z);z.aliado=AJUSTES.hipnosisSegundos;z.giro=0;z.hielo=0;z.frio=0;z.lento=0;
   g.fx.push({k:'hipno',x0:p.x,y0:p.y,x1:z.x,y1:z.y,t:.5});g.fx.push({k:'poof',x:z.x,y:z.y,t:.5,c:'#ff7ad9'});
   sonar('hipnosis',300,.5,'sine',.05,2.5);say('¡'+z.d.name+' ahora pelea de tu lado!');
@@ -301,6 +301,7 @@ function pickUp(){
   if(bi<0){say('Acercate a una caja');return}
   const slot=g.bar.indexOf(null);
   if(slot<0){say('¡Barra llena! Usá o lanzá (F) algo');sonar('barra_llena',150,.15,'square',.04);return}
+  if(g.boxes[bi].trampa){despertarCofre(g.boxes[bi]);return}
   const b=g.boxes.splice(bi,1)[0],it=b.item;
   g.bar[slot]=it;g.uses[slot]=ITEMS[it].usos||1;
   if(!g.bar[g.sel])g.sel=slot;

@@ -131,7 +131,7 @@ const ARMAS_CLON={
   katana:{d:70},guitarra:{d:66},pistola:{d:480,quieto:220},laser:{d:560,quieto:240},escopeta:{d:260,quieto:130},
   laserrojo:{d:520,quieto:240,chorro:thermal},lanzallamas:{d:165,quieto:110,chorro:flames},minigun:{d:460,quieto:240,chorro:minigun},congelador:{d:380,quieto:200,chorro:chorroHielo},
   granada:{d:400,quieto:250},lanzacohetes:{d:480,quieto:260},ataque:{d:520,quieto:280},boomerang:{d:360,quieto:170},shuriken:{d:480,quieto:200},gancho:{d:420,quieto:180},
-  minas:{d:170,quieto:200},auto:{d:480,quieto:220},trineo:{d:480,quieto:220},cebo:{d:380,quieto:240,F:true},bidon:{d:380,quieto:240,F:true},matafuegos:{d:420,quieto:200,F:true},
+  minas:{d:170,quieto:200},auto:{d:480,quieto:220},trineo:{d:480,quieto:220},cebo:{d:380,quieto:240,F:true},bidon:{d:380,quieto:240,F:true},trapezoedro:{d:380,quieto:260,F:true},necronomicon:{d:480,quieto:240},matafuegos:{d:420,quieto:200,F:true},
   hipnosis:{d:420,quieto:220,sinJefes:true},telequinesis:{d:420,quieto:220,sinJefes:true},superheroe:{d:320},c4:{d:300,quieto:260,F:true},detonador:{d:9999,quieto:260,noInicial:true},
   botiquin:{d:0,quieto:220,noInicial:true},cascara:{d:240,quieto:160,noInicial:true},zanahoria:{d:480,quieto:200,F:true,noInicial:true},banana:{d:480,quieto:200,F:true,noInicial:true},piedra:{d:9999,noInicial:true},doble:{d:9999,noInicial:true}
 };
@@ -200,7 +200,7 @@ function updateClon(c,dt){
   const d=e?Math.hypot(e.x-c.x,e.y-c.y):1e9;
   // si lo que tiene en la mano no le sirve ahora, cambia por lo otro que tenga
   const it0=c.bar[c.sel],otro=c.bar.findIndex((k,i)=>k&&i!==c.sel);
-  if(otro>=0&&it0!=='detonador'&&(!it0||it0==='botiquin'||it0==='piedra'||it0==='doble'||(e&&ARMAS_CLON[it0]?.sinJefes&&(e.boss||e.parte||e.d.inerte))))c.sel=otro;
+  if(otro>=0&&it0!=='detonador'&&(!it0||it0==='botiquin'||it0==='piedra'||it0==='doble'||(it0==='necronomicon'&&!tumbasCerca(c).length)||(e&&ARMAS_CLON[it0]?.sinJefes&&(e.boss||e.parte||e.d.inerte))))c.sel=otro;
   const it=c.bar[c.sel],A=ARMAS_CLON[it],tiene=c.bar.filter(k=>k&&k!=='piedra'&&k!=='doble'&&k!=='botiquin').length;
   // cajas: si está sin arma va a buscar una; si está tranquilo, junta otra de repuesto. No te saca las que tenés al lado
   let caja=null,bd=tiene?420:900;
@@ -214,7 +214,8 @@ function updateClon(c,dt){
   if(c.gancho?.estado!=='sube'){
     if(caja){
       caminarClon(c,dt,caja.x,caja.y,vel);
-      if(Math.hypot(caja.x-c.x,caja.y-c.y)<34){
+      if(Math.hypot(caja.x-c.x,caja.y-c.y)<34&&caja.trampa)despertarCofre(caja);
+      else if(Math.hypot(caja.x-c.x,caja.y-c.y)<34){
         g.boxes.splice(g.boxes.indexOf(caja),1);darleAlClon(c,caja.item);(c.deCaja??=new Set()).add(caja.item);
         g.fx.push({k:'poof',x:caja.x,y:caja.y,t:.35,c:'#7dffb0'},{k:'txt',x:c.x,y:c.y-30,t:1,s:ITEMS[caja.item].name,c:'#7dffb0'});sonar('caja',660,.08,'square',.05);
       }
