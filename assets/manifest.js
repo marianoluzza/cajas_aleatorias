@@ -73,11 +73,11 @@ const ASSETS={
     trapezoedro_agarra:{archivos:['assets/sonidos/trapezoedro_agarra_v1.ogg'],vol:.35,cada:.1}, // un tentáculo agarró a alguien
     trapezoedro_traga:{archivos:['assets/sonidos/trapezoedro_traga_v2.ogg'],vol:.7},
     trapezoedro_cierra:{archivos:['assets/sonidos/forceField_003.ogg'],vol:.5},
-    cofre_abre:{archivos:['assets/sonidos/refuerzos_v2.ogg'],vol:.7}, // la caja falsa se despierta
+    cofre_abre:{archivos:['assets/sonidos/cofre_abre_v1.ogg'],vol:.7}, // la caja falsa se despierta
     cofre_agarra:{archivos:['assets/sonidos/trapezoedro_agarra_v1.ogg'],vol:.4},
-    cofre_traga:{archivos:['assets/sonidos/viscosa_v1.ogg'],vol:.7},
-    cofre_cierra:{archivos:['assets/sonidos/impactSoft_medium_001.ogg'],vol:.6},
-    necronomicon:{archivos:['assets/sonidos/super_cerebro_v1.ogg'],vol:.6},
+    cofre_traga:{archivos:['assets/sonidos/cofre_traga_v1.ogg'],vol:.7},
+    cofre_cierra:{archivos:['assets/sonidos/cofre_cierra_v1.ogg'],vol:.6},
+    necronomicon:{archivos:['assets/sonidos/necronomicon_v1.ogg'],vol:.6},
     boomerang:{archivos:['assets/sonidos/cloth3.ogg','assets/sonidos/cloth4.ogg'],vol:.3,cada:.15},
     boomerang_atrapa:{archivos:['assets/sonidos/impactSoft_medium_000.ogg'],vol:.6},
     gancho:{archivos:['assets/sonidos/gancho_v2.ogg'],vol:.6},
