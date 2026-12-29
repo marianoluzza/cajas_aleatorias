@@ -68,6 +68,10 @@ var CASOS={
     const z=zombi('evolucionado',k==='guitarra'?1260:1420,800,{item:k,usos:usosZombie(k),cd:0,hp:30,max:60});let lento=0,usos=0;
     pasar(9,()=>{lento=Math.max(lento,g.p.lento||0);if(z.item)usos=z.usos;if(g.p.hp<40)g.p.hp=100});
     const pego=g.p.hp<100;return{ok:(z.item!==k||z.usos<usosZombie(k))&&(!["congelador","matafuegos"].includes(k)||lento>1),lento,vida:g.p.hp|0,item:z.item}}])),
+  zombie_con_minigun_no_se_traba(){const z=zombi('evolucionado',1500,800,{item:'minigun',usos:usosZombie('minigun'),cd:0});let max=0,t0=null;g.p.hp=1e4; // tira en ráfagas, descansa caminando y gasta todas las balas
+    pasar(20,i=>{max=Math.max(max,g.eproj.length);if(!z.item&&t0===null)t0=i/60;g.p.x=1200;g.p.y=800});return{ok:max>3&&g.p.hp<1e4&&t0!==null&&z.x<1500,balas:max,usos:z.usos,gastada:t0,x:z.x|0}},
+  zombie_con_minigun_se_resbala(){const z=zombi('evolucionado',1500,800,{item:'minigun',usos:usosZombie('minigun'),cd:0});ponerCascara(1500,800);let giro=0;g.p.hp=1e4; // el resbalón y la minigun no se pisan
+    pasar(12,()=>{giro=Math.max(giro,z.giro||0);g.p.x=1200;g.p.y=800});return{ok:giro>.5&&giro<=.8&&!(z.giro>0)&&z.usos<usosZombie('minigun'),giro,queda:z.giro,usos:z.usos}},
   todos_los_objetos_en_zombies(){const f=Object.keys(ITEMS).filter(k=>ITEMS[k].w>0&&!ITEMS[k].soloCoop&&!ARMAS_ZOMBIE[k]);return{ok:!f.length,f}},
   sonidos_cargados(){const f=Object.entries(ASSETS.sonidos).filter(([k,s])=>!s.archivos.every((_,i)=>escena.cache.audio.exists(k+'_'+i))).map(e=>e[0]);return{ok:!f.length,f}},
   partida_larga(){ // 90 s de juego con todo mezclado: que no se rompa nada

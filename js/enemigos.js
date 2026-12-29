@@ -38,7 +38,7 @@ function updateOleadas(dt){
 /* ---------- a quién persigue ---------- */
 // ¿Está en medio de un ataque? Mientras dura no cambia de jugador.
 const atacando=z=>!!(z.rayo||z.fase||z.state||['tk','llama','leap','hipno','gancho','helada','soplo','tira','apunta','rafaga','derrama','huye'].some(k=>z[k]>0)||
-  (z.item==='minigun'&&z.giro>0)||['avisa','pica','carga','rayo','brazos','asoma'].includes(z.estado));
+  (z.item==='minigun'&&z.arranque>0)||['avisa','pica','carga','rayo','brazos','asoma'].includes(z.estado));
 // El jugador al que persigue cada zombie: el más cercano que vea. No cambia por poca diferencia, así no duda entre dos.
 function elegirBlanco(z){
   const L=activos(),b=z.blanco;
@@ -187,7 +187,7 @@ const USOS_ZOMBIE={hipnosis:2,minigun:60,c4:1,katana:12,granada:3,ataque:1,auto:
 function usosZombie(it){return USOS_ZOMBIE[it]??ITEMS[it].usos??1}
 function gastarZ(z,n=1){
   z.usos-=n;
-  if(z.usos<=1e-6){z.item=null;z.rayo=null;z.llama=0;z.tk=0;g.fx.push({k:'txt',x:z.x,y:z.y-24,t:.8,s:'¡se le gastó!',c:'#c9a0ff'})}
+  if(z.usos<=1e-6){z.item=null;z.rayo=null;z.llama=0;z.tk=0;z.arranque=0;g.fx.push({k:'txt',x:z.x,y:z.y-24,t:.8,s:'¡se le gastó!',c:'#c9a0ff'})}
 }
 // Rayo desde el zombie hasta la primera pared, y si el jugador está en ese rayo
 function rayoZ(z,a,max){const c=Math.cos(a),s=Math.sin(a);let L=z.r;while(L<max&&!hitsObs(z.x+c*L,z.y+s*L,2))L+=8;return L}
@@ -308,12 +308,12 @@ const ARMAS_ZOMBIE={
     if(ve&&d<380&&d>90&&z.cd<=0){z.tk=.6;sonar('tk_agarrar',400,.3,'sine',.05,2);return{stop:true}}
     return null;
   },
-  minigun(z,dt,d,p,ve){ // arranca a girar y te tira una lluvia de balas, quieto
-    if(z.giro>0||(ve&&d<500&&z.cd<=0)){
-      if(!(z.giro>0))z.giro=.001;
-      z.giro+=dt;z.snd=(z.snd||0)-dt;if(z.snd<=0){z.snd=.1;snd(80+Math.min(1,z.giro*2)*140,.1,'sawtooth',.015)}
-      if(z.giro>.5){z.mgT=(z.mgT||0)-dt;if(z.mgT<=0){z.mgT=.09;enemyShot(z,'bala',800,3,'#ffe066',3,.14,600);sonar('minigun',900,.03,'square',.02,.3);gastarZ(z)}}
-      if(z.giro>2.2){z.giro=0;z.cd=1.8}
+  minigun(z,dt,d,p,ve){ // arranca a girar y te tira una lluvia de balas, quieto (arranque es de los cañones; giro es del que se resbala)
+    if(z.arranque>0||(ve&&d<500&&z.cd<=0)){
+      if(!(z.arranque>0))z.arranque=.001;
+      z.arranque+=dt;z.snd=(z.snd||0)-dt;if(z.snd<=0){z.snd=.1;snd(80+Math.min(1,z.arranque*2)*140,.1,'sawtooth',.015)}
+      if(z.arranque>.5){z.mgT=(z.mgT||0)-dt;if(z.mgT<=0){z.mgT=.09;enemyShot(z,'bala',800,3,'#ffe066',3,.14,600);sonar('minigun',900,.03,'square',.02,.3);gastarZ(z)}}
+      if(z.arranque>2.2){z.arranque=0;z.cd=1.8}
       return{stop:true};
     }
     return null;

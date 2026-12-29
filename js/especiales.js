@@ -43,7 +43,7 @@ function updateCebos(dt){
   }
 }
 // Interrumpe lo que esté haciendo un zombie (rayo, llamarada, salto, agarre...)
-function cortarAtaque(z){z.rayo=null;z.tk=0;z.llama=0;z.leap=0;z.hipno=0;z.huye=0;z.gancho=0;z.helada=0;z.soplo=0;z.tira=0;if(z.presa)soltarPresa(z);if(z.t==='cuervo'&&z.estado){z.estado='vuela';z.cd=2}if(z.item==='minigun')z.giro=0}
+function cortarAtaque(z){z.rayo=null;z.tk=0;z.llama=0;z.leap=0;z.hipno=0;z.huye=0;z.gancho=0;z.helada=0;z.soplo=0;z.tira=0;if(z.presa)soltarPresa(z);if(z.t==='cuervo'&&z.estado){z.estado='vuela';z.cd=2}z.arranque=0}
 
 /* ---------- bidón de combustible: charcos que se prenden fuego ---------- */
 function derramar(x,y,r,crece=0){
