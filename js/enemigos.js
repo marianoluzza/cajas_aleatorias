@@ -37,7 +37,7 @@ function updateOleadas(dt){
 
 /* ---------- a quién persigue ---------- */
 // ¿Está en medio de un ataque? Mientras dura no cambia de jugador.
-const atacando=z=>!!(z.rayo||z.fase||z.state||['tk','llama','leap','hipno','gancho','helada','soplo','tira','apunta','rafaga','derrama','huye'].some(k=>z[k]>0)||
+const atacando=z=>!!(z.rayo||z.fase||z.state||['tk','llama','leap','hipno','gancho','helada','soplo','sopla','tira','apunta','rafaga','derrama','huye'].some(k=>z[k]>0)||
   (z.item==='minigun'&&z.arranque>0)||['avisa','pica','carga','rayo','brazos','asoma'].includes(z.estado));
 // El jugador al que persigue cada zombie: el más cercano que vea. No cambia por poca diferencia, así no duda entre dos.
 function elegirBlanco(z){
@@ -799,16 +799,16 @@ function chocarEnemigos(dt){
     const a=g.zs[i],b=g.zs[j],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy),m=a.r+b.r;
     if(d<m&&d>0&&!a.d.vuela&&!b.d.vuela&&!a.bajo&&!b.bajo&&!a.parte&&!b.parte){const o=m-d,wa=a.boss?.1:a.d.fijo?.001:1,wb=b.boss?.1:b.d.fijo?.001:1,fa=wa/(wa+wb),fb=wb/(wa+wb),ux=dx/d,uy=dy/d;a.x-=ux*o*fa;a.y-=uy*o*fa;b.x+=ux*o*fb;b.y+=uy*o*fb}
   }
-  // zombies lanzados con telequinesis: golpean a otros y se estrellan contra las paredes
+  // zombies lanzados con telequinesis (o con la sopladora): golpean a otros y se estrellan contra las paredes
   for(const z of [...g.zs]){
     if(z.fly<=0||Math.hypot(z.kx,z.ky)<300)continue;
-    for(const o of blancos({x:z.x,y:z.y,r:z.r+4,...TODOS}))if(o!==z&&!z.hits.has(o)){z.hits.add(o);herir(o,30,{kx:z.kx*.5,ky:z.ky*.5});herir(z,10)}
+    for(const o of blancos({x:z.x,y:z.y,r:z.r+4,...TODOS}))if(o!==z&&!z.hits.has(o)&&!vanJuntos(z,o)){z.hits.add(o);herir(o,30,{kx:z.kx*.5,ky:z.ky*.5});herir(z,10)}
   }
   for(const z of [...g.zs]){
     if(z.d.vuela||z.bajo){z.x=Math.max(z.r,Math.min(W-z.r,z.x));z.y=Math.max(z.r,Math.min(H-z.r,z.y));continue} // vuela: no choca paredes ni te pega de cerca
     const ox=z.x,oy=z.y;pushOut(z,z.r);
-    if(z.fly>0&&Math.hypot(z.kx,z.ky)>300&&Math.abs(ox-z.x)+Math.abs(oy-z.y)>.5){z.fly=0;z.kx=z.ky=0;g.shake=.15;herir(z,35);continue}
-    if(z.held||z.hielo>0||z.aturde>0)continue;
+    if(z.fly>0&&Math.hypot(z.kx,z.ky)>300&&Math.abs(ox-z.x)+Math.abs(oy-z.y)>.5){z.fly=0;z.kx=z.ky=0;z.choqueT=g.reloj+1;g.shake=.15;herir(z,35);continue}
+    if(z.held||inmovil(z))continue;
     cadaUno(p=>{
       if(Math.hypot(z.x-p.x,z.y-p.y)<z.r+p.r+3&&p.inv<=0&&!(z.aliado>0)&&!noTeVe(z)){
         damagePlayer(z.d.dps*dt);if(Math.random()<dt*4)sonar('golpe_jugador',90,.08,'square',.04);
@@ -830,6 +830,7 @@ function updateTirosEnemigos(dt){ // y el ácido
       if(!zh&&!pared&&q.go<q.max)continue;
       g.eproj.splice(g.eproj.indexOf(q),1);
       if(q.k==='cohete'){explotaCohete(q.x-sx,q.y-sy,false);continue}
+      if(q.k==='red'){abrirRed(q.x-sx,q.y-sy);continue}
       if(zh)herir(zh,Math.max(q.dmg,6)*2,{tag:tagTiro(q),kx:q.vx*.1,ky:q.vy*.1});
       splat(q.x-sx,q.y-sy,q.c,4);continue;
     }
@@ -845,7 +846,7 @@ function updateTirosEnemigos(dt){ // y el ácido
     const wall=(q.go>=(q.libre||0)&&hitsObs(q.x,q.y,3))||q.x<0||q.y<0||q.x>W||q.y>H,hit=activos().find(p=>Math.hypot(q.x-p.x,q.y-p.y)<p.r+q.r); // a quién le pegó
     if(!hit&&!wall&&q.go<q.max)continue;
     g.eproj.splice(g.eproj.indexOf(q),1);
-    if(hit)con(hit,p=>{damagePlayer(q.dmg);if(q.k==='balon')knockPlayer(p.x-q.vx,p.y-q.vy,45);if(q.k==='baba')p.lento=1.3});
+    if(hit)con(hit,p=>{damagePlayer(q.dmg);if(q.k==='balon')knockPlayer(p.x-q.vx,p.y-q.vy,45);if(q.k==='baba')p.lento=1.3;if(q.k==='red')p.lento=2.5;if(q.k==='dardo')p.lento=1.2});
     if(q.k==='baba'){const x=wall?q.x-sx:q.x,y=wall?q.y-sy:q.y;derramar(x,y,15);splat(x,y,q.c,7);continue}
     if(q.k==='cohete'){explotaCohete(wall?q.x-sx:q.x,wall?q.y-sy:q.y,true);continue}
     if(q.k==='acido'){const x=wall?q.x-sx:q.x,y=wall?q.y-sy:q.y;decal('acido',x,y,R(34,44),AJUSTES.acidoSegundos);splat(x,y,'#9fd356',8)}

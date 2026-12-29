@@ -7,14 +7,16 @@ function spendUse(i,n=1){
   else g.dirty=true;
 }
 
-function melee(range,arc,dmg,kb){
-  const p=g.p;
+// Golpe en arco. extra(z) = daño de más para ese zombie (el hacha que decapita). Devuelve a quiénes les pegó.
+function melee(range,arc,dmg,kb,extra){
+  const p=g.p,L=[];
   if(p.efectos?.gigantismo>0){range*=AJUSTES.gigantismoAlcance;dmg*=AJUSTES.gigantismoDanio;kb*=1.4;g.shake=Math.max(g.shake,.15)}
   for(const z of blancos({x:p.x,y:p.y,ang:p.ang,abre:arc/2,largo:range,cerca:p.r,bajo:true,agarrados:true})){
     if(!z.d.vuela&&!chorroLlega(p,z.x,z.y,z.r))continue; // las paredes frenan el golpe, salvo a los que vuelan por arriba
     const dx=z.x-p.x,dy=z.y-p.y,d=Math.hypot(dx,dy);
-    herir(z,dmg,{tag:'golpe',kx:dx/(d||1)*kb,ky:dy/(d||1)*kb});
+    L.push(z);herir(z,dmg+(extra?.(z)||0),{tag:'golpe',kx:dx/(d||1)*kb,ky:dy/(d||1)*kb});
   }
+  return L;
 }
 
 // Explosión: daña zombies del radio (y al jugador si es una bomba enemiga), deja cráter y humo
@@ -116,8 +118,8 @@ function explotaCohete(x,y,enemy){
   g.fuegos.push({x,y,r:75,t:AJUSTES.fuegoSegundos,enemy});
   for(let i=0;i<5;i++)decal('hollin',x+R(-50,50),y+R(-50,50),R(14,26),12);
 }
-// Tipo de daño de un proyectil: las balas y los perdigones son balística; lo demás (objetos tirados, disparos rebotados) pega como impacto
-const tagTiro=q=>q.k==='bala'||q.k==='perdigon'?'balistica':'impacto';
+// Tipo de daño de un proyectil: las balas, los perdigones y las esquirlas son balística; lo demás (objetos tirados, disparos rebotados) pega como impacto
+const tagTiro=q=>q.k==='bala'||q.k==='perdigon'||q.k==='esquirla'?'balistica':'impacto';
 function shoot(kind,ang,sp,dmg,max){const p=g.p,c=Math.cos(ang),s=Math.sin(ang),q={k:kind,x:p.x+c*20,y:p.y+s*20,vx:c*sp,vy:s*sp,go:0,max,rot:ang,dmg,spin:0,alto:hitsObs(p.x,p.y,2)};g.proj.push(q);return q}
 // Ataque aéreo: marca el lugar, pasa un avión y caen 6 bombas en línea
 function airStrike(){
@@ -184,6 +186,8 @@ function use(){
   throwIt();
 }
 
+// Daño de lo que tirás con F (lo demás, 22)
+const DANIO_TIRADO={katana:60,guitarra:60,hacha:95,bate:50};
 function throwIt(){
   const p=g.p,it=g.bar[g.sel];
   if(p.cd>0)return;
@@ -196,7 +200,7 @@ function throwIt(){
   if(it==='minigun'||it==='lanzacohetes'){consume();say('Soltaste: '+ITEMS[it].name);return}
   if(it==='ataque'){airStrike();return}
   if(it==='telequinesis'){if(g.tk)return;consume();say('Soltaste la Telequinesis');return}
-  if(['pistola','laser','escopeta','lanzallamas','laserrojo','botiquin'].includes(it)){consume();say('Soltaste: '+ITEMS[it].name);return}
+  if(['pistola','laser','escopeta','lanzallamas','laserrojo','botiquin','sopladora','motosierra','tazer'].includes(it)){consume();say('Soltaste: '+ITEMS[it].name);return}
   p.cd=.35;const a=p.ang,c=Math.cos(a),s=Math.sin(a);
   if(it==='minas'){
     g.mines.push({x:p.x,y:p.y,arm:.9,boom:0});p.cd=.3;sonar('mina',300,.08,'square',.04,.7);
@@ -210,8 +214,8 @@ function throwIt(){
     const td=Math.min(480,Math.max(60,Math.hypot(g.mx-p.x,g.my-p.y)));
     g.proj.push({k:'piedra',x:p.x+c*18,y:p.y+s*18,vx:c*720,vy:s*720,go:0,max:td,rot:0,alto:hitsObs(p.x,p.y,2),dueno:p});sonar('lanzar',600,.1,'triangle',.05,.6);
   }else{
-    const sp=it==='katana'?760:820,golpe=it==='katana'||it==='guitarra';
-    g.proj.push({k:it,x:p.x+c*18,y:p.y+s*18,vx:c*sp,vy:s*sp,go:0,max:650,rot:0,dmg:golpe?60:22,alto:hitsObs(p.x,p.y,2)});sonar('lanzar',500,.08,'triangle',.05,.6);
+    const sp=it==='katana'?760:820;
+    g.proj.push({k:it,x:p.x+c*18,y:p.y+s*18,vx:c*sp,vy:s*sp,go:0,max:650,rot:0,dmg:DANIO_TIRADO[it]||22,alto:hitsObs(p.x,p.y,2)});sonar('lanzar',500,.08,'triangle',.05,.6);
   }
   if(it==='guitarra')sonar('guitarra',165,.45,'sawtooth',.06);
   consume();
@@ -240,10 +244,10 @@ function updateCascaras(dt){
     g.fx.push({k:'txt',x:z.x,y:z.y-28,t:.9,s:'¡zas!',c:'#ffe066'});sonar('resbalon',700,.25,'sine',.05,.3);
   }
 }
-// Granada (también la usan el Brujo y los zombies evolucionados: enemy=true)
-function throwNade(x,y,tx,ty,enemy){
+// Granada (también la usan el Brujo y los zombies evolucionados: enemy=true). extra: {frag:true} es la de fragmentación
+function throwNade(x,y,tx,ty,enemy,extra){
   const a=Math.atan2(ty-y,tx-x),d=Math.min(450,Math.max(60,Math.hypot(tx-x,ty-y))),T=.7;
-  g.nades.push({x:x+Math.cos(a)*16,y:y+Math.sin(a)*16,vx:Math.cos(a)*d/T,vy:Math.sin(a)*d/T,fly:T,T,fuse:enemy?1.7:1.5,enemy});
+  g.nades.push({x:x+Math.cos(a)*16,y:y+Math.sin(a)*16,vx:Math.cos(a)*d/T,vy:Math.sin(a)*d/T,fly:T,T,fuse:enemy?1.7:1.5,enemy,...extra});
   sonar('lanzar',500,.08,'triangle',.05,.6);
 }
 
@@ -280,7 +284,7 @@ function hipnotizar(){
   if(!z){say('Apuntá a un zombie (más cerca)');return}
   if(z.boss||z.parte){say('¡Es demasiado poderoso para hipnotizarlo!');return}
   if(z.d.inerte){say(z.t==='huevo'?'Los huevos no se pueden hipnotizar':'¡Tiene demasiados ojos para hipnotizarlo!');return}
-  cortarAtaque(z);z.aliado=AJUSTES.hipnosisSegundos;z.giro=0;z.hielo=0;z.frio=0;z.lento=0;
+  cortarAtaque(z);z.aliado=AJUSTES.hipnosisSegundos;z.giro=0;z.hielo=0;z.frio=0;z.lento=0;z.red=0;
   g.fx.push({k:'hipno',x0:p.x,y0:p.y,x1:z.x,y1:z.y,t:.5});g.fx.push({k:'poof',x:z.x,y:z.y,t:.5,c:'#ff7ad9'});
   sonar('hipnosis',300,.5,'sine',.05,2.5);say('¡'+z.d.name+' ahora pelea de tu lado!');
   p.cd=.5;spendUse(g.sel);
@@ -366,7 +370,7 @@ function updateExplosivos(dt){
   for(const n of [...g.nades]){
     n.fuse-=dt;
     if(n.fly>0){const ox=n.x,oy=n.y;n.x+=n.vx*dt;n.y+=n.vy*dt;n.fly-=dt;if(hitsObs(n.x,n.y,6)||n.x<0||n.y<0||n.x>W||n.y>H){n.x=ox;n.y=oy;n.fly=0}}
-    if(n.fuse<=0){g.nades.splice(g.nades.indexOf(n),1);explode(n.x,n.y,n.enemy?100:120,AJUSTES.granadaDanio,n.enemy?{zombies:false,player:28}:{})}
+    if(n.fuse<=0){g.nades.splice(g.nades.indexOf(n),1);if(n.frag)estallarEsquirlas(n);else explode(n.x,n.y,n.enemy?100:120,AJUSTES.granadaDanio,n.enemy?{zombies:false,player:28}:{})}
   }
   // minas: se activan y explotan cuando pisa un zombie
   for(const m of [...g.mines]){

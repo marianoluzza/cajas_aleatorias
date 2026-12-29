@@ -80,7 +80,21 @@ const ITEMS={
   necronomicon:{name:'Necronomicón',w:5,
     desc:'Un libro que se lee solo. Clic (o F): los zombies que eliminaste hace poco cerca tuyo se levantan y pelean de tu lado un rato; después se desarman. Con el libro en la mano ves en el piso cuáles se van a levantar. Si no hay ninguno, no se gasta. Los jefes no vuelven, ni los que se tragó alguien.'},
   matafuegos:{name:'Matafuegos',w:7,usos:5,unidad:'segundos de espuma',auto:true,barra:true,fin:'Matafuegos vacío',
-    desc:'Mantené el clic: la espuma apaga el fuego, lastima y deja lentos a los zombies. Lo mejor es tirarlo con F: pega un golpazo y revienta en una nube de espuma.'}
+    desc:'Mantené el clic: la espuma apaga el fuego, lastima y deja lentos a los zombies. Lo mejor es tirarlo con F: pega un golpazo y revienta en una nube de espuma.'},
+  sopladora:{name:'Sopladora',w:8,usos:7,unidad:'segundos de combustible',auto:true,barra:true,fin:'Sopladora sin combustible',
+    desc:'La de barrer hojas, pero para zombies. El aire no lastima: los manda volando, y se lastiman cuando se estrellan contra una pared o chocan entre ellos. A los jefes casi no los mueve.'},
+  red:{name:'Red',w:8,usos:3,unidad:'redes',fin:'No quedan redes',
+    desc:'La tirás hacia el mouse y atrapa a todos los que agarre, hasta a los cuervos. No lastima, pero por un rato no se mueven ni te pegan: ideal para tirarles con otra cosa. ¡Después se sueltan! A los jefes solo los frena.'},
+  hacha:{name:'Hacha medieval',w:9,usos:22,unidad:'hachazos',auto:true,fin:'¡Se rompió el hacha!',
+    desc:'De doble filo y pesada: más lenta que la katana, pero pega mucho más. Cada tanto decapita y lo elimina de un golpe (a los jefes no). Con F la tirás.'},
+  tazer:{name:'Pistola tazer',w:9,usos:10,unidad:'descargas',auto:true,fin:'Tazer sin batería',
+    desc:'Dispara unos dardos con cable, de alcance corto. Lastima poquito, pero deja al zombie aturdido un par de segundos: no se mueve ni te pega. La chispa prende el combustible. A los jefes no los aturde.'},
+  fragmentacion:{name:'Granada de fragmentación',w:8,
+    desc:'La explosión es chiquita: lo que lastima son los fragmentos, que salen para todos lados y llegan lejos. Cuanto más cerca, más fragmentos se come cada uno. Las paredes los frenan.'},
+  bate:{name:'Bate de béisbol',w:12,usos:35,unidad:'batazos',auto:true,fin:'¡Se partió el bate!',
+    desc:'Rápido como la katana y menos fuerte, pero cada batazo los manda bien lejos. Con F lo tirás.'},
+  motosierra:{name:'Motosierra',w:6,usos:7,unidad:'segundos de combustible',auto:true,barra:true,fin:'Motosierra sin combustible',
+    desc:'Mantené el clic: corta a todo lo que tengas adelante, y al que cortás no te puede pegar. Pero se engancha: mientras achurás casi no te podés mover, y los demás se te vienen encima. Soltá el clic para zafar.'}
 };
 
 // ---------- Powerups (aparecen brillando en el mapa; se agarran pasando por encima) ----------
@@ -218,6 +232,13 @@ const AJUSTES={
   ganchoAlcance:480, ganchoDanio:25, ganchoMareo:1,
   shurikenDanio:50, shurikenAtraviesa:3,
   matafuegosDanio:14, matafuegosGolpe:70, matafuegosNube:130,
+  sopladoraAlcance:210, sopladoraFuerza:620, // sopladora: hasta dónde llega y a qué velocidad los manda (el golpe es el del choque)
+  redRadio:85, redSegundos:6, // red: cuánto abarca y cuánto tardan en soltarse
+  hachaDanio:85, hachaDecapita:.15, // hacha: daño y probabilidad de decapitar en cada golpe (0.15 = 15 de cada 100)
+  tazerDanio:12, tazerAturde:2.5, tazerAlcance:280,
+  fragmentacionExplosion:20, fragmentos:28, fragmentoDanio:24, fragmentosAlcance:330, fragmentosZombie:18, // granada de fragmentación: daño de la explosión, cuántos fragmentos, daño de cada uno y hasta dónde llegan; cuántos larga la de un zombie
+  bateDanio:24, bateEmpuje:720,
+  motosierraDanio:200, motosierraAlcance:62, motosierraFrena:.3, motosierraTira:75, // motosierra: daño por segundo, alcance, a qué parte de tu velocidad caminás enganchado y con qué fuerza te arrastra hacia el que cortás
   trapezoSegundos:7, trapezoAbre:1, trapezoAlcance:190, trapezoBrazos:5, // Trapezoedro: cuánto queda abierto, cuánto tarda en abrirse, hasta dónde llega y cuántos agarra a la vez
   trapezoTira:260, trapezoTraga:160, trapezoJefe:35, // a los zombies: velocidad con la que los arrastra y daño por segundo en la boca; a un jefe, daño por segundo
   trapezoTeTira:100, trapezoTeDuele:14, // a vos: con qué fuerza te arrastra (caminás a 210, así que te podés soltar) y daño por segundo en la boca

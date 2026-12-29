@@ -23,7 +23,7 @@ var CASOS={
     m('auto',a=>g.cars.push({x:a.x-60,y:a.y,a:0,vx:800,vy:0,t:1,hit:new Set(),enemy:true,k:'auto',regalos:0}));
     m('c4_propio',a=>con(a,()=>{dar('c4');use();a.cd=0;detonar()}));
     return{ok:Object.values(r).every(([a,b])=>a<100&&b<100),r}},
-  tus_armas_no_lastiman_al_otro(){const [a,b]=juntos(2);const r={};for(const k of ['katana','pistola','escopeta','laser','granada','lanzacohetes','boomerang','auto','lanzallamas','laserrojo','minigun','shuriken','congelador']){b.hp=100;con(a,()=>{a.cd=0;dar(k);a.down=true;use()});pasar(1.8);a.down=false;r[k]=b.hp}return{ok:Object.values(r).every(v=>v===100),r}},
+  tus_armas_no_lastiman_al_otro(){const [a,b]=juntos(2);const r={};for(const k of ['katana','pistola','escopeta','laser','granada','lanzacohetes','boomerang','auto','lanzallamas','laserrojo','minigun','shuriken','congelador','sopladora','red','hacha','tazer','fragmentacion','bate','motosierra']){b.hp=100;con(a,()=>{a.cd=0;dar(k);a.down=true;use()});pasar(1.8);a.down=false;r[k]=b.hp}return{ok:Object.values(r).every(v=>v===100),r}},
   cada_uno_su_barra(){const [a,b]=juntos(2);con(a,()=>dar('katana'));con(b,()=>dar('pistola'));con(b,()=>use());pasar(.1);return{ok:a.bar[0]==='katana'&&a.uses[0]===30&&b.uses[0]===14&&g.bar===a.bar}},
   los_dos_disparan_a_la_vez(){const [a,b]=juntos(2);b.y=1100;for(const j of [a,b]){con(j,()=>{dar('laserrojo');apuntar(j.x+300,j.y)});j.down=true}const z=zombi('grandote',1500,800,{hp:1e4,sp:0}),w=zombi('grandote',1500,1100,{hp:1e4,sp:0});pasar(.3);return{ok:z.hp<1e4-10&&w.hp<1e4-10&&!!a.beam&&!!b.beam&&a.uses[0]<5&&b.uses[0]<5}},
   piedra_mueve_al_que_la_tiro(){const [a,b]=juntos(2);con(b,()=>{dar('piedra');apuntar(b.x+300,b.y);throwIt()});const x=a.x;pasar(1);return{ok:b.x>1550&&a.x===x,a:a.x,b:b.x}},

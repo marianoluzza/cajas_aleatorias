@@ -168,7 +168,7 @@ function decal(k,x,y,r,max){
 function update(dt){
   g.reloj+=dt;g.shake=Math.max(0,g.shake-dt);
   cadaUno(p=>{
-    p.cd=Math.max(0,p.cd-dt);p.inv=Math.max(0,p.inv-dt);p.hurt=Math.max(0,p.hurt-dt);p.swing=Math.max(0,p.swing-dt);p.lento=Math.max(0,(p.lento||0)-dt);
+    p.cd=Math.max(0,p.cd-dt);p.inv=Math.max(0,p.inv-dt);p.hurt=Math.max(0,p.hurt-dt);p.swing=Math.max(0,p.swing-dt);p.lento=Math.max(0,(p.lento||0)-dt);p.enganchado=Math.max(0,(p.enganchado||0)-dt);
     for(const [k,msg] of [['suit','Se terminó el Traje de superhéroe'],['radar','Al radar se le acabó la batería'],['clari','Se terminó la clarividencia'],['speed','Se terminó la velocidad extra'],['jet','Se acabó el combustible del jetpack']])
       if(p[k]>0){p[k]-=dt;if(p[k]<=0){p[k]=0;say(msg)}}
     movePlayer(dt);
@@ -232,7 +232,7 @@ function movePlayer(dt){
   if(g.gancho?.estado==='sube')return; // el gancho de escalada te está llevando
   const vuela=p.jet>0;
   const [mx,my]=haciaDonde(p);
-  const vel=210*(p.suit>0?1.2:1)*(p.speed>0?AJUSTES.velocidadExtra:1)*(vuela?AJUSTES.jetpackVelocidad:1)*(g.spin>0&&g.bar[g.sel]==='minigun'?.55:1)*(p.lento>0?.5:1)*(!vuela&&enLaguna(p.x,p.y)?AJUSTES.lagunaLento:1); // con la minigun girando o en una laguna caminás más lento
+  const vel=210*(p.suit>0?1.2:1)*(p.speed>0?AJUSTES.velocidadExtra:1)*(vuela?AJUSTES.jetpackVelocidad:1)*(g.spin>0&&g.bar[g.sel]==='minigun'?.55:1)*(p.lento>0?.5:1)*(p.enganchado>0?AJUSTES.motosierraFrena:1)*(!vuela&&enLaguna(p.x,p.y)?AJUSTES.lagunaLento:1); // con la minigun girando, con la motosierra enganchada o en una laguna caminás más lento
   p.mov=!!(mx||my);
   if(mx||my){
     const l=Math.max(1,Math.hypot(mx,my));p.x+=mx/l*vel*dt;p.y+=my/l*vel*dt;p.walk+=dt*12; // con la palanca a medias camina más despacio
@@ -366,8 +366,9 @@ function sonidosBucle(dt){
 function updateFx(dt){
   for(let i=g.fx.length-1;i>=0;i--){
     const f=g.fx[i];f.t-=dt;
-    if(f.k==='fire'||f.k==='espuma'){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vx*=.93;f.vy*=.93;if(hitsObs(f.x,f.y,0)){f.vx=f.vy=0}}
+    if(f.k==='fire'||f.k==='espuma'||f.k==='aire'){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vx*=.93;f.vy*=.93;if(hitsObs(f.x,f.y,0)){f.vx=f.vy=0}}
     else if(f.k==='p'){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vx*=.9;f.vy*=.9}
+    else if(f.k==='cabeza'){f.x+=f.vx*dt;f.y+=f.vy*dt}
     else if(f.k==='txt')f.y-=30*dt;
     else if(f.k==='smoke'){f.y-=18*dt;f.r+=10*dt}
     if(f.t<=0)g.fx.splice(i,1);

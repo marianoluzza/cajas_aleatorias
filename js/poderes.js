@@ -135,6 +135,7 @@ const ARMAS_CLON={
   hipnosis:{d:420,quieto:220,sinJefes:true},telequinesis:{d:420,quieto:220,sinJefes:true},superheroe:{d:320},c4:{d:300,quieto:260,F:true},detonador:{d:9999,quieto:260,noInicial:true},
   botiquin:{d:0,quieto:220,noInicial:true},cascara:{d:240,quieto:160,noInicial:true},zanahoria:{d:480,quieto:200,F:true,noInicial:true},banana:{d:480,quieto:200,F:true,noInicial:true},piedra:{d:9999,noInicial:true},doble:{d:9999,noInicial:true}
 };
+const DE_CERCA=['katana','guitarra','hacha','bate','motosierra']; // para estas se arrima más
 function atacarClon(c,dt,e,d,ve){
   const it=c.bar[c.sel],A=ARMAS_CLON[it];
   if(it==='detonador'){ // su C4 no te lastima, igual que sus otras armas
@@ -222,7 +223,7 @@ function updateClon(c,dt){
     }else if(lejos>700||!e){if(lejos>95)caminarClon(c,dt,p.x,p.y,vel)}
     else{
       const quiere=c.suit>0||!A?0:A.quieto||0;
-      if(!ve||d>Math.max(quiere,e.r+c.r+(it==='katana'||it==='guitarra'?34:10)))caminarClon(c,dt,e.x,e.y,vel);
+      if(!ve||d>Math.max(quiere,e.r+c.r+(DE_CERCA.includes(it)?34:10)))caminarClon(c,dt,e.x,e.y,vel);
       else if(quiere&&d<quiere*.7){ // muy cerca: se aleja, un poco de costado
         const a=Math.atan2(c.y-e.y,c.x-e.x)+c.lado*.6,x=c.x,y=c.y;c.x+=Math.cos(a)*vel*.8*dt;c.y+=Math.sin(a)*vel*.8*dt;c.mov=true;
         pushOut(c,c.r);if(Math.hypot(c.x-x,c.y-y)<vel*dt*.3)c.lado*=-1; // contra una pared: prueba para el otro lado
@@ -233,7 +234,7 @@ function updateClon(c,dt){
   atacarClon(c,dt,e,d,ve);
   if(!(A&&A.chorro===minigun&&e))c.spin=Math.max(0,c.spin-dt*1.5);
   // los zombies que lo tocan y los tiros enemigos lo lastiman
-  for(const z of blancos({x:c.x,y:c.y,r:c.r+4,vuelan:false}))if(!(z.hielo>0)&&!(z.aturde>0))herirClon(c,z.d.dps*dt);
+  for(const z of blancos({x:c.x,y:c.y,r:c.r+4,vuelan:false}))if(!inmovil(z))herirClon(c,z.d.dps*dt);
   for(const q of [...g.eproj])if(!q.rebotado&&q.k!=='cohete'&&Math.hypot(q.x-c.x,q.y-c.y)<c.r+q.r){g.eproj.splice(g.eproj.indexOf(q),1);splat(q.x,q.y,q.c,3);herirClon(c,q.dmg)}
   if(c.hp<=0)chauClon(c,true);
 }

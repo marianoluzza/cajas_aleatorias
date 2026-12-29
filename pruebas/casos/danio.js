@@ -9,6 +9,9 @@ var GOLPES={
   superheroe(){g.p.x=1250;g.p.suit=9;use();pasar(.1)},
   katana(){arma('katana',.2)},
   guitarra(){arma('guitarra',.2)},
+  hacha(){arma('hacha',.2)},
+  bate(){arma('bate',.2)},
+  motosierra(){arma('motosierra',.95)},
   gancho(){dar('gancho');use();pasar(.15)},
   pistola(){arma('pistola',.25)},
   escopeta(){arma('escopeta',.5)},
@@ -28,6 +31,10 @@ var GOLPES={
   cohete(){dar('lanzacohetes');use();pasar(.4)},
   bombardeo(){dar('ataque');apuntar(1290,800);use();pasar(2.4)},
   meteorito(){caeMeteorito({x:1290,y:800,r:110})},
+  tazer(){arma('tazer',.2)},
+  fragmentacion(){dar('fragmentacion');apuntar(1290,800);throwIt();pasar(1.9)},
+  hacha_F(){dar('hacha');throwIt();pasar(.3)},
+  bate_F(){dar('bate');throwIt();pasar(.3)},
   katana_F(){dar('katana');throwIt();pasar(.3)},
   zanahoria_F(){dar('zanahoria');throwIt();pasar(.3)},
   bidon_F(){dar('bidon');throwIt();pasar(.3)},
@@ -41,21 +48,23 @@ var GOLPES={
   bala_rebotada(){rebote('bala',8)},
   rayito_rebotado(){rebote('rayito',9)}
 };
-function arma(k,s){dar(k);g.down=true;pasar(s,()=>{g.p.x=k==='katana'||k==='guitarra'?1230:1200;apuntar(1500,800)});g.down=false}
+var CUERPO=['pina','superheroe','katana','guitarra','gancho','hacha','bate','motosierra'];
+function arma(k,s){dar(k);g.down=true;pasar(s,()=>{g.p.x=CUERPO.includes(k)?1230:1200;apuntar(1500,800)});g.down=false}
 function rebote(k,dmg){g.eproj.push({k,x:1240,y:800,vx:700,vy:0,dmg,go:0,max:600,c:'#ffffff',r:4,rebotado:true});pasar(.1)}
 function pega(golpe,t,o,x,fijo){ // fijo: el golpe no lo corre de lugar, para comparar enemigos que se empujan distinto
   campoLibre();Math.random=()=>.5;const z=t.boss?t.haz():quietito(t,x,o);z.hp=z.max=MUCHA;if(fijo)for(const k of ['kx','ky'])Object.defineProperty(z,k,{get:()=>0,set(){}});GOLPES[golpe]();return{d:MUCHA-z.hp,z}}
 var tabla=(quien,lista,esperado,m=.02)=>{const r={},mal=[];for(const k of lista){const a=pega(k,quien,{},1290,true).d,b=pega(k,'grandote',{},1290,true).d;r[k]=+(a/b).toFixed(3);if(!(b>0)||!cerca(a/b,esperado,m))mal.push(k)}return{ok:!mal.length,mal,r}};
-var NO_GOLPE=Object.keys(GOLPES).filter(k=>!['pina','superheroe','katana','guitarra','gancho'].includes(k));
+var NO_GOLPE=Object.keys(GOLPES).filter(k=>!CUERPO.includes(k));
 var CASOS={
-  clasicas(){const E={pina:9,superheroe:999,katana:38,guitarra:30,gancho:25,pistola:16,escopeta:70,laser:30,visor:60,lanzallamas:55,katana_F:60,zanahoria_F:22,bidon_F:20,boomerang:34,shuriken:50,auto:90,trineo:90,cascara:30,caja:30,revoleado:30,mina:110,c4:220,rayo:85,meteorito:130,electro:12,bala_rebotada:16,rayito_rebotado:18,matafuegos_F:95};
+  clasicas(){const E={hacha:85,bate:24,motosierra:200,tazer:12,hacha_F:95,bate_F:50,pina:9,superheroe:999,katana:38,guitarra:30,gancho:25,pistola:16,escopeta:70,laser:30,visor:60,lanzallamas:55,katana_F:60,zanahoria_F:22,bidon_F:20,boomerang:34,shuriken:50,auto:90,trineo:90,cascara:30,caja:30,revoleado:30,mina:110,c4:220,rayo:85,meteorito:130,electro:12,bala_rebotada:16,rayito_rebotado:18,matafuegos_F:95};
     const r={},mal=[];for(const k in E){r[k]=+pega(k,'grandote').d.toFixed(1);if(!cerca(r[k],E[k],.04))mal.push(k)}return{ok:!mal.length,mal,r}},
   clasicas_varias(){const r=Object.fromEntries(['minigun','granada','cohete','bombardeo','nafta','espuma'].map(k=>[k,+pega(k,'grandote').d.toFixed(1)]));
     return{ok:r.minigun>=36&&cerca(r.minigun%9,0)&&r.granada>45&&r.granada<=90&&r.cohete>35&&r.cohete<=120&&r.bombardeo>75&&r.nafta>15&&r.nafta<40&&cerca(r.espuma,14,.05),r}},
-  swat_mitad_salvo_cuerpo_a_cuerpo(){const a=tabla('swat',NO_GOLPE,.5,.03),b=tabla('swat',['pina','superheroe','katana','guitarra','gancho'],1);return{ok:a.ok&&b.ok,mal:a.mal.concat(b.mal),...a.r,...b.r}},
+  swat_mitad_salvo_cuerpo_a_cuerpo(){const a=tabla('swat',NO_GOLPE.filter(k=>k!=='fragmentacion'),.5,.03),b=tabla('swat',CUERPO,1);return{ok:a.ok&&b.ok,mal:a.mal.concat(b.mal),...a.r,...b.r}},
+  swat_mitad_con_esquirlas(){const m=t=>pega('fragmentacion',t,{r:20},1290,true).d,r=m('swat')/m('grandote');return{ok:cerca(r,.5,.03),r}}, // aparte y del mismo tamaño: a uno más ancho le pegan más esquirlas
   swat_empuje(){const m=(t,f)=>{campoLibre();const z=quietito(t);f(z);return z.kx};const boom=t=>m(t,()=>explode(1250,800,100,10)),pina=t=>m(t,()=>{g.p.x=1250;use()});const r={explosion:boom('swat')/boom('grandote'),pina:pina('swat')/pina('grandote')};return{ok:cerca(r.explosion,.3,.001)&&cerca(r.pina,1,.001),r}},
   swat_se_congela_como_siempre(){const r=['swat','grandote','viscosidad'].map(t=>pega('congelador',t).z.frio/Math.min(1.3,15/ZT[t].r));return{ok:cerca(r[0],r[1],.001)&&cerca(r[2]/r[1],1.8,.001),r}},
-  viscosidad_por_arma(){const debil=['laser','visor','lanzallamas','nafta','congelador','rayo','electro','espuma'],bala=['pistola','escopeta','minigun','bala_rebotada'],varia=['cohete','meteorito'];
+  viscosidad_por_arma(){const debil=['tazer','laser','visor','lanzallamas','nafta','congelador','rayo','electro','espuma'],bala=['pistola','escopeta','minigun','bala_rebotada'],varia=['cohete','meteorito','fragmentacion'];
     const a=tabla('viscosidad',debil,1.8,.03),b=tabla('viscosidad',bala,.35),c=tabla('viscosidad',Object.keys(GOLPES).filter(k=>![...debil,...bala,...varia].includes(k)),1);return{ok:a.ok&&b.ok&&c.ok,mal:[...a.mal,...b.mal,...c.mal],...a.r,...b.r,...c.r}},
   blup_solo_viscosidad(){const m=(t,k)=>{pega(k,t);return g.fx.some(f=>f.s==='¡blup!')};const r=[m('viscosidad','pistola'),m('swat','pistola'),m('viscosidad','laser')];return{ok:r.join()==='true,false,false',r}},
   congelado_fragil_solo_en_golpes(){const m=(k,h)=>pega(k,'grandote',{hielo:h}).d;const r={katana:m('katana',9)/m('katana',0),pistola:m('pistola',9)/m('pistola',0),visor:m('visor',9)/m('visor',0)};return{ok:cerca(r.katana,1.6)&&cerca(r.pistola,1.6)&&cerca(r.visor,1),r}},
@@ -72,7 +81,7 @@ var CASOS={
   fuego_de_quien(){const m=enemy=>{campoLibre();derramar(1200,800,20);explode(1290,800,100,0,enemy?{zombies:false}:{});pasar(1);return g.charcos.some(c=>c.fuego>0)?100-g.p.hp:-1};const r={zombie:m(true),tuyo:m(false)};return{ok:r.zombie>5&&r.tuyo===0,r}},
   golpes_no_cruzan_paredes(){const m=(k,o={},f)=>{campoLibre();Math.random=()=>.5;f?.();const z=quietito(o.t||'grandote',o.x||1262,{hielo:o.t?9:0});if(k==='superheroe')g.p.suit=9;else if(k!=='pina')dar(k);if(o.giga)g.p.efectos.gigantismo=9;use();return MUCHA-z.hp};
     const muro=()=>pared(1216,730,20,140),esquina=()=>pared(1216,803,20,140),r={};
-    for(const k of ['pina','superheroe','katana','guitarra']){const x=k==='pina'?1252:1262;r[k]=[m(k,{x}),m(k,{x},muro),m(k,{x},esquina)]}
+    for(const k of ['pina','superheroe','katana','guitarra','hacha','bate']){const x=k==='pina'?1252:1262;r[k]=[m(k,{x}),m(k,{x},muro),m(k,{x},esquina)]}
     const giga=m('katana',{giga:true},muro),vuela=m('katana',{t:'cuervo',x:1250},muro);
     return{ok:Object.values(r).every(([libre,tapado,asoma])=>libre>0&&tapado===0&&asoma===libre)&&giga===0&&vuela>0,r,giga,vuela}},
   minas_y_cascaras_no_a_los_que_vuelan(){const m=k=>{const r=pega(k,'cuervo');return r.d};const r=[m('mina'),m('cascara'),m('nafta')];return{ok:r.every(d=>d===0),r}}

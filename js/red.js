@@ -13,10 +13,10 @@ const RED_ATRAS=.07;                                         // el invitado ve a
 const LISTAS=['zs','boxes','proj','eproj','cars','nades','mines','cascaras','cebos','trapezos','tumbas','charcos','strikes','planes','pus','cargas','caidas','clones'];
 // Lo que solo le sirve al que corre la partida. Ante la duda se manda: que sobre algo solo pesa, que falte se ve mal.
 const NO_VA=new Set(['campo','control','usa','camina','miraA','miraD','sinMando','mx','my','down','dirty','det','deCaja','destino','campoT','cd','cd2','hit','hits','hitP','pierce','kx','ky','cebo',
-  'perdido','giveUp','go','dmg','sp','ph','walk','mgT','arranque','snd','blupT','avisoT','chispaT','cruzT','oleoX','oleoY','eraInvisible','orb','radio','sentido','pego','pelota','regaloT','regalos','comen','prop','lado','sono','next','dropX','dropped','frioT','pisoT','acel','curva','vuelve','slot','lleva','carga','f','hambre','hpAntes','cx','cy','guarda','sinCuerpo']);
+  'perdido','giveUp','go','dmg','sp','ph','walk','mgT','arranque','snd','blupT','avisoT','chispaT','cruzT','oleoX','oleoY','eraInvisible','orb','radio','sentido','pego','pelota','regaloT','regalos','comen','prop','lado','sono','next','dropX','dropped','frioT','pisoT','acel','curva','vuelve','slot','lleva','carga','f','hambre','hpAntes','cx','cy','guarda','sinCuerpo','choqueT','sopladoT','sierraT','sierraAviso','cortando']);
 // Relojes que corren solos: el invitado los hace avanzar y el anfitrión los manda únicamente si se apartan de lo esperado
 const RELOJ={boxes:{t:1},pus:{t:1},charcos:{t:-1,fuego:-1},cascaras:{t:-1},trapezos:{t:-1},tumbas:{t:-1},nades:{fuse:-1,fly:-1},mines:{arm:-1},cargas:{t:1,vuela:-1,mecha:-1},caidas:{t:-1},strikes:{t:-1},planes:{t:-1},cars:{t:-1},
-  zs:{aliado:-1,hielo:-1,lento:-1,aturde:-1,burn:-1,flash:-1,giro:-1,apunta:-1},jugadores:{suit:-1,radar:-1,clari:-1,speed:-1,jet:-1,inv:-1,hurt:-1,swing:-1,lento:-1}};
+  zs:{aliado:-1,hielo:-1,lento:-1,aturde:-1,red:-1,burn:-1,flash:-1,giro:-1,apunta:-1},jugadores:{suit:-1,radar:-1,clari:-1,speed:-1,jet:-1,inv:-1,hurt:-1,swing:-1,lento:-1,enganchado:-1}};
 const avanzar=(v,ritmo,s)=>ritmo>0?v+s:v-s>1e-6?v-s:0;
 const ids=new WeakMap();let proximoId=10; // 1 a 4 son los jugadores
 const idDe=o=>{let i=ids.get(o);if(!i)ids.set(o,i=proximoId++);return i};

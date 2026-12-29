@@ -78,6 +78,14 @@ const ASSETS={
     cofre_traga:{archivos:['assets/sonidos/cofre_traga_v1.ogg'],vol:.7},
     cofre_cierra:{archivos:['assets/sonidos/cofre_cierra_v1.ogg'],vol:.6},
     necronomicon:{archivos:['assets/sonidos/necronomicon_v1.ogg'],vol:.6},
+    sopladora:{archivos:['assets/sonidos/sopladora_v1.ogg'],vol:.45}, // en bucle
+    motosierra:{archivos:['assets/sonidos/motosierra_v1.ogg'],vol:.6}, // en bucle
+    red:{archivos:['assets/sonidos/red_v1.ogg'],vol:.7},
+    hacha:{archivos:['assets/sonidos/hacha_v1.ogg'],vol:.8},
+    decapita:{archivos:['assets/sonidos/decapita_v1.ogg'],vol:.8},
+    bate:{archivos:['assets/sonidos/bate_v1.ogg'],vol:.9},
+    tazer:{archivos:['assets/sonidos/tazer_v1.ogg'],vol:.5},
+    fragmentacion:{archivos:['assets/sonidos/esquirlas_v1.ogg'],vol:.8},
     boomerang:{archivos:['assets/sonidos/cloth3.ogg','assets/sonidos/cloth4.ogg'],vol:.3,cada:.15},
     boomerang_atrapa:{archivos:['assets/sonidos/impactSoft_medium_000.ogg'],vol:.6},
     gancho:{archivos:['assets/sonidos/gancho_v2.ogg'],vol:.6},

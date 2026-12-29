@@ -25,6 +25,10 @@ function crearTexturas(sc){
   for(const m of ['normal','chaleco','superheroe'])texturaProvisoria(sc,'jugador_'+m,70,70,c=>jugadorSprite(c,m,14));
   texturaProvisoria(sc,'katana_mano',100,16,c=>{c.fillStyle='#dfe7ee';c.fillRect(14,-2,34,4);c.fillStyle='#c9a227';c.fillRect(12,-5,3,10);c.fillStyle='#2a2a2a';c.fillRect(4,-2,8,4)});
   texturaProvisoria(sc,'guitarra_mano',110,40,c=>guitarra(c,34,0,.95));
+  texturaProvisoria(sc,'hacha_mano',120,50,c=>hacha(c,32,0,.95));
+  texturaProvisoria(sc,'bate_mano',110,20,c=>bate(c,29,0,.85));
+  texturaProvisoria(sc,'motosierra_mano',120,40,c=>motosierra_(c,26,0,.95));
+  texturaProvisoria(sc,'sopladora_mano',110,40,c=>sopladora(c,24,0,.8));
   texturaProvisoria(sc,'meteorito',60,60,c=>{
     c.fillStyle='#5a4238';c.beginPath();for(let i=0;i<11;i++){const a=i/11*6.283,q=[27,23,26,22,27,24,26,22,25,27,23][i];c.lineTo(Math.cos(a)*q,Math.sin(a)*q)}c.closePath();c.fill();
     c.fillStyle='#3d2b24';circ(c,-8,-6,7);circ(c,9,8,5.5);circ(c,-4,13,4);circ(c,12,-10,3.5);c.fillStyle='#8a6a5a';circ(c,3,-15,4);circ(c,-16,4,3);
@@ -330,6 +334,9 @@ function render(sc,dt){
   for(const q of g.proj){
     if(q.k==='rayito'){rayito(q,0x5ce1e6);continue}
     if(q.k==='cohete'){cohetito(q);continue}
+    if(q.k==='esquirla'){GT.lineStyle(3,0xe6e9ee,1).lineBetween(q.x,q.y,q.x-q.vx*.014,q.y-q.vy*.014);GH.lineStyle(5,0xff9f1c,.35).lineBetween(q.x,q.y,q.x-q.vx*.03,q.y-q.vy*.03);continue}
+    if(q.k==='dardo'){cableTazer(q);continue}
+    if(q.k==='red'){const s=spr('proj',q,'it_red',12);s.setPosition(q.x,q.y).setRotation(now*7);const t=(redAbre.get(q)||0)+dt;redAbre.set(q,t);tam(s,'it_red',Math.min(1.5,.5+t*2.4));continue} // se va abriendo
     if(q.k==='bala'||q.k==='perdigon'){GT.lineStyle(q.k==='bala'?3:2,q.k==='bala'?0xffe066:0xffb347,1).lineBetween(q.x,q.y,q.x-q.vx*.018,q.y-q.vy*.018);continue}
     const s=spr('proj',q,'it_'+q.k,12);s.setPosition(q.x,q.y).setRotation(q.rot);tam(s,'it_'+q.k,(TAM_PROJ[q.k]||22)/48);
   }
@@ -346,10 +353,11 @@ function render(sc,dt){
   for(const n of g.nades){
     const h=n.fly>0?Math.sin((1-n.fly/n.T)*Math.PI)*45:0;
     GS.fillStyle(0,.25).fillEllipse(n.x+3,n.y+6,16,8);
-    const s=spr('nade',n,'it_granada',12);s.setPosition(n.x,n.y-h);tam(s,'it_granada',(18+h*.15)/48);
+    const key=n.frag?'it_fragmentacion':'it_granada',s=spr('nade',n,key,12);s.setPosition(n.x,n.y-h);tam(s,key,((n.frag?22:18)+h*.15)/48);
     if(n.enemy){GL.lineStyle(2,0xb98cff,.25+.2*Math.sin(now*12)).strokeCircle(n.x,n.y,100)}
     if(Math.floor(n.fuse*8)%2)GT.fillStyle(0xff3b3b,1).fillCircle(n.x,n.y-h-8,3);
   }
+  for(const f of g.fx)if(f.k==='aire')GF.lineStyle(3,0xffffff,Math.min(.45,f.t*1.3)).lineBetween(f.x,f.y,f.x-f.vx*.05,f.y-f.vy*.05);
   for(const f of g.fx)if(f.k==='espuma')GF.fillStyle(0xf4fbff,Math.min(.55,f.t*1.4)).fillCircle(f.x,f.y,6+Math.max(0,.6-f.t)*26);
   for(const f of g.fx)if(f.k==='fire'){const a=f.t/.38;GF.fillStyle(a>.6?0xffe066:a>.3?0xff9f1c:0xe63946,a).fillCircle(f.x,f.y,6+(1-a)*16)}
   // rayo del visor láser
@@ -370,7 +378,9 @@ function render(sc,dt){
     if(p.tk.kind==='b'){GS.fillStyle(0,.25).fillEllipse(o.x+8,o.y+18,24,10);const k=o.trampa?'it_cofre':'it_caja',s=spr('caja',o,k,16);s.setPosition(o.x,o.y-14);tam(s,k,38/48)}
   }
   for(const f of g.fx){
-    if(f.k==='slash'){GT.lineStyle(6,0xffffff,f.t/.18);arco(GT,f.x,f.y,62,f.a-1.05,f.a+1.05)}
+    if(f.k==='slash'){GT.lineStyle(6,0xffffff,f.t/.18);arco(GT,f.x,f.y,f.r||62,f.a-1.05,f.a+1.05)}
+    else if(f.k==='red')malla(f.x,f.y,f.r*(1-f.t/.3*.6),Math.min(1,f.t*6));
+    else if(f.k==='cabeza')cabeza(f);
     else if(f.k==='fogonazo'){const c=Math.cos(f.a),s=Math.sin(f.a);GH.fillStyle(0xffe066,.9).fillCircle(f.x,f.y,9+Math.random()*5);GT.fillStyle(0xffffff,1).fillTriangle(f.x+c*16,f.y+s*16,f.x-s*6,f.y+c*6,f.x+s*6,f.y-c*6)}
     else if(f.k==='punch')GT.fillStyle(0xffe066,f.t/.15).fillCircle(f.x+Math.cos(f.a)*30,f.y+Math.sin(f.a)*30,10);
     else if(f.k==='pum'){const s=1+(.4-f.t)*2,a=Math.min(1,f.t*4);GT.fillStyle(0xffd23f,a).fillCircle(f.x,f.y,26*s);texto(f.x,f.y,'¡PUM!',{size:Math.round(18*s),color:'#e63946',alpha:a,depth:21})}
@@ -400,8 +410,8 @@ function render(sc,dt){
   dibujarClima(sc,vw,vh,now);
   // mira y alcances
   if(g.state==='play')for(const j of aca)con(j,p=>{
-    const it=g.bar[g.sel],reach=it==='gancho'?AJUSTES.ganchoAlcance:it==='cebo'||it==='bidon'||it==='trapezoedro'?420:it==='piedra'?480:it==='doble'?AJUSTES.dobleAlcance:it==='granada'?450:0;
-    if(reach){const d=Math.min(reach,Math.hypot(g.mx-p.x,g.my-p.y));GM.lineStyle(2,it==='doble'?0x5ce1e6:it==='granada'?0xa7d66b:0xd6b8ff,1);dash(GM,p.x,p.y,p.x+Math.cos(p.ang)*d,p.y+Math.sin(p.ang)*d,6,8)}
+    const it=g.bar[g.sel],reach=it==='gancho'?AJUSTES.ganchoAlcance:it==='cebo'||it==='bidon'||it==='trapezoedro'?420:it==='piedra'?480:it==='doble'?AJUSTES.dobleAlcance:it==='granada'||it==='fragmentacion'?450:it==='red'?420:it==='tazer'?AJUSTES.tazerAlcance:0;
+    if(reach){const d=Math.min(reach,Math.hypot(g.mx-p.x,g.my-p.y));GM.lineStyle(2,it==='doble'?0x5ce1e6:it==='granada'||it==='fragmentacion'?0xa7d66b:0xd6b8ff,1);dash(GM,p.x,p.y,p.x+Math.cos(p.ang)*d,p.y+Math.sin(p.ang)*d,6,8)}
     if(it==='telequinesis'&&!g.tk)GM.lineStyle(2,0xb98cff,.27).strokeCircle(p.x,p.y,AJUSTES.telequinesisAlcance);
     if(it==='ataque')GM.lineStyle(2,0xff3b3b,.5).strokeCircle(g.mx,g.my,70);
     GM.lineStyle(2,varios?hex(COLOR_J[p.n]):0xffffff,1).strokeCircle(g.mx,g.my,9);
@@ -454,15 +464,21 @@ function dibujarJugador(now){
   const key='jugador_'+(suit?'superheroe':p.armor>0&&p.armorTipo==='chaleco'?'chaleco':'normal');
   const s=spr('jugador',p,key,11);s.setPosition(p.x,p.y).setRotation(p.ang).setVisible(!oculto).setAlpha(alfa);tam(s,key,T);
   tinte(s,p.hurt>0?0xff7070:conEfecto('oleo')?0xc9a27a:null);
-  if(it==='katana'){const k=spr('katana',p,'katana_mano',10.9);k.setPosition(p.x,p.y).setRotation(p.ang+(p.swing>0?(p.swing/.2-.5)*2.2:.5)).setVisible(!oculto).setAlpha(alfa);tam(k,'katana_mano',T)}
+  if(EN_MANO[it])enMano(p,it,T).setVisible(!oculto).setAlpha(alfa);
   if(it==='laserrojo'&&!oculto)visor(p.x,p.y,p.ang,p.r,!!g.beam);
-  if(it==='guitarra'){const k=spr('guitarra',p,'guitarra_mano',10.9);k.setPosition(p.x,p.y).setRotation(p.ang+(p.swing>0?(p.swing/.2-.5)*2.4:.6)).setVisible(!oculto).setAlpha(alfa);tam(k,'guitarra_mano',T)}
   if(p.lento>0&&!oculto)GH.fillStyle(0xbfefff,.35).fillCircle(p.x,p.y,p.r*1.5);
-  if(it&&!['katana','laserrojo','guitarra','shuriken'].includes(it)){const m=spr('mano',p,'it_'+it,11.1);m.setPosition(p.x+Math.cos(p.ang+.9)*16*T,p.y+Math.sin(p.ang+.9)*16*T).setVisible(!oculto).setAlpha(alfa);tam(m,'it_'+it,18/48*T)}
+  if(it&&!EN_MANO[it]&&it!=='laserrojo'&&it!=='shuriken'){const m=spr('mano',p,'it_'+it,11.1);m.setPosition(p.x+Math.cos(p.ang+.9)*16*T,p.y+Math.sin(p.ang+.9)*16*T).setVisible(!oculto).setAlpha(alfa);tam(m,'it_'+it,18/48*T)}
+}
+
+// Las que se ven enteras en la mano: [textura, cuánto giran al pegar, ángulo en reposo, cuánto dura el golpe]
+const EN_MANO={katana:['katana_mano',2.2,.5,.2],guitarra:['guitarra_mano',2.4,.6,.2],hacha:['hacha_mano',2.7,.6,.3],bate:['bate_mano',2.5,.6,.2],motosierra:['motosierra_mano',0,.12,.2],sopladora:['sopladora_mano',0,.12,.2]};
+function enMano(o,it,T=1){
+  const [key,giro,quieta,dura]=EN_MANO[it],s=spr('enMano',o,key,10.9),tiembla=CHORROS[it]&&g.chorro?.k===it?R(-.05,.05):0;
+  s.setPosition(o.x,o.y).setRotation(o.ang+(giro&&o.swing>0?(o.swing/dura-.5)*giro:quieta)+tiembla);return tam(s,key,T);
 }
 
 /* ---------- armas especiales ---------- */
-const TAM_PROJ={katana:34,guitarra:42,boomerang:34,shuriken:32,bidon:30,matafuegos:32,cebo:28,trapezoedro:32,balon:30}; // tamaño al volar (los demás, 22)
+const TAM_PROJ={hacha:46,bate:40,red:40,katana:34,guitarra:42,boomerang:34,shuriken:32,bidon:30,matafuegos:32,cebo:28,trapezoedro:32,balon:30}; // tamaño al volar (los demás, 22)
 // Trapezoedro: la caja; al abrirse, un vacío oscuro con el ojo de tres lóbulos y los tentáculos (el círculo marca hasta dónde llegan)
 function dibujarTrapezo(t,now){
   const {gSombra:GS,gLow:GL,gHalo:GH,gTop:GT}=escena,S=AJUSTES.trapezoSegundos,col=t.enemy?0xb98cff:0xe0304a,abre=abierto(t);
@@ -509,8 +525,31 @@ function dibujarFrio(z,lift,now){
   }else if(z.frio>0){for(let i=0;i<4;i++){const a=i*1.57+now;GT.fillStyle(0xe8fbff,z.frio).fillCircle(z.x+Math.cos(a)*z.r,z.y+Math.sin(a)*z.r-lift,2.5)}}
   if(z.lento>0){GT.fillStyle(0xf4fbff,.6);for(let i=0;i<4;i++)GT.fillCircle(z.x+Math.cos(i*1.7+1)*z.r*.6,z.y+Math.sin(i*1.7+1)*z.r*.6-lift,z.r*.28)}
   if(z.aturde>0)for(let i=0;i<3;i++){const a=now*7+i*2.1;GT.fillStyle(0xffe066,1).fillCircle(z.x+Math.cos(a)*z.r*.8,z.y-z.r-6+Math.sin(a)*4,3)}
+  if(z.red>0){const t=z.red<1.2?Math.sin(now*55)*2:0;malla(z.x+t,z.y-lift,z.r*1.35)} // forcejea antes de soltarse
   if(z.helada>0&&z.rayoFrio&&z.rayoFrio.f>=frame-2)rayoHielo(z.rayoFrio);
   if(z.gancho>0)soga(z.x,z.y,p.x,p.y);
+}
+const redAbre=new WeakMap(); // cuánto hace que vuela cada red (es solo del dibujo: no va en el proyectil, que viaja por la red)
+// Red abierta: hilos cruzados adentro de un círculo. Con r chico lleva menos hilos, para que se vea el zombie
+function malla(x,y,r,a=1){
+  const G=escena.gTop,k=Math.SQRT1_2;
+  const n=r>50?2:1,paso=r*(n>1?.36:.5);
+  for(const [w,col] of n>1?[[3.5,0x4a3d26],[1.8,0xe8dcc0]]:[[1.8,0xf2e8d0]]){
+    G.lineStyle(w,col,a).strokeCircle(x,y,r);
+    for(let i=-n;i<=n;i++){const d=i*paso,l=Math.sqrt(r*r-d*d);for(const s of [-1,1])G.lineBetween(x+(d-l)*k,y+s*(d+l)*k,x+(d+l)*k,y+s*(d-l)*k)}
+  }
+}
+// El dardo del tazer y su cable hasta el que lo tiró
+function cableTazer(q){
+  const {gTop:GT,gHalo:GH}=escena,p=q.dueno;
+  if(p)GT.lineStyle(1.5,0xcfd6dd,.9).lineBetween(p.x+Math.cos(p.ang)*20,p.y+Math.sin(p.ang)*20,q.x,q.y);
+  GT.fillStyle(0xffe066,1).fillCircle(q.x,q.y,3);GH.fillStyle(0x8fd8ff,.6).fillCircle(q.x,q.y,8);
+}
+// La cabeza de un decapitado: vuela en arco girando
+function cabeza(f){
+  const {gTop:GT,gSombra:GS}=escena,u=1-f.t/f.T,h=Math.sin(u*Math.PI)*40,a=u*14,y=f.y-h,al=Math.min(1,f.t*5);
+  GS.fillStyle(0,.25*al).fillEllipse(f.x+3,f.y+5,f.r*2,f.r*1.2);GT.fillStyle(0x3f6b23,al).fillCircle(f.x-Math.cos(a)*f.r*.7,y-Math.sin(a)*f.r*.7,f.r*.6);GT.fillStyle(hex(f.c),al).fillCircle(f.x,y,f.r);
+  GT.fillStyle(0xff3b3b,al);for(const s of [-.5,.5])GT.fillCircle(f.x+Math.cos(a+s)*f.r*.6,y+Math.sin(a+s)*f.r*.6,Math.max(1.5,f.r*.2));
 }
 function rayoHielo(b){
   const {gRayo:GR,gTop:GT}=escena,dx=b.x1-b.x0,dy=b.y1-b.y0,l=Math.hypot(dx,dy)||1,ux=dx/l,uy=dy/l;
@@ -574,13 +613,11 @@ function dibujarBestia(z,s,now,p){
 /* ---------- clon, clima y píldora (poderes.js) ---------- */
 function dibujarClon(c,now){
   const {gSombra:GS,gLow:GL,gTop:GT}=escena,it=c.bar[c.sel],suit=c.suit>0,titila=c.t<4&&Math.floor(now*8)%2;
-  const mano=(tag,key,rot,k=1)=>{const s=spr(tag,c,key,10.9);s.setPosition(c.x,c.y).setRotation(rot);tam(s,key,k)};
   GS.fillStyle(0,.25).fillEllipse(c.x+4,c.y+5,c.r*2,c.r*1.7);
   GL.lineStyle(3,0x3ddc84,.6+Math.sin(now*5)*.2).strokeCircle(c.x,c.y,c.r+7); // aro verde: es tu clon
   const key=suit?'jugador_superheroe':'jugador_normal',s=spr('clon',c,key,10.95);
   s.setPosition(c.x,c.y).setRotation(c.ang).setAlpha(titila?.4:1);tam(s,key);tinte(s,c.hurt>0?0xff7070:0x9dffc4);
-  if(it==='katana')mano('clonK','katana_mano',c.ang+(c.swing>0?(c.swing/.2-.5)*2.2:.5));
-  else if(it==='guitarra')mano('clonG','guitarra_mano',c.ang+(c.swing>0?(c.swing/.2-.5)*2.4:.6));
+  if(EN_MANO[it])enMano(c,it);
   else if(it==='laserrojo')visor(c.x,c.y,c.ang,c.r,!!c.beam);
   else if(it){const m=spr('clonM',c,'it_'+it,11.1);m.setPosition(c.x+Math.cos(c.ang+.9)*16,c.y+Math.sin(c.ang+.9)*16);tam(m,'it_'+it,18/48)}
   if(c.beam)rayoOjos(c.beam,14);

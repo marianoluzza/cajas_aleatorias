@@ -43,7 +43,7 @@ function updateCebos(dt){
   }
 }
 // Interrumpe lo que esté haciendo un zombie (rayo, llamarada, salto, agarre...)
-function cortarAtaque(z){z.rayo=null;z.tk=0;z.llama=0;z.leap=0;z.hipno=0;z.huye=0;z.gancho=0;z.helada=0;z.soplo=0;z.tira=0;if(z.presa)soltarPresa(z);if(z.t==='cuervo'&&z.estado){z.estado='vuela';z.cd=2}z.arranque=0}
+function cortarAtaque(z){z.rayo=null;z.tk=0;z.llama=0;z.leap=0;z.hipno=0;z.huye=0;z.gancho=0;z.helada=0;z.soplo=0;z.sopla=0;z.tira=0;if(z.presa)soltarPresa(z);if(z.t==='cuervo'&&z.estado){z.estado='vuela';z.cd=2}z.arranque=0}
 
 /* ---------- bidón de combustible: charcos que se prenden fuego ---------- */
 function derramar(x,y,r,crece=0){
@@ -112,7 +112,8 @@ function enfriar(z,n){
 }
 // Cuánto de su velocidad le queda por el frío y la espuma
 function lentitud(z){return Math.max(z.boss?.5:.2,(1-.65*(z.frio||0))*(z.lento>0?.45:1))}
-// Descuenta frío, hielo, espuma y mareo. Devuelve true si el zombie no puede hacer nada (congelado o mareado por el gancho)
+const inmovil=z=>z.hielo>0||z.aturde>0||z.red>0; // congelado, mareado o atrapado en una red: no camina ni pega
+// Descuenta frío, hielo, espuma, mareo y red. Devuelve true si el zombie no puede hacer nada
 function updateFrio(z,dt){
   if(z.lento>0)z.lento-=dt;
   if(z.hielo>0){
@@ -120,7 +121,8 @@ function updateFrio(z,dt){
     if(z.hielo<=0){z.hielo=0;z.frio=.5;z.frioT=.3}
   }else if(z.frio>0){z.frioT-=dt;if(z.burn>0)z.frio=0;else if(z.frioT<=0)z.frio=Math.max(0,z.frio-dt*.6)}
   if(z.aturde>0)z.aturde-=dt;
-  if(!(z.hielo>0||z.aturde>0))return false;
+  if(z.red>0){z.red-=dt;if(z.red<=0)g.fx.push({k:'txt',x:z.x,y:z.y-z.r-14,t:.8,s:'¡se soltó!',c:'#e8dcc0'})}
+  if(!inmovil(z))return false;
   z.x+=z.kx*dt;z.y+=z.ky*dt;const f=Math.pow(z.hielo>0?.15:.02,dt);z.kx*=f;z.ky*=f;z.fly=Math.max(0,z.fly-dt); // el cubito patina si lo empujás
   return true;
 }
@@ -384,10 +386,11 @@ function usarEspecial(it){
   if(it==='guitarra'){guitarrazo();return true}
   if(it==='gancho'){tirarGancho();return true}
   if(it==='shuriken'){g.p.cd=.22;lanzarShuriken();return true}
+  if(HERRAMIENTAS[it]){HERRAMIENTAS[it]();return true} // herramientas.js
   return false;
 }
 function lanzarEspecial(it){
-  if(it==='boomerang'||it==='gancho'||it==='necronomicon'){usarEspecial(it);return true}
+  if(it==='boomerang'||it==='gancho'||it==='necronomicon'||it==='red'||it==='fragmentacion'){usarEspecial(it);return true}
   if(it==='cebo'){tirarObjeto('cebo',620,40,420);consume();return true}
   if(it==='trapezoedro'){tirarObjeto(it,620,40,420,g.p.esClon?{manso:true}:{});consume();return true}
   if(it==='bidon'){tirarObjeto('bidon',620,40,420,{carga:g.uses[g.sel]/ITEMS.bidon.usos});consume();return true}
@@ -399,6 +402,7 @@ function lanzarEspecial(it){
 function moverEspecial(q,wall,sx,sy,dt){
   if(q.k==='boomerang'&&q.fase){moverBoomerang(q,wall,sx,sy,dt);return true}
   if(q.k==='shuriken'){moverShuriken(q,wall,sx,sy,dt);return true}
+  if(q.k==='red'||q.k==='dardo'){moverHerramienta(q,wall,sx,sy);return true}
   if(!['cebo','bidon','matafuegos','trapezoedro'].includes(q.k))return false;
   const z=q.k==='cebo'||q.k==='trapezoedro'?null:blancos({x:q.x,y:q.y,r:12,agarrados:true})[0];
   if(!wall&&!z&&q.go<q.max)return true;

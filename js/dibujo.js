@@ -189,6 +189,28 @@ function icon(c,t,s){
     c.fillStyle='#2a2c30';c.fillRect(-4,-16,8,7);c.fillRect(-4,-20,17,4);c.fillStyle='#c9a227';circ(c,0,-13,2.5);
     c.strokeStyle='#2a2c30';c.lineWidth=3.5;c.beginPath();c.moveTo(-4,-14);c.quadraticCurveTo(-18,-14,-16,4);c.stroke();c.fillStyle='#2a2c30';c.beginPath();c.moveTo(-18,3);c.lineTo(-13,3);c.lineTo(-11,13);c.lineTo(-20,13);c.fill();
   }
+  else if(t==='sopladora'){c.rotate(-.5);sopladora(c,-2,0,.86)}
+  else if(t==='hacha'){c.rotate(-Math.PI/4);hacha(c,-2,0,.86)}
+  else if(t==='bate'){c.rotate(-Math.PI/4);bate(c,0,0,.95)}
+  else if(t==='motosierra'){c.rotate(-.5);motosierra_(c,-2,0,.84)}
+  else if(t==='red'){ // red redonda con plomadas en el borde
+    c.fillStyle='#e8dcc022';circ(c,0,0,19);c.save();c.beginPath();c.arc(0,0,19,0,7);c.clip();
+    for(const [w,col] of [[4,'#6b5a3a'],[2,'#e8dcc0']]){c.strokeStyle=col;c.lineWidth=w;c.beginPath();for(let i=-3;i<=3;i++){c.moveTo(i*9-20,-20);c.lineTo(i*9+20,20);c.moveTo(i*9+20,-20);c.lineTo(i*9-20,20)}c.stroke()}
+    c.restore();c.strokeStyle='#c9a77a';c.lineWidth=3;c.beginPath();c.arc(0,0,19,0,7);c.stroke();
+    c.fillStyle='#5b626b';for(let i=0;i<8;i++){const a=i*Math.PI/4;circ(c,Math.cos(a)*19,Math.sin(a)*19,3.4)}
+  }
+  else if(t==='tazer'){ // amarilla y negra, con los dos dardos y la chispa
+    c.rotate(-.4);c.fillStyle='#22252a';c.save();c.translate(-12,1);c.rotate(.25);c.fillRect(0,0,11,18);c.restore();
+    c.fillStyle='#f2c21c';rr(c,-18,-10,26,13,3);c.fill();c.fillStyle='#22252a';c.fillRect(-14,-6,14,3);rr(c,6,-11,9,15,2);c.fill();
+    c.fillStyle='#c9ced3';c.fillRect(15,-9,5,2);c.fillRect(15,0,5,2);
+    c.strokeStyle='#5ca8ff';c.lineWidth=2.5;c.beginPath();c.moveTo(20,-9);c.lineTo(24,-6);c.lineTo(18,-4);c.lineTo(23,1);c.stroke();
+  }
+  else if(t==='fragmentacion'){ // piña gris con banda roja y esquirlas alrededor
+    c.fillStyle='#d9dde6';for(let i=0;i<7;i++){const a=i*.9+.35;c.save();c.rotate(a);c.beginPath();c.moveTo(18,-2.5);c.lineTo(24,0);c.lineTo(18,2.5);c.fill();c.restore()}
+    c.fillStyle='#3f464d';c.beginPath();c.ellipse(0,3,12,14,0,0,7);c.fill();c.save();c.beginPath();c.ellipse(0,3,12,14,0,0,7);c.clip();
+    c.fillStyle='#6a747e';for(let y=-10;y<18;y+=7)for(let x=-12;x<12;x+=7){rr(c,x+1,y+1,5,5,1);c.fill()}c.fillStyle='#e63946';c.fillRect(-12,1,24,4);c.restore();
+    c.fillStyle='#8a8d8f';c.fillRect(-5,-17,10,7);c.fillRect(4,-16,10,4);c.strokeStyle='#c9a227';c.lineWidth=2;c.beginPath();c.arc(-8,-15,4.5,0,7);c.stroke();
+  }
   else if(t==='caja'){c.fillStyle='#d9a35b';rr(c,-18,-18,36,36,4);c.fill();c.fillStyle='#b9833f';c.fillRect(-18,-4,36,8);c.fillStyle='#1b1d22';c.font='800 22px Rubik,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('?',0,1)}
   c.restore();
 }
@@ -211,6 +233,39 @@ function guitarra(c,x,y,s=1){
   c.fillStyle='#1b1d22';c.fillRect(8,-4,3,8);c.fillRect(14,-4,3,8);c.fillStyle='#c9ced3';c.fillRect(20,-4,2.5,8);
   c.strokeStyle='#f2efe8';c.lineWidth=.7;c.beginPath();for(const l of [-1.5,0,1.5]){c.moveTo(-30,l);c.lineTo(21,l)}c.stroke();
   c.fillStyle='#ffd23f';circ(c,23,7,1.7);
+  c.restore();
+}
+// Estas cuatro también van acostadas: el mango a la izquierda y la punta a la derecha
+function hacha(c,x,y,s=1){
+  c.save();c.translate(x,y);c.scale(s,s);
+  c.fillStyle='#5b3a1e';rr(c,-28,-2.5,52,5,2);c.fill();c.fillStyle='#8a5a2e';c.fillRect(-26,-1.8,48,1.6);c.fillStyle='#2a2118';for(const k of [-24,-19,-14])c.fillRect(k,-2.8,2.5,5.6);
+  for(const k of [-1,1]){ // un filo para cada lado
+    const hoja=()=>{c.beginPath();c.moveTo(10,3*k);c.quadraticCurveTo(9,10*k,1,15*k);c.quadraticCurveTo(14,23*k,28,15*k);c.quadraticCurveTo(20,10*k,19,3*k);c.closePath()};
+    c.fillStyle='#8f99a5';hoja();c.fill();c.strokeStyle='#eef3f8';c.lineWidth=2.2;c.beginPath();c.moveTo(1,15*k);c.quadraticCurveTo(14,23*k,28,15*k);c.stroke();
+  }
+  c.fillStyle='#4a5159';rr(c,8,-4.5,13,9,2);c.fill();c.fillStyle='#c9a227';circ(c,14.5,0,2.2);c.fillStyle='#c9d1da';c.beginPath();c.moveTo(23,-3);c.lineTo(31,0);c.lineTo(23,3);c.fill();
+  c.restore();
+}
+function bate(c,x,y,s=1){
+  c.save();c.translate(x,y);c.scale(s,s);
+  for(const [q,col] of [[0,'#8a5a2e'],[1.2,'#d9a35b']]){c.fillStyle=col;c.beginPath();c.moveTo(-24,-2.6+q);c.quadraticCurveTo(-2,-3+q,8,-6+q);c.lineTo(20,-6.5+q);c.arc(20,0,6.5-q,-Math.PI/2,Math.PI/2);c.lineTo(8,6-q);c.quadraticCurveTo(-2,3-q,-24,2.6-q);c.closePath();c.fill()}
+  c.fillStyle='#22252a';c.fillRect(-23,-2.8,13,5.6);c.fillStyle='#8a5a2e';rr(c,-27,-4,4,8,1.5);c.fill();c.fillStyle='#e63946';c.fillRect(8,-5,2,10);c.fillStyle='#fff3';c.fillRect(6,-4,17,2.5);
+  c.restore();
+}
+function motosierra_(c,x,y,s=1){
+  c.save();c.translate(x,y);c.scale(s,s);
+  c.fillStyle='#3a3f46';for(let i=0;i<8;i++)for(const k of [-1,1]){c.beginPath();c.moveTo(i*3.6,4*k);c.lineTo(i*3.6+3,4*k);c.lineTo(i*3.6+2.4,7*k);c.fill()} // dientes
+  c.fillStyle='#5b626b';rr(c,-6,-4.8,37,9.6,4.8);c.fill();c.fillStyle='#d3dae2';rr(c,-6,-2.8,34,5.6,2.8);c.fill();
+  c.strokeStyle='#22252a';c.lineWidth=3.5;c.beginPath();c.moveTo(-8,-9);c.quadraticCurveTo(-13,-17,-20,-9);c.stroke();
+  c.fillStyle='#b3470c';rr(c,-27,-10,24,20,4);c.fill();c.fillStyle='#ff7a1a';rr(c,-26,-9,21,16,3);c.fill();c.fillStyle='#22252a';circ(c,-15,0,5);c.fillStyle='#8a9099';circ(c,-15,0,2.4);c.fillStyle='#22252a';c.fillRect(-32,-4,7,8);
+  c.restore();
+}
+function sopladora(c,x,y,s=1){
+  c.save();c.translate(x,y);c.scale(s,s);
+  c.fillStyle='#22252a';c.beginPath();c.moveTo(-6,-5);c.lineTo(22,-4);c.lineTo(31,-7);c.lineTo(31,7);c.lineTo(22,4);c.lineTo(-6,5);c.fill();c.fillStyle='#4a5159';c.fillRect(-4,-3,26,2.5);
+  c.strokeStyle='#22252a';c.lineWidth=3.5;c.beginPath();c.moveTo(-8,-9);c.quadraticCurveTo(-14,-18,-21,-9);c.stroke();
+  c.fillStyle='#1f7a3a';rr(c,-27,-10,24,20,8);c.fill();c.fillStyle='#35b35a';rr(c,-25,-9,20,16,7);c.fill();
+  c.strokeStyle='#14532a';c.lineWidth=1.8;c.beginPath();for(let i=0;i<4;i++){const a=i*Math.PI/4;c.moveTo(-15-Math.cos(a)*5.5,-1-Math.sin(a)*5.5);c.lineTo(-15+Math.cos(a)*5.5,-1+Math.sin(a)*5.5)}c.stroke();
   c.restore();
 }
 // Trineo de Papá Noel visto desde arriba, mirando a la derecha: dos renos adelante, Papá Noel y la bolsa de regalos
