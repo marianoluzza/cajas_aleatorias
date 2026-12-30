@@ -79,6 +79,8 @@ Todo el detalle está en la pantalla de **Ayuda** del juego (tecla `H`), que se 
 
 Para probar algo sin jugar toda la partida: en el menú (o en la pausa) está el botoncito **prueba**, abajo a la derecha. Ahí elegís mapa, jefe, armas, zombies, etc. y apretás **Probar**. Mientras está activo, el botón dice *prueba ●*; **Sacar modo prueba** vuelve al juego normal.
 
+Es solo para jugar en tu PC (`Jugar.bat`): en la versión publicada el botón no está y los parámetros no hacen nada.
+
 El panel en realidad arma parámetros en la dirección del juego, que también se pueden escribir a mano. Sin parámetros el juego es el normal.
 
 | Parámetro | Qué hace | Ejemplo |

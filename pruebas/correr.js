@@ -91,7 +91,7 @@ const ip=Object.values(os.networkInterfaces()).flat().find(d=>d.family==='IPv4'&
 const APARTE=[['servidor',()=>probarServidor(PUERTO+2)],['dos_chrome',async()=>{
   const red=spawn(process.execPath,['servidor.js','--red'],{cwd:path.join(__dirname,'..'),env:{...process.env,PORT:PUERTO+1,NO_ABRIR:'1'},stdio:'ignore'});
   try{return await dosChrome({abrir,anfitrion:`http://localhost:${PUERTO+1}/`,invitado:`http://${ip}:${PUERTO+1}/`})}finally{red.kill()}
-}],['nube',()=>probarNube(PUERTO+4,url=>dosChrome({abrir,anfitrion:url,invitado:url}))],['publicado',()=>dosChrome({abrir,anfitrion:PUBLICADO,invitado:PUBLICADO})]].filter(([k])=>SOLO?k===SOLO:!['nube','publicado'].includes(k));
+}],['nube',()=>probarNube(PUERTO+4,url=>dosChrome({abrir,anfitrion:url,invitado:url}),abrir)],['publicado',()=>dosChrome({abrir,anfitrion:PUBLICADO,invitado:PUBLICADO})]].filter(([k])=>SOLO?k===SOLO:!['nube','publicado'].includes(k));
 Promise.all([...GRUPOS.map(grupo),...APARTE.map(a=>aparte(...a))]).then(rs=>{
   const bien=rs.reduce((n,r)=>n+r.bien,0),mal=rs.reduce((n,r)=>n+r.mal,0);
   console.log(`${bien} bien, ${mal} mal (semilla ${SEMILLA}, ${Math.round(performance.now()/1000)} s)`);

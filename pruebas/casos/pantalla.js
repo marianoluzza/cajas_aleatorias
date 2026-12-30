@@ -57,6 +57,7 @@ var CASOS={
     ayudaTab='powerups';renderHelp();if(document.querySelector('.cards h3')||document.querySelectorAll('.card').length!==Object.keys(POWERUPS).length)mal.push('cambiaron los powerups');
     ayudaTab='armas';ayudaAbierta=false;$('ov').hidden=true;return{ok:!mal.length,mal};
   },
+  prueba_en_esta_pc(){showMenu();return{ok:!!DEBUG&&DEBUG.sinzombies&&!!$('dbgBtn')}}, // publicado no está: sin_modo_prueba, en pruebas/nube.js
   pausa_dice_quien(){const [a,b]=dos();const m=mando();g.paused=false;tocar(m,MANDO.START);return{ok:g.paused&&$('ovc').textContent.includes('Pausó el jugador 2')}}
 };
 function escenaDeDos(ax,ay,bx,by){

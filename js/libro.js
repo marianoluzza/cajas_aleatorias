@@ -9,10 +9,10 @@ async function pedirLibro(ruta,cuerpo){
 }
 
 /* ---------- partidas ---------- */
-// La anota el que la corre: en red, el anfitrión. En modo prueba no cuenta. No va nada que diga quién juega: para saber si alguien es
+// La anota el que la corre: en red, el anfitrión. No va nada que diga quién juega: para saber si alguien es
 // nuevo o vuelve, el navegador lleva la cuenta de sus partidas y manda solo ese número.
 let enCurso=null;
-function empezoPartida(){enCurso=enNube()&&!DEBUG?{g,mapa:mapaId,jugadores:g.jugadores.length,enRed:!!red.rol}:null}
+function empezoPartida(){enCurso=enNube()?{g,mapa:mapaId,jugadores:g.jugadores.length,enRed:!!red.rol}:null}
 function contarVez(){
   try{
     const f=new Date(),hoy=[f.getFullYear(),f.getMonth()+1,f.getDate()].join('-'),[dia,n]=(localStorage.getItem('cajas_hoy')||'').split(' ');

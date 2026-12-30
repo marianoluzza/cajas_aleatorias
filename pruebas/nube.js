@@ -37,12 +37,15 @@ const CASOS={
   async libro_rechaza_lo_que_no_va({pedir}){const P={mapa:'barrio',jugadores:1,enRed:false,fin:'muerte',oleada:3,puntos:100,segundos:60,vez:1,vezHoy:1},r=[];for(const o of [{mapa:"x' OR 1"},{puntos:-1},{puntos:'9'},{jugadores:5},{fin:'gol'},{oleada:1.5}])r.push((await pedir('/libro/partidas','POST',{...P,...o})).estado);for(const c of ['{roto','null','[]'])r.push((await pedir('/libro/partidas','POST',c)).estado);r.push((await pedir('/libro/puntajes?mapa=barrio&jugadores=9')).estado,(await pedir('/libro/sugerencias')).estado,(await pedir('/libro/nada')).estado);return{ok:r.join()==='400,400,400,400,400,400,400,400,400,400,404,404',r}},
   async sugerencias_y_su_tope({pedir,leer}){const r=[];for(const texto of ['  Más\u001b[31m perros\n¡ya!  ','   ','y'.repeat(3000),"'); DROP TABLE sugerencias;--"])r.push((await pedir('/libro/sugerencias','POST',{texto,mapa:'bosque',oleada:4})).estado);for(let i=0;i<12;i++)r.push((await pedir('/libro/sugerencias','POST',{texto:'z'})).estado);
     const f=leer('SELECT * FROM sugerencias ORDER BY id');return{ok:r.slice(0,4).join()==='200,400,200,200'&&r.at(-1)===429&&f[0].texto==='Más[31m perros\n¡ya!'&&f[0].mapa==='bosque'&&f[0].oleada===4&&f[1].texto.length===1000&&f[2].texto.startsWith("');"),r,f:f.length}},
+  // Los tres que siguen van solos, al final. Este, porque abre otro Chrome y con los dos de la partida es mucho junto
+  // El modo prueba (js/debug.js) es para esta PC: publicado no está el botón, y los parámetros en la dirección no hacen nada
+  async sin_modo_prueba({abrir,url}){const h=await abrir(url+'/?mapa=fabrica&oleada=12&armas=minigun&dios&infinito',"typeof g!=='undefined'&&!!g&&(g.state==='play'||!!$('jugadores'))");const r=await h.ev("(()=>{const boton=!!$('dbgBtn'),menu=!!$('jugadores');start('barrio');const hp=g.p.hp;g.p.inv=0;damagePlayer(10);return{boton,menu,oleada:g.wave,arma:g.bar.includes('minigun'),lastima:g.p.hp<hp}})()");return{ok:!r.boton&&r.menu&&r.oleada<2&&!r.arma&&r.lastima,r}},
   // El tope vuelve a cero cuando cambia el minuto del reloj: si falta poco, espera al que viene, así no cuenta dos minutos juntos
   async tope_para_probar_codigos({pedir}){const falta=60000-Date.now()%60000;if(falta<15000)await dormir(falta+500);let n=0;for(let i=0;i<60;i++)if((await pedir('/sala/QQQ'+'ABCDEFGHJK'[i%10])).estado!==429)n++;return{ok:n<=20,n}},
   // Último: deja a esta dirección sin poder abrir más por un minuto
   async tope_por_direccion({pedir}){let n=0,r;for(let i=0;i<30;i++){r=await pedir('/sala','POST');if(r.estado===200)n++}return{ok:n>=3&&n<=20&&r.estado===429&&!!r.json.error,n,r}}
 };
-module.exports=async function probarNube(puerto,partida){
+module.exports=async function probarNube(puerto,partida,abrir){
   if(!fs.existsSync(WRANGLER))return[['wrangler',{ok:false,error:'Falta wrangler: corré npm install en la carpeta nube'}]];
   armar();
   const datos=fs.mkdtempSync(path.join(os.tmpdir(),'cajas-nube-')),base=(...a)=>execFileSync(process.execPath,[WRANGLER,'d1',...a,'--local','-c','salas/wrangler.jsonc','--persist-to',datos],{cwd:NUBE,encoding:'utf8',env:{...process.env,CI:'1'},stdio:['ignore','pipe','pipe']}),leer=q=>JSON.parse(base('execute','cajas-aleatorias','--json','--command',q))[0].results,url='http://localhost:'+puerto,rs=[];let dice='';
@@ -53,7 +56,7 @@ module.exports=async function probarNube(puerto,partida){
   try{
     let anda=false;for(let i=0;i<100&&!anda;i++){await dormir(200);anda=await pedir('/').then(r=>r.estado===200,()=>false)}
     if(!anda)throw Error('wrangler no arrancó: '+dice.slice(-600));
-    const caso=async k=>{let r;try{r=await CASOS[k]({pedir,leer})}catch(e){r={ok:false,error:e.message}}rs.push([k,r])},L=Object.keys(CASOS),ultimos=L.splice(-2);
+    const caso=async k=>{let r;try{r=await CASOS[k]({pedir,leer,abrir,url})}catch(e){r={ok:false,error:e.message}}rs.push([k,r])},L=Object.keys(CASOS),ultimos=L.splice(-3);
     const [,p]=await Promise.all([Promise.all(L.map(caso)),partida(url+'/')]);rs.push(...p.map(([k,r])=>['partida_'+k,r]));
     for(const k of ultimos)await caso(k);
     const errores=dice.split('\n').filter(l=>/error|exception/i.test(l)&&!l.includes('wrangler:info]'));if(errores.length)rs.push(['errores_de_wrangler',{ok:false,errores}]);

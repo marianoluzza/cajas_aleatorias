@@ -1,4 +1,5 @@
 // Modo prueba: parámetros en la URL para probar jefes, armas y cosas así sin jugar toda la partida.
+// Solo en esta PC: en la versión publicada no hay botón y los parámetros no hacen nada, así nadie hace trampa con un link.
 // Sin parámetros no hace nada. Ejemplos (con el juego abierto en http://localhost:8080/):
 //   ?jefe=helicoptero                      arranca directo con ese jefe
 //   ?mapa=trinchera&jefe=reina&dios        en La Trinchera, con la Reina, sin que te lastimen
@@ -11,6 +12,7 @@
 //   ?jugadores=2                           dos en esta PC: teclado y el primer joystick (sin joystick, el segundo se queda quieto)
 // La lista de nombres (jefes, armas, zombies, powerups, mapas) sale en la consola del navegador (F12).
 const DEBUG=(()=>{
+  if(enNube())return null;
   const q=new URLSearchParams(location.search),CLAVES=['mapa','jugadores','jefe','oleada','armas','cajas','powerups','pildora','zombies','dios','infinito','sinzombies'];
   if(!CLAVES.some(k=>q.has(k)))return null; // hay otros que no son de acá: ?sala (sala.js), o los que agregan las redes al compartir el link
   const lista=(k,todos)=>{const v=q.get(k);if(!v)return[];return v==='todos'||v==='todas'?todos:v.split(',').map(s=>s.trim()).filter(Boolean)};
@@ -83,13 +85,13 @@ function aplicarDebug(){
 /* ---------- panel del modo prueba ---------- */
 // Botoncito "prueba" abajo a la derecha (solo cuando hay una pantalla abierta: menú, pausa, fin, ayuda).
 // Arma la dirección con los parámetros y recarga el juego.
-(()=>{
+if(!enNube()){
   const ov=$('ov'),btn=document.createElement('button');
   btn.id='dbgBtn';btn.type='button';btn.textContent=DEBUG?'prueba ●':'prueba';btn.title='Modo prueba';
   if(DEBUG)btn.classList.add('on');
   ov.appendChild(btn);
   btn.onclick=abrirPanelPrueba;
-})();
+}
 
 function abrirPanelPrueba(){
   const D=DEBUG||{armas:[],cajas:[],powerups:[],zombies:[]},volver=g&&g.state==='play'?renderPause:showMenu;
