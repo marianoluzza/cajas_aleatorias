@@ -51,6 +51,12 @@ En cada PC pueden jugar 1 o 2 (se elige antes, con **2 en esta PC**), hasta 4 en
 
 Con `Jugar.bat` nadie de afuera de la PC puede entrar. `Jugar en red.bat` deja que cualquiera de tu red abra el juego, pero solo entrega los archivos del juego.
 
+### Puntajes y sugerencias
+
+En la versión publicada, el que termina entre los 10 mejores de ese mapa (solo, de a 2, de a 3 o de a 4 van aparte) puede dejar su nombre. La tabla está en el menú, en **Mejores puntajes**. En el menú, la pausa y el final también hay un botón **Sugerencias**. Con `Jugar.bat` no aparecen, y no se manda nada.
+
+También se anota cada partida para saber cuánto se juega: mapa, cuántos juegan, si fue en red, oleada, puntos, duración, cómo terminó y cuántas partidas lleva ese navegador (en total y en el día). En la base no queda quién juega ni desde qué dirección. En red la anota el que creó la sala. El modo prueba no cuenta.
+
 ## Contenido
 
 Todo el detalle está en la pantalla de **Ayuda** del juego (tecla `H`), que se arma sola con los datos de `js/config.js`.
@@ -114,10 +120,14 @@ Nombres: jefes `carnicero`, `reina`, `brujo`, `helicoptero`, `super`, `gusano`, 
 - `assets/manifest.js`: imágenes y sonidos propios. Un PNG con la clave de un dibujo lo reemplaza (lista de claves en `assets/LEEME.md`).
 - `js/red.js`: juego en red: qué manda el que creó la sala, cómo lo muestran los demás y cómo se mueve cada uno sin sentir la demora.
 - `js/sala.js`: juego en red: la conexión entre navegadores (WebRTC) y las pantallas de la sala.
+- `js/libro.js`: lo que se anota en la web: partidas, mejores puntajes y sugerencias.
 - `servidor.js`: servidor local que usan `Jugar.bat` y `Jugar en red.bat` (con `--red`).
 - `salas.js`: las salas con código, para que los navegadores se encuentren. Lo usan `servidor.js` y `nube/`.
 - `entrega.js`: qué archivos del juego se entregan.
 - `nube/`: la versión para publicar en Cloudflare, así se juega entre casas distintas. Tiene su propio `npm install`; `npm run probar` la prueba en tu PC y `npm run publicar` la sube.
+  - `npm run local`: la versión publicada, con puntajes y sugerencias, en `http://localhost:8090` y con una base de prueba.
+  - `npm run ver`: lo que se anotó en la web: partidas por día y por mapa, nombres de los puntajes y sugerencias.
+  - `npm run borrar -- puntaje 34` (o `sugerencia 12`): saca un nombre feo o una sugerencia. El número sale en `npm run ver`.
 - `js/interfaz.js`: menú, pausa, ayuda, barra rápida, teclado y mouse.
 - `js/debug.js`: modo prueba (parámetros en la dirección, ver arriba).
 - `pruebas/`: pruebas automáticas (ver abajo).

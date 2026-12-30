@@ -6,7 +6,10 @@
     "armar": "node armar.js",
     "probar": "node ../pruebas/correr.js --solo=nube",
     "revisar": "wrangler deploy --dry-run -c salas/wrangler.jsonc",
-    "publicar": "node armar.js && wrangler deploy -c salas/wrangler.jsonc && wrangler pages deploy --branch main"
+    "publicar": "node armar.js && wrangler deploy -c salas/wrangler.jsonc && wrangler d1 migrations apply cajas-aleatorias --remote --force -c salas/wrangler.jsonc && wrangler pages deploy --branch main",
+    "local": "node armar.js && wrangler d1 migrations apply cajas-aleatorias --local -c salas/wrangler.jsonc --persist-to .wrangler/state && wrangler pages dev -c wrangler.jsonc -c salas/wrangler.jsonc --port 8090 --persist-to .wrangler/state",
+    "ver": "node ver.js",
+    "borrar": "node ver.js borrar"
   },
   "devDependencies": {
     "wrangler": "^4.177.0"

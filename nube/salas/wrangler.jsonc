@@ -8,11 +8,15 @@
   "preview_urls": false,
   "durable_objects": {"bindings": [{"name": "SALAS", "class_name": "Sala"}]},
   "migrations": [{"tag": "v1", "new_sqlite_classes": ["Sala"]}],
+  // Partidas, puntajes y sugerencias (libro.mjs). Sin database_id: al publicar por primera vez se crea sola con ese nombre
+  "d1_databases": [{"binding": "LIBRO", "database_name": "cajas-aleatorias", "migrations_dir": "migraciones"}],
   // Por dirección y por minuto. El anfitrión en la sala hace 60 y el que entra unos 60: alcanza para 4 en la misma casa
   "ratelimits": [
     {"name": "TOPE_SALAS", "namespace_id": "7301", "simple": {"limit": 10, "period": 60}},
     {"name": "TOPE_CODIGOS", "namespace_id": "7303", "simple": {"limit": 20, "period": 60}},
-    {"name": "TOPE_PEDIDOS", "namespace_id": "7302", "simple": {"limit": 400, "period": 60}}
+    {"name": "TOPE_PEDIDOS", "namespace_id": "7302", "simple": {"limit": 400, "period": 60}},
+    {"name": "TOPE_LIBRO", "namespace_id": "7304", "simple": {"limit": 30, "period": 60}},
+    {"name": "TOPE_SUGERENCIAS", "namespace_id": "7305", "simple": {"limit": 5, "period": 60}}
   ],
   "observability": {"enabled": true, "traces": {"enabled": true}}
 }

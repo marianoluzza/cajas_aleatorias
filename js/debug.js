@@ -11,8 +11,8 @@
 //   ?jugadores=2                           dos en esta PC: teclado y el primer joystick (sin joystick, el segundo se queda quieto)
 // La lista de nombres (jefes, armas, zombies, powerups, mapas) sale en la consola del navegador (F12).
 const DEBUG=(()=>{
-  const q=new URLSearchParams(location.search);q.delete('sala'); // eso es para jugar en red (sala.js)
-  if(![...q.keys()].length)return null;
+  const q=new URLSearchParams(location.search),CLAVES=['mapa','jugadores','jefe','oleada','armas','cajas','powerups','pildora','zombies','dios','infinito','sinzombies'];
+  if(!CLAVES.some(k=>q.has(k)))return null; // hay otros que no son de acá: ?sala (sala.js), o los que agregan las redes al compartir el link
   const lista=(k,todos)=>{const v=q.get(k);if(!v)return[];return v==='todos'||v==='todas'?todos:v.split(',').map(s=>s.trim()).filter(Boolean)};
   const d={
     mapa:q.get('mapa'),
@@ -138,5 +138,5 @@ function abrirPanelPrueba(){
   $('dbgVolver').onclick=volver;
   f.querySelector('select').focus();
 }
-// mientras escribís en el panel, las teclas no le llegan al juego (H, P, Enter...)
-document.addEventListener('keydown',e=>{if(e.target.closest?.('form.dbg,#ov input'))e.stopPropagation()},true);
+// mientras escribís en el panel (o en cualquier casillero), las teclas no le llegan al juego (H, P, Enter...)
+document.addEventListener('keydown',e=>{if(e.target.closest?.('form.dbg,#ov input,#ov textarea'))e.stopPropagation()},true);

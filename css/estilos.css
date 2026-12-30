@@ -106,3 +106,14 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .lugares{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0}
 .lugares span{border-left:8px solid var(--col);background:#ffffff1a;border-radius:8px;padding:6px 14px;font-weight:600}
 .lugares .libre{--col:#ffffff30;opacity:.55;font-weight:400}
+/* puntajes y sugerencias */
+#ov .anotarse{background:#ffffff14;border-radius:12px;padding:10px 14px;max-width:480px;margin:10px auto}
+#ov .anotarse input,#ov .sugerir textarea{font:600 18px Rubik,sans-serif;padding:10px;border:0;border-radius:10px;background:#f2efe8;color:#1b1d22}
+#ov .anotarse input{width:11em}
+#ov .sugerir{max-width:560px;margin:0 auto}
+#ov .sugerir textarea{width:100%;box-sizing:border-box;font-weight:400;resize:vertical}
+.puntajes{border-collapse:collapse;margin:10px auto;min-width:min(420px,100%);text-align:left}
+.puntajes th{font-size:14px;color:#ffd9a8}
+.puntajes td,.puntajes th{padding:5px 12px;border-bottom:1px solid #ffffff22}
+.puntajes .num{text-align:right;font-variant-numeric:tabular-nums}
+.puntajes tr.yo{background:#ff7a1a40;font-weight:800}

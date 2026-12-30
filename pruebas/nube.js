@@ -3,6 +3,8 @@
 const {spawn,execFileSync}=require('child_process'),fs=require('fs'),os=require('os'),path=require('path');
 const armar=require('../nube/armar.js'),NUBE=path.join(__dirname,'../nube'),WRANGLER=path.join(NUBE,'node_modules/wrangler/bin/wrangler.js');
 const dormir=ms=>new Promise(r=>setTimeout(r,ms));
+// Diez puntajes ya puestos: de a uno por el servidor, se comerían el tope de pedidos por minuto
+const SIEMBRA="INSERT INTO partidas(mapa,jugadores,en_red,fin,oleada,puntos,segundos,vez,vez_hoy,nombre) VALUES"+Array.from({length:10},(_,i)=>`('barrio',1,0,'muerte',3,${(i+1)*100},60,1,1,'J${i+1}')`).join();
 const CASOS={
   async entrega_el_juego({pedir}){const r=[];for(const f of ['/','/?sala=ABCD','/js/motor.js','/css/estilos.css','/assets/manifest.js','/phaser.min.js'])r.push((await pedir(f)).estado);return{ok:r.every(e=>e===200)&&!fs.existsSync(path.join(NUBE,'pagina/node_modules')),r}},
   async no_entrega_lo_demas({pedir}){const mal=[];for(const f of ['/.git/config','/package.json','/servidor.js','/salas.js','/worker.mjs','/salas/worker.mjs','/functions/sala/[[ruta]].js','/wrangler.jsonc','/README.md','/pruebas/correr.js','/assets/LEEME.md','/%2e%2e/worker.mjs','/no_existe'])if((await pedir(f)).estado!==404)mal.push(f);return{ok:!mal.length,mal}},
@@ -21,6 +23,20 @@ const CASOS={
   async cerrada_no_reaparece({pedir}){const s=(await pedir('/sala','POST')).json;await dormir(14000);const c=(await pedir(`/sala/${s.codigo}/cerrar?clave=${s.clave}`,'POST')).estado;await dormir(14000);const f=(await pedir(`/sala/${s.codigo}/pedidos?clave=${s.clave}`)).estado;return{ok:c===200&&f===404,c,f}},
   // Buscar salas ajenas probando códigos: por donde no hay tope, una sala que existe contesta igual que una que no
   async no_dice_si_una_sala_existe({pedir}){const s=(await pedir('/sala','POST')).json,mal=[];for(const [q,m] of [['pedidos','GET'],['pedidos?clave=x','GET'],['respuesta?id=x','GET'],['respuesta','POST'],['responder?clave=x','POST'],['cerrar?clave=x','POST'],['cerrar','GET'],['nada','GET']]){const [a,b]=await Promise.all([s.codigo,'QQQQ'].map(c=>pedir(`/sala/${c}/${q}`,m)));if(a.estado!==b.estado||JSON.stringify(a.json)!==JSON.stringify(b.json))mal.push([q,a,b])}return{ok:!mal.length,mal}},
+  // Lo que se anota (nube/salas/libro.mjs)
+  async puntajes({pedir}){
+    const P={mapa:'barrio',jugadores:1,enRed:false,fin:'muerte',oleada:3,puntos:100,segundos:60,vez:1,vezHoy:1},anota=o=>pedir('/libro/partidas','POST',{...P,...o}),top=async(j=1)=>(await pedir('/libro/puntajes?mapa=barrio&jugadores='+j)).json.mejores,r={};
+    
+    const t=await top();/* los diez que puso SIEMBRA: de 100 a 1000 puntos */r.ordenados=t.length===10&&t[0].nombre==='J10'&&t[9].puntos===100;
+    r.puestos=[(await anota({puntos:1e4})).json.puesto,(await anota({puntos:550})).json.puesto,(await anota({puntos:100})).json.puesto,(await anota({puntos:0,jugadores:2})).json.puesto,(await anota({puntos:5000,fin:'salida'})).json.puesto,(await anota({jugadores:3})).json.puesto].join()==='1,6,,,,1';
+    const d=(await anota({puntos:101})).json,pone=o=>pedir('/libro/nombre','POST',{id:d.id,clave:d.clave,nombre:'Z',...o}).then(r=>r.estado);
+    r.nombre=[await pone({clave:'x'}),await pone({clave:null}),await pone({nombre:' \u200d '}),await pone({nombre:' x\u202e'.repeat(500)}),await pone({})].join()==='404,400,400,200,404';
+    const u=(await top()).at(-1);r.entra=u.puntos===101&&u.nombre==='x x x x x x x x x x';r.aparte=!(await top(2)).length;r.sinClave=!JSON.stringify(await top()).includes('clave');
+    return{ok:Object.values(r).every(Boolean),r,u};
+  },
+  async libro_rechaza_lo_que_no_va({pedir}){const P={mapa:'barrio',jugadores:1,enRed:false,fin:'muerte',oleada:3,puntos:100,segundos:60,vez:1,vezHoy:1},r=[];for(const o of [{mapa:"x' OR 1"},{puntos:-1},{puntos:'9'},{jugadores:5},{fin:'gol'},{oleada:1.5}])r.push((await pedir('/libro/partidas','POST',{...P,...o})).estado);for(const c of ['{roto','null','[]'])r.push((await pedir('/libro/partidas','POST',c)).estado);r.push((await pedir('/libro/puntajes?mapa=barrio&jugadores=9')).estado,(await pedir('/libro/sugerencias')).estado,(await pedir('/libro/nada')).estado);return{ok:r.join()==='400,400,400,400,400,400,400,400,400,400,404,404',r}},
+  async sugerencias_y_su_tope({pedir,leer}){const r=[];for(const texto of ['  Más\u001b[31m perros\n¡ya!  ','   ','y'.repeat(3000),"'); DROP TABLE sugerencias;--"])r.push((await pedir('/libro/sugerencias','POST',{texto,mapa:'bosque',oleada:4})).estado);for(let i=0;i<12;i++)r.push((await pedir('/libro/sugerencias','POST',{texto:'z'})).estado);
+    const f=leer('SELECT * FROM sugerencias ORDER BY id');return{ok:r.slice(0,4).join()==='200,400,200,200'&&r.at(-1)===429&&f[0].texto==='Más[31m perros\n¡ya!'&&f[0].mapa==='bosque'&&f[0].oleada===4&&f[1].texto.length===1000&&f[2].texto.startsWith("');"),r,f:f.length}},
   // El tope vuelve a cero cuando cambia el minuto del reloj: si falta poco, espera al que viene, así no cuenta dos minutos juntos
   async tope_para_probar_codigos({pedir}){const falta=60000-Date.now()%60000;if(falta<15000)await dormir(falta+500);let n=0;for(let i=0;i<60;i++)if((await pedir('/sala/QQQ'+'ABCDEFGHJK'[i%10])).estado!==429)n++;return{ok:n<=20,n}},
   // Último: deja a esta dirección sin poder abrir más por un minuto
@@ -29,14 +45,15 @@ const CASOS={
 module.exports=async function probarNube(puerto,partida){
   if(!fs.existsSync(WRANGLER))return[['wrangler',{ok:false,error:'Falta wrangler: corré npm install en la carpeta nube'}]];
   armar();
-  const datos=fs.mkdtempSync(path.join(os.tmpdir(),'cajas-nube-')),url='http://localhost:'+puerto,rs=[];let dice='';
+  const datos=fs.mkdtempSync(path.join(os.tmpdir(),'cajas-nube-')),base=(...a)=>execFileSync(process.execPath,[WRANGLER,'d1',...a,'--local','-c','salas/wrangler.jsonc','--persist-to',datos],{cwd:NUBE,encoding:'utf8',env:{...process.env,CI:'1'},stdio:['ignore','pipe','pipe']}),leer=q=>JSON.parse(base('execute','cajas-aleatorias','--json','--command',q))[0].results,url='http://localhost:'+puerto,rs=[];let dice='';
+  base('migrations','apply','cajas-aleatorias');base('execute','cajas-aleatorias','--command',SIEMBRA);
   const h=spawn(process.execPath,[WRANGLER,'pages','dev','-c','wrangler.jsonc','-c','salas/wrangler.jsonc','--ip','127.0.0.1','--port',puerto,'--persist-to',datos,'--show-interactive-dev-session=false'],{cwd:NUBE,env:{...process.env,WRANGLER_SEND_METRICS:'false',CI:'1'},stdio:['ignore','pipe','pipe']});
   h.stdout.on('data',d=>dice+=d);h.stderr.on('data',d=>dice+=d);
   const pedir=async(ruta,method='GET',cuerpo)=>{const r=await fetch(url+ruta,{method,signal:AbortSignal.timeout(8000),body:cuerpo===undefined?undefined:typeof cuerpo==='string'?cuerpo:JSON.stringify(cuerpo)}),t=await r.text();let json=null;try{json=JSON.parse(t)}catch(e){}return{estado:r.status,json}};
   try{
     let anda=false;for(let i=0;i<100&&!anda;i++){await dormir(200);anda=await pedir('/').then(r=>r.estado===200,()=>false)}
     if(!anda)throw Error('wrangler no arrancó: '+dice.slice(-600));
-    const caso=async k=>{let r;try{r=await CASOS[k]({pedir})}catch(e){r={ok:false,error:e.message}}rs.push([k,r])},L=Object.keys(CASOS),ultimos=L.splice(-2);
+    const caso=async k=>{let r;try{r=await CASOS[k]({pedir,leer})}catch(e){r={ok:false,error:e.message}}rs.push([k,r])},L=Object.keys(CASOS),ultimos=L.splice(-2);
     const [,p]=await Promise.all([Promise.all(L.map(caso)),partida(url+'/')]);rs.push(...p.map(([k,r])=>['partida_'+k,r]));
     for(const k of ultimos)await caso(k);
     const errores=dice.split('\n').filter(l=>/error|exception/i.test(l)&&!l.includes('wrangler:info]'));if(errores.length)rs.push(['errores_de_wrangler',{ok:false,errores}]);

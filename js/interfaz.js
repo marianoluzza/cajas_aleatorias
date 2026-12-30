@@ -1,13 +1,17 @@
 // Interfaz: menú, pausa, ayuda, fin de partida, barra rápida, teclado/mouse y el bucle principal.
 
 /* ---------- pantallas ---------- */
+const volverDeAca=()=>g.state==='play'?renderPause:g.state==='over'?renderFin:showMenu; // la pantalla que está abierta ahora
+const botonSugerir=()=>enNube()?' <button id="sugerir" class="sec">Sugerencias</button>':'';
 function showOv(html){
   $('ovc').innerHTML=html;$('ov').hidden=false;
   const b=$('go');if(b){b.onclick=()=>start(mapaId);b.focus()}
   const m=$('menu');if(m)m.onclick=()=>{if(esInvitado())salirDeRed();else showMenu()};
-  const h=$('ayuda');if(h)h.onclick=()=>showHelp(g.state==='play'?renderPause:showMenu);
+  const h=$('ayuda');if(h)h.onclick=()=>showHelp(volverDeAca());
+  const s=$('sugerir');if(s)s.onclick=()=>showSugerencias(volverDeAca());
 }
 function showMenu(foco){
+  terminoPartida('salida');
   if(g)g.state='menu';
   if(red.rol){showSala();return} // en red se vuelve a la sala
   ayudaAbierta=false;arreglarControles();
@@ -33,7 +37,8 @@ function showMenu(foco){
     </div>
     <p><b>Elegí el mapa:</b></p>
     <div class="maps">${Object.entries(MAPAS).map(([id,m])=>`<button data-map="${id}"${falta?' disabled':''}><span>${m.nombre}</span><small>${m.desc}</small><small>Récord${dos?' de a '+cuantosJuegan:''}: ${bestOf(claveRecord(id))}</small></button>`).join('')}</div>
-    <button id="ayuda" class="sec">Ayuda: armas, powerups y enemigos</button>`);
+    <button id="ayuda" class="sec">Ayuda: armas, powerups y enemigos</button>${enNube()?' <button id="puntajes" class="sec">Mejores puntajes</button>':''}${botonSugerir()}`);
+  if($('puntajes'))$('puntajes').onclick=()=>showPuntajes(showMenu,mapaId,cuantosJuegan);
   const btns=document.querySelectorAll('[data-map]');
   btns.forEach(b=>b.onclick=()=>start(b.dataset.map));
   $('j1').onclick=()=>{cuantosJuegan=1;showMenu('j1')};
@@ -44,12 +49,17 @@ function showMenu(foco){
 }
 function gameOver(){
   g.state='over';for(const j of g.jugadores)j.tk=j.beam=null;
-  const clave=claveRecord(mapaId),nuevo=g.score>bestOf(clave);if(nuevo)saveBest(clave,g.score);
+  const clave=claveRecord(mapaId);g.record=g.score>bestOf(clave);if(g.record)saveBest(clave,g.score);
   sonar('fin',200,.6,'sawtooth',.06,.25);
+  renderFin();terminoPartida('muerte');
+}
+function renderFin(){
   const varios=g.jugadores.length>1,inv=esInvitado();
   showOv(`<h2>${varios?'¡Los atraparon!':'¡Te atraparon!'}</h2><p>${MAPAS[mapaId].nombre}: ${varios?'llegaron':'llegaste'} a la oleada <b>${g.wave}</b> con <b>${g.score}</b> puntos.</p>
-    <p>${nuevo?'¡Nuevo récord!':'Récord: <b>'+bestOf(clave)+'</b>'}</p>
-    ${inv?'<p>Esperando a que el anfitrión empiece otra…</p>':'<button id="go">Jugar de nuevo</button>'} <button id="menu" class="sec">${inv?'Salir de la sala':red.rol?'Volver a la sala':'Elegir mapa'}</button>`);
+    <p>${g.record?'¡Nuevo récord!':'Récord: <b>'+bestOf(claveRecord(mapaId))+'</b>'}</p>
+    <div id="top"></div>
+    ${inv?'<p>Esperando a que el anfitrión empiece otra…</p>':'<button id="go">Jugar de nuevo</button>'} <button id="menu" class="sec">${inv?'Salir de la sala':red.rol?'Volver a la sala':'Elegir mapa'}</button>${botonSugerir()}`);
+  pedirNombre();
   if(!red.rol&&g.jugadores.some(j=>j.sinMando)&&!DEBUG)$('go').onclick=showMenu; // falta un joystick: que lo vea en el menú
 }
 function start(id){
@@ -57,13 +67,13 @@ function start(id){
   if(id!==mapaId||!mapa)usarMapa(id);
   ayudaAbierta=false;
   if(esAnfitrion())redAntesDeEmpezar();
-  newGame();$('ov').hidden=true;cv.focus();
+  newGame();$('ov').hidden=true;cv.focus();empezoPartida();
   if(esAnfitrion())redEmpezo();
 }
 function renderPause(){
   ayudaAbierta=false;
   const tapada=esInvitado()&&g.tapada;
-  showOv('<h2>Pausa</h2>'+(tapada?'<p>El anfitrión tapó o minimizó la ventana del juego. Sigue cuando vuelva.</p>':g.pauso&&g.jugadores.length>1?`<p>Pausó el jugador ${g.pauso.n+1}.</p>`:'')+`${tapada?'':'<p>Apretá <kbd>P</kbd> para seguir jugando.</p>'}<button id="go"${tapada?' disabled':''}>Seguir</button> <button id="ayuda" class="sec">Ayuda</button> <button id="menu" class="sec">${esInvitado()?'Salir de la sala':red.rol?'Volver a la sala':'Salir al menú'}</button>`);
+  showOv('<h2>Pausa</h2>'+(tapada?'<p>El anfitrión tapó o minimizó la ventana del juego. Sigue cuando vuelva.</p>':g.pauso&&g.jugadores.length>1?`<p>Pausó el jugador ${g.pauso.n+1}.</p>`:'')+`${tapada?'':'<p>Apretá <kbd>P</kbd> para seguir jugando.</p>'}<button id="go"${tapada?' disabled':''}>Seguir</button> <button id="ayuda" class="sec">Ayuda</button> <button id="menu" class="sec">${esInvitado()?'Salir de la sala':red.rol?'Volver a la sala':'Salir al menú'}</button>${botonSugerir()}`);
   $('go').onclick=()=>togglePause(red.rol?locales()[0]:null);
 }
 function ponerPausa(si,quien=null){
