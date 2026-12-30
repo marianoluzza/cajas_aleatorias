@@ -21,7 +21,8 @@ const CASOS={
   async cerrada_no_reaparece({pedir}){const s=(await pedir('/sala','POST')).json;await dormir(14000);const c=(await pedir(`/sala/${s.codigo}/cerrar?clave=${s.clave}`,'POST')).estado;await dormir(14000);const f=(await pedir(`/sala/${s.codigo}/pedidos?clave=${s.clave}`)).estado;return{ok:c===200&&f===404,c,f}},
   // Buscar salas ajenas probando códigos: por donde no hay tope, una sala que existe contesta igual que una que no
   async no_dice_si_una_sala_existe({pedir}){const s=(await pedir('/sala','POST')).json,mal=[];for(const [q,m] of [['pedidos','GET'],['pedidos?clave=x','GET'],['respuesta?id=x','GET'],['respuesta','POST'],['responder?clave=x','POST'],['cerrar?clave=x','POST'],['cerrar','GET'],['nada','GET']]){const [a,b]=await Promise.all([s.codigo,'QQQQ'].map(c=>pedir(`/sala/${c}/${q}`,m)));if(a.estado!==b.estado||JSON.stringify(a.json)!==JSON.stringify(b.json))mal.push([q,a,b])}return{ok:!mal.length,mal}},
-  async tope_para_probar_codigos({pedir}){let n=0;for(let i=0;i<60;i++)if((await pedir('/sala/QQQ'+'ABCDEFGHJK'[i%10])).estado!==429)n++;return{ok:n<=20,n}},
+  // El tope vuelve a cero cuando cambia el minuto del reloj: si falta poco, espera al que viene, así no cuenta dos minutos juntos
+  async tope_para_probar_codigos({pedir}){const falta=60000-Date.now()%60000;if(falta<15000)await dormir(falta+500);let n=0;for(let i=0;i<60;i++)if((await pedir('/sala/QQQ'+'ABCDEFGHJK'[i%10])).estado!==429)n++;return{ok:n<=20,n}},
   // Último: deja a esta dirección sin poder abrir más por un minuto
   async tope_por_direccion({pedir}){let n=0,r;for(let i=0;i<30;i++){r=await pedir('/sala','POST');if(r.estado===200)n++}return{ok:n>=3&&n<=20&&r.estado===429&&!!r.json.error,n,r}}
 };
