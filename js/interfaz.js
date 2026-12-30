@@ -79,10 +79,15 @@ function togglePause(quien=null){
 /* ---------- ayuda (se arma con los datos de config.js) ---------- */
 let ayudaAbierta=false,ayudaTab='armas',ayudaVolver=showMenu;
 function showHelp(volver){ayudaVolver=volver;ayudaAbierta=true;renderHelp()}
+// Los objetos que pueden tocar ahora, por grupo: [clave, título del grupo]
+function objetosPorGrupo(){
+  const hay=objetosDeAhora().filter(k=>!ITEMS[k].oculto),conGrupo=GRUPOS_AYUDA.flatMap(([,ks])=>ks);
+  return[...GRUPOS_AYUDA,['Otros',hay.filter(k=>!conGrupo.includes(k))]].flatMap(([t,ks])=>ks.filter(k=>hay.includes(k)).map(k=>[k,t]));
+}
 function renderHelp(){
   const tabs=[['armas','Armas y objetos'],['powerups','Powerups'],['enemigos','Enemigos'],['jefes','Jefes']];
   let cards=[];
-  if(ayudaTab==='armas')cards=objetosDeAhora().map(k=>[k,ITEMS[k]]).filter(([k,v])=>!v.oculto).map(([k,v])=>({icon:k,name:v.name,desc:v.desc,extra:v.usos>1?`Dura: ${v.usos} ${v.unidad||'usos'}`:'Se usa una vez'}));
+  if(ayudaTab==='armas')cards=objetosPorGrupo().map(([k,grupo])=>[k,ITEMS[k],grupo]).map(([k,v,grupo])=>({grupo,icon:k,name:v.name,desc:v.desc,extra:v.usos>1?`Dura: ${v.usos} ${v.unidad||'usos'}`:'Se usa una vez'}));
   if(ayudaTab==='powerups')cards=Object.entries(POWERUPS).map(([k,v])=>({icon:k,name:v.name,desc:v.desc,
     extra:{radar:AJUSTES.radarSegundos+' s de batería',chaleco:'Aguanta '+AJUSTES.chalecoPuntos+' de daño',campo:'Aguanta '+AJUSTES.campoPuntos+' de daño y rebota disparos',clarividencia:AJUSTES.clarividenciaSegundos+' s',velocidad:AJUSTES.velocidadSegundos+' s',jetpack:AJUSTES.jetpackSegundos+' s',clon:AJUSTES.clonSegundos+' s, menos si lo atacan',tormenta:AJUSTES.tormentaSegundos+' s',meteoritos:AJUSTES.meteoritosSegundos+' s',pildora:'Un efecto al azar, unos 20 s'}[k]||''}));
   if(ayudaTab==='enemigos')cards=Object.entries(ZT).filter(([k,v])=>!v.oculto).map(([k,v])=>({z:{t:k,d:v,r:v.r},name:v.name,desc:v.desc,extra:(v.de?'Los trae '+v.de:`Desde la oleada ${v.desde}`+(v.aparece?', '+v.aparece:''))+` · Vida ${v.hp}`}));
@@ -91,7 +96,7 @@ function renderHelp(){
     <div class="tabs">${tabs.map(([k,n])=>`<button class="tab${k===ayudaTab?' on':''}" data-tab="${k}">${n}</button>`).join('')}</div>
     ${ayudaTab==='powerups'?'<p class="nota">Aparecen brillando en el mapa. Se agarran pasando por encima y no ocupan lugar en la barra.</p>':''}
     ${ayudaTab==='jefes'?`<p class="nota">Cada ${AJUSTES.jefeCada} oleadas aparece un jefe. Al derrotarlo suelta 3 cajas y un powerup.</p>`:''}
-    <div class="cards">${cards.map((c,i)=>`<div class="card"><canvas width="144" height="144" data-i="${i}"></canvas><div><b>${c.name}</b><p>${c.desc}</p><small>${c.extra}</small></div></div>`).join('')}</div>
+    <div class="cards">${cards.map((c,i)=>`${c.grupo&&c.grupo!==cards[i-1]?.grupo?`<h3>${c.grupo}</h3>`:''}<div class="card"><canvas width="144" height="144" data-i="${i}"></canvas><div><b>${c.name}</b><p>${c.desc}</p><small>${c.extra}</small></div></div>`).join('')}</div>
     <button id="volver">Volver</button>`;
   $('ov').hidden=false;
   document.querySelectorAll('.card canvas').forEach(cvs=>{
@@ -102,7 +107,8 @@ function renderHelp(){
   });
   document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{ayudaTab=b.dataset.tab;renderHelp();document.querySelector(`[data-tab="${ayudaTab}"]`)?.focus()});
   $('volver').onclick=()=>{ayudaAbierta=false;ayudaVolver()};
-  $('volver').focus();
+  $('ov').scrollTop=0; // el botón Volver está abajo de todo: que el foco no lleve la pantalla hasta ahí
+  $('volver').focus({preventScroll:true});
 }
 function toggleHelp(){if(!g)return;
   if(ayudaAbierta){ayudaAbierta=false;ayudaVolver();return}

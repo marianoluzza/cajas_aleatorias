@@ -45,6 +45,18 @@ var CASOS={
   menu_vuelve_a_uno(){jugando(['teclado',0]);mando();showMenu();$('j1').click();document.querySelector('[data-map=barrio]').click();return{ok:g.jugadores.length===1&&g.p.control===null}},
   menu_dos_joysticks(){jugando([null]);mando(0);mando(1);showMenu();$('j2').click();$('control0').click();const uno=[...controles];$('control0').click();const dosM=[...controles];return{ok:uno.join()==='0,teclado'&&dosM.join()==='1,teclado'&&($('control1').click(),controles.join()==='1,0'),uno,dosM,fin:[...controles]}},
   record_aparte(){jugando(['teclado',0]);const antes=bestOf('barrio');g.score=123456;gameOver();const r=bestOf('barrio_2j');localStorage.removeItem('cajas_best_barrio_2j');delete bests.barrio_2j;return{ok:r===123456&&bestOf('barrio')===antes}},
+  ayuda_armas_por_grupo(){ // cada objeto una sola vez, bajo su título, y nada sin agrupar
+    const ver=()=>{ayudaTab='armas';showHelp(()=>{});const r={};let t='(sin título)';for(const e of document.querySelector('.cards').children){if(e.tagName==='H3'){if(r[t=e.textContent])throw Error('título repetido: '+t);r[t]=[]}else(r[t]??=[]).push(e.querySelector('b').textContent)}return r};
+    const nombres=ks=>ks.map(k=>ITEMS[k].name).sort().join(),mal=[];
+    for(const n of [1,2]){jugando(n===1?[null]:['teclado',0]);const r=ver(),arriba=$('ov').scrollTop,ts=Object.keys(r),curan=['botiquin','zanahoria','banana',...n>1?['crucifijo']:[]];
+      if(nombres(objetosDeAhora().filter(k=>!ITEMS[k].oculto))!==Object.values(r).flat().sort().join())mal.push(n+': faltan o se repiten');
+      if([...r[ts[0]]].sort().join()!==nombres(curan))mal.push(n+': primero no va lo que cura: '+r[ts[0]]);
+      if(arriba)mal.push(n+': no se abre arriba de todo: '+arriba);
+      if(!/cuerpo a cuerpo/i.test(ts[1])||!r[ts[1]].includes(ITEMS.katana.name))mal.push(n+': segundo no va cuerpo a cuerpo');
+      if(r['(sin título)']||r.Otros||ts.some(t=>!r[t].length))mal.push(n+': hay objetos sin grupo o grupos vacíos: '+ts)}
+    ayudaTab='powerups';renderHelp();if(document.querySelector('.cards h3')||document.querySelectorAll('.card').length!==Object.keys(POWERUPS).length)mal.push('cambiaron los powerups');
+    ayudaTab='armas';ayudaAbierta=false;$('ov').hidden=true;return{ok:!mal.length,mal};
+  },
   pausa_dice_quien(){const [a,b]=dos();const m=mando();g.paused=false;tocar(m,MANDO.START);return{ok:g.paused&&$('ovc').textContent.includes('Pausó el jugador 2')}}
 };
 function escenaDeDos(ax,ay,bx,by){
@@ -61,5 +73,7 @@ var FOTOS={
   dos_uno_caido(){const [a,b]=escenaDeDos(900,700,1200,800);b.bar[1]=null;b.hp=0;con(b,caer)},
   dos_uno_caido_lejos(){const [a,b]=escenaDeDos(500,500,1900,1200);b.bar[1]=null;b.hp=0;con(b,caer)},
   dos_menu(){jugando([null]);mando();showMenu();$('j2').click()},
-  dos_menu_sin_joystick(){jugando([null]);showMenu();$('j2').click()}
+  dos_menu_sin_joystick(){jugando([null]);showMenu();$('j2').click()},
+  ayuda_armas(){jugando([null]);ayudaTab='armas';showHelp(()=>{})},
+  ayuda_armas_abajo(){ayudaTab='armas';showHelp(()=>{});document.querySelector('#ov').scrollTop=1100;document.querySelector('.cards').scrollTop=1100}
 };

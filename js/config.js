@@ -97,6 +97,21 @@ const ITEMS={
     desc:'Mantené el clic: corta a todo lo que tengas adelante, y al que cortás no te puede pegar. Pero se engancha: mientras achurás casi no te podés mover, y los demás se te vienen encima. Soltá el clic para zafar.'}
 };
 
+// Cómo se agrupan en la Ayuda: título y objetos, en el orden en que se ven. Lo que no esté acá sale al final, en "Otros".
+const GRUPOS_AYUDA=[
+  ['Para curarse',['botiquin','zanahoria','banana','crucifijo']],
+  ['Cuerpo a cuerpo',['katana','hacha','bate','guitarra','motosierra','superheroe']],
+  ['Armas de fuego',['pistola','escopeta','minigun']],
+  ['Energía y electricidad',['laser','laserrojo','tazer']],
+  ['Fuego y frío',['lanzallamas','bidon','congelador','matafuegos']],
+  ['Explosivos',['granada','fragmentacion','minas','c4','lanzacohetes','ataque']],
+  ['Para lanzar',['boomerang','shuriken']],
+  ['Para atropellar',['auto','trineo']],
+  ['Para frenar, distraer o mover zombies',['red','sopladora','cascara','cebo','hipnosis','telequinesis']],
+  ['Para moverte',['piedra','doble','gancho']],
+  ['De otro mundo',['trapezoedro','necronomicon']]
+];
+
 // ---------- Powerups (aparecen brillando en el mapa; se agarran pasando por encima) ----------
 const POWERUPS={
   radar:{name:'Radar',corto:'Ves zombies y cajas en la pantallita.',
