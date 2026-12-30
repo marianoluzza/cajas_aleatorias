@@ -2,7 +2,7 @@
 // Cuando el cambio es a propósito (un objeto nuevo, otro balance), se corre 'npm run probar -- --solo=huella', y los números nuevos que muestra se copian en ESPERADO.
 // Solo se comparan con la semilla 1. Sin sonido: sonar() gasta azar y mira la hora real, y así ninguna partida daría dos veces lo mismo.
 sonar=()=>{};snd=()=>{};
-var ESPERADO={mapa_barrio:3542929603,mapa_fabrica:3690783374,mapa_trinchera:1638675458,mapa_bosque:324770431,mapa_shopping:2450303297,jefe_carnicero:2086837622,jefe_reina:1670977306,jefe_brujo:4064529275,jefe_helicoptero:339459745,jefe_super:1684909186,jefe_gusano:1848113611,jefe_platillo:2966033308,robados_0:948536566,robados_1:2797634342,robados_2:2296437525,robados_3:3697627061,bestias:1346753517};
+var ESPERADO={mapa_barrio:882431411,mapa_fabrica:949337185,mapa_trinchera:1306910493,mapa_bosque:4181527901,mapa_shopping:3275008058,jefe_carnicero:3960858519,jefe_reina:1797472449,jefe_brujo:394200053,jefe_helicoptero:735525245,jefe_super:2746383944,jefe_gusano:1865293446,jefe_platillo:885303067,robados_0:2372323718,robados_1:2682727078,robados_2:705900282,robados_3:1342949525,bestias:3399235960};
 function partida(segundos,armar){
   let h=2166136261;const mez=v=>{h=Math.imul(h^Math.round((v||0)*1000),16777619)>>>0};
   const its=objetosDeAhora().filter(k=>ITEMS[k].w>0);let n=0;

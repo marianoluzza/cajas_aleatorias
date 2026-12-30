@@ -2,13 +2,14 @@
 // La pantalla de Ayuda (tecla H) se arma sola con estos datos.
 
 // ---------- Objetos (salen de las cajas y van a la barra) ----------
-// w = qué tan seguido sale en las cajas (más alto = más seguido)
+// w = qué tan seguido sale en las cajas (más alto = más seguido; los que curan se reparten entre ellos: ver SALUD)
 // usos = durabilidad (golpes, balas, segundos...). Cuando llega a 0 el objeto se gasta.
 // unidad = cómo se llaman los usos en la ayuda
 // auto = se sigue usando mientras mantenés apretado el clic
 // barra = se gasta de a poco (combustible, batería) en vez de a unidades
 // fin = mensaje cuando se gasta
-// comida = se come con clic y da esa vida
+// comida = se come (o se toma) con clic y da esa vida
+// queda = lo que te queda en la mano después de comerlo, y resto = cómo se avisa
 // soloCoop = sale solo cuando juegan dos o más
 const ITEMS={
   katana:{name:'Katana',w:16,usos:30,unidad:'golpes',auto:true,fin:'¡Se rompió la katana!',
@@ -37,12 +38,20 @@ const ITEMS={
     desc:'Mantené el clic sobre un zombie o una caja, arrastralo y soltalo para lanzarlo.'},
   superheroe:{name:'Traje de superhéroe',w:6,
     desc:'Durante 15 segundos, tus piñas con la mano vacía eliminan de un golpe.'},
-  zanahoria:{name:'Zanahoria',w:14,comida:25,
+  zanahoria:{name:'Zanahoria',w:15,comida:25,
     desc:'Clic para comerla (+25 de vida). Con F la tirás como proyectil.'},
-  banana:{name:'Banana',w:12,comida:25,
+  banana:{name:'Banana',w:13,comida:25,queda:'cascara',resto:'Te quedó la cáscara',
     desc:'Clic para comerla (+25 de vida) y te queda la cáscara en la mano. Con F la tirás entera como proyectil.'},
-  botiquin:{name:'Botiquín',w:9,
+  botiquin:{name:'Botiquín',w:10,
     desc:'Clic: te curás vos (+50 de vida). Con F curás al compañero lastimado que tengas al lado. No levanta a un caído.'},
+  suero:{name:'Suero',w:5,
+    desc:'Una bolsa de sangre: es lo que más cura (+75 de vida), pero tarda dos segundos y medio en pasar. Mientras tanto caminás lento y no podés usar otra cosa. Si cambiás de objeto se corta, y no lo perdés.'},
+  analgesicos:{name:'Analgésicos',w:7,
+    desc:'Clic para tomarlos: te curan de a poco, 30 de vida en 5 segundos. Si tomás otros, se suman.'},
+  whisky:{name:'Botella de whisky',w:7,comida:35,queda:'botella',resto:'Te quedó la botella',
+    desc:'Cura más que la comida (+35 de vida), pero por unos segundos ves todo borroso. Después te queda la botella vacía para tirarla. Con F la tirás llena.'},
+  botella:{name:'Botella vacía',w:0,
+    desc:'Te queda cuando tomás el whisky. Clic o F para tirarla: se hace pedazos en la cabeza del zombie.'},
   crucifijo:{name:'Crucifijo',w:7,soloCoop:true,
     desc:'Usalo al lado de un compañero caído y se levanta con media vida. Si el que cae sos vos y lo tenés en la barra, te levanta solo.'},
   cascara:{name:'Cáscara de banana',w:0,
@@ -97,15 +106,18 @@ const ITEMS={
     desc:'Mantené el clic: corta a todo lo que tengas adelante, y al que cortás no te puede pegar. Pero se engancha: mientras achurás casi no te podés mover, y los demás se te vienen encima. Soltá el clic para zafar.'}
 };
 
+// Lo que te cura. Entre todos salen en AJUSTES.saludEnCajas de las cajas, haya las armas que haya: el w de estos objetos solo
+// dice cuál de ellos toca. Para sumar una cura nueva: agregala acá y en ITEMS.
+const SALUD=['botiquin','suero','analgesicos','whisky','zanahoria','banana'];
 // Cómo se agrupan en la Ayuda: título y objetos, en el orden en que se ven. Lo que no esté acá sale al final, en "Otros".
 const GRUPOS_AYUDA=[
-  ['Para curarse',['botiquin','zanahoria','banana','crucifijo']],
+  ['Para curarse',[...SALUD,'crucifijo']],
   ['Cuerpo a cuerpo',['katana','hacha','bate','guitarra','motosierra','superheroe']],
   ['Armas de fuego',['pistola','escopeta','minigun']],
   ['Energía y electricidad',['laser','laserrojo','tazer']],
   ['Fuego y frío',['lanzallamas','bidon','congelador','matafuegos']],
   ['Explosivos',['granada','fragmentacion','minas','c4','lanzacohetes','ataque']],
-  ['Para lanzar',['boomerang','shuriken']],
+  ['Para lanzar',['boomerang','shuriken','botella']],
   ['Para atropellar',['auto','trineo']],
   ['Para frenar, distraer o mover zombies',['red','sopladora','cascara','cebo','hipnosis','telequinesis']],
   ['Para moverte',['piedra','doble','gancho']],
@@ -262,6 +274,10 @@ const AJUSTES={
   cofreTira:240, cofreTraga:90, cofreTeTira:120, // a los zombies: velocidad con la que los arrastra y daño por segundo; a vos: con qué fuerza te arrastra (caminás a 210)
   coopZombies:.6, coopJefe:.6, coopCajas:.6, // por cada jugador de más: parte extra de zombies por oleada, de vida de los jefes y de cajas y powerups
   botiquinVida:50, crucifijoVida:50, ayudarAlcance:80, // cuánto curan, y qué tan cerca tenés que estar del compañero
+  saludEnCajas:.16,        // qué parte de las cajas trae algo para curarte (.16 = una de cada seis)
+  sueroVida:75, sueroSegundos:2.5, sueroFrena:.5, // suero: cuánto cura, cuánto tarda y a qué parte de tu velocidad caminás mientras tanto
+  analgesicosVida:30, analgesicosSegundos:5,       // analgésicos: cuánto curan en total y en cuánto tiempo
+  whiskySegundos:6, whiskyNubla:.8, botellaDanio:45, // whisky: cuánto te nubla la vista y con qué fuerza; daño de la botella tirada
   coopVuelve:25,           // con cuánta vida vuelve en la oleada siguiente el que estaba caído
   jefeCada:3,              // cada cuántas oleadas aparece un jefe
   marcasSegundos:45,       // cuánto duran los cráteres

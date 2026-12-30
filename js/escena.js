@@ -465,6 +465,8 @@ function dibujarJugador(now){
   const s=spr('jugador',p,key,11);s.setPosition(p.x,p.y).setRotation(p.ang).setVisible(!oculto).setAlpha(alfa);tam(s,key,T);
   tinte(s,p.hurt>0?0xff7070:conEfecto('oleo')?0xc9a27a:null);
   if(EN_MANO[it])enMano(p,it,T).setVisible(!oculto).setAlpha(alfa);
+  if(p.alivio>0&&!oculto)GH.fillStyle(0x7dff8a,.16+Math.sin(now*5)*.06).fillCircle(p.x,p.y,p.r*1.7*T);
+  if(p.suero>0)escena.gTop.fillStyle(0,.65).fillRect(p.x-21,p.y-46,42,8).fillStyle(0xe63946,1).fillRect(p.x-20,p.y-45,40*(1-p.suero/AJUSTES.sueroSegundos),6); // cuánto pasó del suero
   if(it==='laserrojo'&&!oculto)visor(p.x,p.y,p.ang,p.r,!!g.beam);
   if(p.lento>0&&!oculto)GH.fillStyle(0xbfefff,.35).fillCircle(p.x,p.y,p.r*1.5);
   if(it&&!EN_MANO[it]&&it!=='laserrojo'&&it!=='shuriken'){const m=spr('mano',p,'it_'+it,11.1);m.setPosition(p.x+Math.cos(p.ang+.9)*16*T,p.y+Math.sin(p.ang+.9)*16*T).setVisible(!oculto).setAlpha(alfa);tam(m,'it_'+it,18/48*T)}
@@ -478,7 +480,7 @@ function enMano(o,it,T=1){
 }
 
 /* ---------- armas especiales ---------- */
-const TAM_PROJ={hacha:46,bate:40,red:40,katana:34,guitarra:42,boomerang:34,shuriken:32,bidon:30,matafuegos:32,cebo:28,trapezoedro:32,balon:30}; // tamaño al volar (los demás, 22)
+const TAM_PROJ={hacha:46,bate:40,red:40,katana:34,guitarra:42,boomerang:34,shuriken:32,bidon:30,matafuegos:32,cebo:28,trapezoedro:32,balon:30,whisky:34,botella:34}; // tamaño al volar (los demás, 22)
 // Trapezoedro: la caja; al abrirse, un vacío oscuro con el ojo de tres lóbulos y los tentáculos (el círculo marca hasta dónde llegan)
 function dibujarTrapezo(t,now){
   const {gSombra:GS,gLow:GL,gHalo:GH,gTop:GT}=escena,S=AJUSTES.trapezoSegundos,col=t.enemy?0xb98cff:0xe0304a,abre=abierto(t);
@@ -733,6 +735,8 @@ function dibujarEstados(G,x){
   if(g.clima.tormenta>0)list.push(['tormenta',g.clima.tormenta/AJUSTES.tormentaSegundos,0x5ca8ff]);
   if(g.clima.meteoritos>0)list.push(['meteoritos',g.clima.meteoritos/AJUSTES.meteoritosSegundos,0xff9f1c]);
   for(const k in PILDORA)if(p.efectos[k]>0)list.push([k,p.efectos[k]/PILDORA[k].segundos,hex(PILDORA[k].color)]);
+  if(p.alivio>0)list.push(['analgesicos',Math.min(1,p.alivio/AJUSTES.analgesicosSegundos),0x7dff8a]);
+  if(p.borracho>0)list.push(['whisky',p.borracho/AJUSTES.whiskySegundos,0xd98a2b]);
   if(p.jet>0)list.push(['jetpack',p.jet/AJUSTES.jetpackSegundos,0xff8c1a]);
   if(p.radar>0)list.push(['radar',p.radar/AJUSTES.radarSegundos,0x3ddc84]);
   list.forEach(([k,f,col,id=k],i)=>{

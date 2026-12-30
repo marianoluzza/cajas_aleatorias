@@ -24,7 +24,8 @@ function cuantoAlejar(L,vw,vh){
   const xs=L.map(j=>j.x),ys=L.map(j=>j.y);
   return Math.max((Math.max(...xs)-Math.min(...xs))/(vw*.72),(Math.max(...ys)-Math.min(...ys))/(vh*.62));
 }
-function ubicarCamaras(sc,vw,vh,dt){
+function ubicarCamaras(sc,vw,vh,dt){acomodarCamaras(sc,vw,vh,dt);nublarCamaras(sc,dt)} // curas.js
+function acomodarCamaras(sc,vw,vh,dt){
   const cam=sc.cameras.main;
   if(!dosAca()){
     if(sc.camUI){sc.cameras.remove(sc.camUI);sc.cameras.remove(sc.cam2);sc.camUI=sc.cam2=null;for(const o of sc.children.list)o.cameraFilter=0}

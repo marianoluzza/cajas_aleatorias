@@ -116,7 +116,14 @@ let g;
 const mouse={sx:undefined,sy:undefined};
 // Los objetos que existen en esta partida (jugando solo, los del cooperativo no)
 const objetosDeAhora=()=>Object.keys(ITEMS).filter(k=>!ITEMS[k].soloCoop||cuantosJuegan>1);
-function randItem(){const ks=objetosDeAhora();let tot=0;for(const k of ks)tot+=ITEMS[k].w;let r=Math.random()*tot;for(const k of ks){r-=ITEMS[k].w;if(r<=0)return k}return ks[0]}
+// Qué trae una caja: sale según el w de cada objeto, salvo que los que curan (SALUD) juntos siempre son AJUSTES.saludEnCajas del total
+function randItem(){
+  const ks=objetosDeAhora(),suma=L=>L.reduce((n,k)=>n+ITEMS[k].w,0),salud=suma(ks.filter(k=>SALUD.includes(k))),resto=suma(ks)-salud;
+  const parte=AJUSTES.saludEnCajas,f=salud&&resto?parte/(1-parte)*resto/salud:1; // por cuánto se multiplica el w de los que curan
+  let r=Math.random()*(resto+salud*f);
+  for(const k of ks){r-=ITEMS[k].w*(SALUD.includes(k)?f:1);if(r<=0)return k}
+  return ks[0];
+}
 // cada caja ya sabe qué tiene adentro (la clarividencia lo muestra)
 function newBox(pos,extra){return{x:pos.x,y:pos.y,t:Math.random()*6,vx:0,vy:0,fall:0,item:randItem(),...extra}}
 // Cada jugador tiene lo suyo: cuerpo, barra, mira y lo que está usando. g.p es el jugador del que se está hablando
@@ -177,6 +184,7 @@ function update(dt){
   updateArmas(dt);
   updatePowerups(dt);
   updatePoderes(dt); // poderes.js: clon, clima y píldora
+  cadaUno(()=>updateCuras(dt)); // curas.js: whisky, suero y analgésicos
   updateOleadas(dt);
   updateCajas(dt);
   updateHeli(dt);
@@ -189,7 +197,7 @@ function update(dt){
 /* ---------- caídos (cooperativo) ---------- */
 // El que se queda sin vida queda en el piso, sin hacer nada y sin que lo ataquen, hasta que alguien lo levante o empiece otra oleada.
 function soltarTodo(p){
-  p.down=false;p.hurt=0;p.mov=false;p.beam=p.hielo=null;p.spin=0;
+  p.down=false;p.hurt=0;p.mov=false;p.beam=p.hielo=null;p.spin=0;cortarCuras(p);
   if(p.tk)con(p,tkRelease);
   if(p.gancho){if(p.gancho.o)p.gancho.o.held=false;p.gancho=null}
 }
@@ -232,7 +240,7 @@ function movePlayer(dt){
   if(g.gancho?.estado==='sube')return; // el gancho de escalada te está llevando
   const vuela=p.jet>0;
   const [mx,my]=haciaDonde(p);
-  const vel=210*(p.suit>0?1.2:1)*(p.speed>0?AJUSTES.velocidadExtra:1)*(vuela?AJUSTES.jetpackVelocidad:1)*(g.spin>0&&g.bar[g.sel]==='minigun'?.55:1)*(p.lento>0?.5:1)*(p.enganchado>0?AJUSTES.motosierraFrena:1)*(!vuela&&enLaguna(p.x,p.y)?AJUSTES.lagunaLento:1); // con la minigun girando, con la motosierra enganchada o en una laguna caminás más lento
+  const vel=210*(p.suit>0?1.2:1)*(p.speed>0?AJUSTES.velocidadExtra:1)*(vuela?AJUSTES.jetpackVelocidad:1)*(g.spin>0&&g.bar[g.sel]==='minigun'?.55:1)*(p.lento>0?.5:1)*(p.enganchado>0?AJUSTES.motosierraFrena:1)*(p.suero>0?AJUSTES.sueroFrena:1)*(!vuela&&enLaguna(p.x,p.y)?AJUSTES.lagunaLento:1); // con la minigun girando, con la motosierra enganchada, con el suero puesto o en una laguna caminás más lento
   p.mov=!!(mx||my);
   if(mx||my){
     const l=Math.max(1,Math.hypot(mx,my));p.x+=mx/l*vel*dt;p.y+=my/l*vel*dt;p.walk+=dt*12; // con la palanca a medias camina más despacio

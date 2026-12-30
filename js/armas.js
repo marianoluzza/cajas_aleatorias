@@ -133,8 +133,7 @@ function airStrike(){
 // Botiquín: cura al que le digas (vos con clic, el compañero lastimado más cercano con F)
 function curar(j){
   if(!j||j.hp>=100){say(cuantosJuegan>1&&!j?'Acercate a un compañero lastimado':'Ya tenés toda la vida');return}
-  const n=Math.min(AJUSTES.botiquinVida,100-j.hp);j.hp+=n;g.p.cd=.3;consume();
-  g.fx.push({k:'txt',x:j.x,y:j.y-24,t:.9,s:'+'+Math.round(n),c:'#7dff8a'},{k:'poof',x:j.x,y:j.y,t:.4,c:'#7dff8a'});
+  g.p.cd=.3;consume();sanar(j,AJUSTES.botiquinVida); // curas.js
   sonar('curar',520,.2,'triangle',.06,1.8);say(j===g.p?'Te curaste':'¡Lo curaste!');
 }
 const cercaTuyo=lista=>masCercano(lista.filter(j=>j!==g.p),g.p.x,g.p.y,AJUSTES.ayudarAlcance);
@@ -166,11 +165,13 @@ function use(){
   if(it==='detonador'){detonar();return}
   if(it==='lanzacohetes'){p.cd=.45;cohete();spendUse(g.sel);return}
   if(it==='ataque'){airStrike();return}
-  const vida=ITEMS[it].comida;
+  if(usarCura(it))return; // curas.js
+  const {comida:vida,queda,resto}=ITEMS[it];
   if(vida){
-    p.cd=.3;p.hp=Math.min(100,p.hp+vida);let queda='';
-    if(it==='banana'){g.bar[g.sel]='cascara';g.uses[g.sel]=1;g.dirty=true;queda='. Te quedó la cáscara: tirala con clic o F'}else consume();
-    say('¡Ñam! +'+vida+' de vida'+queda);sonar('comer',520,.12,'triangle',.06,1.6);g.fx.push({k:'txt',x:p.x,y:p.y-24,t:.8,s:'+'+vida,c:'#7dff8a'});return;
+    p.cd=.3;p.hp=Math.min(100,p.hp+vida);
+    if(queda){g.bar[g.sel]=queda;g.uses[g.sel]=1;g.dirty=true}else consume();
+    if(it==='whisky'&&!p.esClon)p.borracho=AJUSTES.whiskySegundos;
+    say((it==='whisky'?'¡Glup! +':'¡Ñam! +')+vida+' de vida'+(queda?'. '+resto+': tirala con clic o F':''));sonar('comer',520,.12,'triangle',.06,1.6);g.fx.push({k:'txt',x:p.x,y:p.y-24,t:.8,s:'+'+vida,c:'#7dff8a'});return;
   }
   if(it==='botiquin'){curar(p);return}
   if(it==='crucifijo'){usarCrucifijo();return}
@@ -187,7 +188,7 @@ function use(){
 }
 
 // Daño de lo que tirás con F (lo demás, 22)
-const DANIO_TIRADO={katana:60,guitarra:60,hacha:95,bate:50};
+const DANIO_TIRADO={katana:60,guitarra:60,hacha:95,bate:50,whisky:AJUSTES.botellaDanio,botella:AJUSTES.botellaDanio};
 function throwIt(){
   const p=g.p,it=g.bar[g.sel];
   if(p.cd>0)return;
@@ -200,7 +201,7 @@ function throwIt(){
   if(it==='minigun'||it==='lanzacohetes'){consume();say('Soltaste: '+ITEMS[it].name);return}
   if(it==='ataque'){airStrike();return}
   if(it==='telequinesis'){if(g.tk)return;consume();say('Soltaste la Telequinesis');return}
-  if(['pistola','laser','escopeta','lanzallamas','laserrojo','botiquin','sopladora','motosierra','tazer'].includes(it)){consume();say('Soltaste: '+ITEMS[it].name);return}
+  if(['pistola','laser','escopeta','lanzallamas','laserrojo','botiquin','suero','analgesicos','sopladora','motosierra','tazer'].includes(it)){consume();say('Soltaste: '+ITEMS[it].name);return}
   p.cd=.35;const a=p.ang,c=Math.cos(a),s=Math.sin(a);
   if(it==='minas'){
     g.mines.push({x:p.x,y:p.y,arm:.9,boom:0});p.cd=.3;sonar('mina',300,.08,'square',.04,.7);
@@ -421,7 +422,7 @@ function updateProyectiles(dt){ // los de los jugadores
     }
     const z=!gone&&blancos({x:q.x,y:q.y,r:8,...TODOS})[0]; // tus aliados también frenan los tiros, pero no los lastiman
     if(z){const kb=q.spin===0?.12:.4;herir(z,q.dmg,{tag:tagTiro(q),kx:q.vx*kb,ky:q.vy*kb});gone=true}
-    if(gone){g.proj.splice(g.proj.indexOf(q),1);if(q.k==='zanahoria')splat(q.x,q.y,'#ff8c1a',6);else if(q.k==='banana')splat(q.x,q.y,'#ffe066',6);else if(q.spin===0&&wall)splat(q.x-sx,q.y-sy,'#ffe066',3)}
+    if(gone){g.proj.splice(g.proj.indexOf(q),1);if(q.k==='zanahoria')splat(q.x,q.y,'#ff8c1a',6);else if(q.k==='banana')splat(q.x,q.y,'#ffe066',6);else if(q.k==='botella'||q.k==='whisky')romperBotella(q);else if(q.spin===0&&wall)splat(q.x-sx,q.y-sy,'#ffe066',3)}
   }
 }
 function updateAutos(dt){

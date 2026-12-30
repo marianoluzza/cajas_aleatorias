@@ -71,7 +71,7 @@ function updatePildora(dt){
   p.talla=(p.talla||1)+((ef.gigantismo>0?AJUSTES.gigantismoTalla:1)-(p.talla||1))*Math.min(1,dt*6); // crece y se achica de a poco
   if(ef.regeneracion>0){
     if(p.hp>0)p.hp=Math.min(100,p.hp+AJUSTES.regeneracionVida*dt);
-    p.cruzT=(p.cruzT||0)-dt;if(p.cruzT<=0&&p.hp<100){p.cruzT=.7;g.fx.push({k:'txt',x:p.x+R(-14,14),y:p.y-16,t:.7,s:'+',c:'#7dff8a'})}
+    masVerdes(p,dt);
   }
   if(ef.electrostatica>0){
     p.chispaT=(p.chispaT||0)-dt;
@@ -135,6 +135,7 @@ const ARMAS_CLON={
   hipnosis:{d:420,quieto:220,sinJefes:true},telequinesis:{d:420,quieto:220,sinJefes:true},superheroe:{d:320},c4:{d:300,quieto:260,F:true},detonador:{d:9999,quieto:260,noInicial:true},
   botiquin:{d:0,quieto:220,noInicial:true},cascara:{d:240,quieto:160,noInicial:true},zanahoria:{d:480,quieto:200,F:true,noInicial:true},banana:{d:480,quieto:200,F:true,noInicial:true},piedra:{d:9999,noInicial:true},doble:{d:9999,noInicial:true}
 };
+const GUARDA=new Set(['botiquin','suero','analgesicos']); // con esto no pelea: cuenta como estar sin arma
 const DE_CERCA=['katana','guitarra','hacha','bate','motosierra']; // para estas se arrima más
 function atacarClon(c,dt,e,d,ve){
   const it=c.bar[c.sel],A=ARMAS_CLON[it];
@@ -150,7 +151,7 @@ function atacarClon(c,dt,e,d,ve){
     const vos=g.p.hp<=60&&!g.p.caido&&Math.hypot(g.p.x-c.x,g.p.y-c.y)<AJUSTES.ayudarAlcance;
     if(vos||c.hp<=60){c.sel=cura;como(c,vos?throwIt:use);return}
   }
-  if(it==='botiquin')return;
+  if(GUARDA.has(it))return;
   if(!e)return;
   if(!A){if(d<c.r+e.r+24)como(c,use);return} // a las piñas (con el traje eliminan de un golpe)
   if(it==='superheroe'){if(d<A.d)como(c,use);return}
@@ -200,9 +201,9 @@ function updateClon(c,dt){
   }
   const d=e?Math.hypot(e.x-c.x,e.y-c.y):1e9;
   // si lo que tiene en la mano no le sirve ahora, cambia por lo otro que tenga
-  const it0=c.bar[c.sel],otro=c.bar.findIndex((k,i)=>k&&i!==c.sel);
-  if(otro>=0&&it0!=='detonador'&&(!it0||it0==='botiquin'||it0==='piedra'||it0==='doble'||(it0==='necronomicon'&&!tumbasCerca(c).length)||(e&&ARMAS_CLON[it0]?.sinJefes&&(e.boss||e.parte||e.d.inerte))))c.sel=otro;
-  const it=c.bar[c.sel],A=ARMAS_CLON[it],tiene=c.bar.filter(k=>k&&k!=='piedra'&&k!=='doble'&&k!=='botiquin').length;
+  const it0=c.bar[c.sel],otros=c.bar.map((k,i)=>i).filter(i=>c.bar[i]&&i!==c.sel),otro=otros.find(i=>!GUARDA.has(c.bar[i]))??otros[0]??-1;
+  if(otro>=0&&it0!=='detonador'&&(!it0||GUARDA.has(it0)||it0==='piedra'||it0==='doble'||(it0==='necronomicon'&&!tumbasCerca(c).length)||(e&&ARMAS_CLON[it0]?.sinJefes&&(e.boss||e.parte||e.d.inerte))))c.sel=otro;
+  const it=c.bar[c.sel],A=ARMAS_CLON[it],tiene=c.bar.filter(k=>k&&k!=='piedra'&&k!=='doble'&&!GUARDA.has(k)).length;
   // cajas: si está sin arma va a buscar una; si está tranquilo, junta otra de repuesto. No te saca las que tenés al lado
   let caja=null,bd=tiene?420:900;
   if(tiene<2&&!(c.suit>0)&&!(tiene&&d<300))for(const b of g.boxes){

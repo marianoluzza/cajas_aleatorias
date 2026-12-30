@@ -39,6 +39,9 @@ const ASSETS={
     powerup:{archivos:['assets/sonidos/maximize_006.ogg','assets/sonidos/maximize_008.ogg'],vol:0.5},
     comer:{archivos:['assets/sonidos/drop_002.ogg'],vol:0.6},
     curar:{archivos:['assets/sonidos/maximize_006.ogg'],vol:0.5},   // botiquín
+    suero:{archivos:['assets/sonidos/cloth2.ogg','assets/sonidos/cloth3.ogg'],vol:.6},      // te ponés el suero
+    analgesicos:{archivos:['assets/sonidos/drop_002.ogg'],vol:.6},
+    botella:{archivos:['assets/sonidos/glass_002.ogg','assets/sonidos/glass_004.ogg'],vol:.6}, // se rompe la botella tirada
     revivir:{archivos:['assets/sonidos/maximize_008.ogg'],vol:0.7}, // crucifijo
     gastado:{archivos:['assets/sonidos/error_004.ogg'],vol:0.4},
     barra_llena:{archivos:['assets/sonidos/error_002.ogg'],vol:0.4},

@@ -178,6 +178,26 @@ function icon(c,t,s){
     c.fillStyle='#c9ced3';rr(c,-20,-12,40,31,6);c.fill();c.fillStyle='#fbfbf7';rr(c,-20,-12,40,28,6);c.fill();
     c.fillStyle='#e63946';c.fillRect(-4,-9,8,22);c.fillRect(-11,-2,22,8);
   }
+  else if(t==='whisky'||t==='botella'){ // la misma botella, llena de ámbar o vacía
+    const llena=t==='whisky';c.rotate(.35);
+    c.fillStyle=llena?'#6b3a12':'#3f7a52';rr(c,-10,-7,20,30,5);c.fill();rr(c,-4,-21,8,18,2);c.fill();
+    c.fillStyle=llena?'#d98a2b':'#a8d8b0';rr(c,-8,-5,16,26,4);c.fill();c.fillRect(-2.5,-15,5,11);
+    if(llena){c.fillStyle='#1f2126';rr(c,-5,-24,10,6,2);c.fill()}else{c.fillStyle='#3f7a52';rr(c,-5,-22,10,4,1.5);c.fill()}
+    c.fillStyle=llena?'#fff1cf':'#dff3e2';c.fillRect(-8,3,16,11);c.fillStyle=llena?'#8a2f1b':'#6aa57c';c.fillRect(-5,6,10,2);c.fillRect(-3,10,6,1.8);
+    c.fillStyle='#ffffff99';rr(c,-7,-4,2.6,24,1.3);c.fill();
+  }
+  else if(t==='suero'){ // bolsa de sangre colgada, con su tubito
+    c.strokeStyle='#c9ced3';c.lineWidth=2.5;c.beginPath();c.arc(0,-19,4,0,7);c.stroke();
+    c.fillStyle='#e9edf0';rr(c,-13,-16,26,30,6);c.fill();c.fillStyle='#c21f30';rr(c,-10.5,-8,21,19.5,4);c.fill();c.fillStyle='#e8505f';c.fillRect(-10.5,-8,21,3);
+    c.fillStyle='#fff';c.fillRect(-2,-3,4,11);c.fillRect(-5.5,.5,11,4);
+    c.strokeStyle='#c21f30';c.lineWidth=2.6;c.beginPath();c.moveTo(0,14);c.quadraticCurveTo(0,22,8,21);c.quadraticCurveTo(16,20,17,10);c.stroke();c.fillStyle='#c9ced3';c.fillRect(15,3,4,8);
+  }
+  else if(t==='analgesicos'){ // frasco naranja de farmacia, con dos pastillas al lado
+    c.fillStyle='#c4610c';rr(c,-15,-10,24,31,5);c.fill();c.fillStyle='#ff9a3d';rr(c,-13,-8,20,27,4);c.fill();
+    c.fillStyle='#fff';c.fillRect(-13,-2,20,14);c.fillStyle='#e63946';c.fillRect(-5,0,4,10);c.fillRect(-8,3,10,4);
+    c.fillStyle='#d9dde2';rr(c,-16,-21,26,11,3);c.fill();c.fillStyle='#fff';rr(c,-16,-21,26,7,3);c.fill();
+    for(const [x,y] of [[15,17],[17,7]]){c.fillStyle='#9aa1a8';circ(c,x,y+1,5);c.fillStyle='#fff';circ(c,x,y,4.6);c.fillStyle='#c9ced3';c.fillRect(x-3,y-.7,6,1.4)}
+  }
   else if(t==='crucifijo'){
     c.fillStyle='#ffe06633';circ(c,0,-4,20);
     for(const [q,col] of [[0,'#8a6410'],[1.5,'#e8c04a']]){c.fillStyle=col;rr(c,-5+q,-21+q,10-2*q,42-2*q,3);c.fill();rr(c,-15+q,-11+q,30-2*q,10-2*q,3);c.fill()}

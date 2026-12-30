@@ -14,8 +14,8 @@ var CASOS={
   clon_distrae(){applyPowerup('clon');const c=g.clones[0];c.x=1600;c.y=1000;const z=zombi('grandote',1600,800,{hp:1e6}),l=zombi('grandote',1600,400,{hp:1e6});c.campo.fill(0);const va=clonPara(z,400)===c,no=clonPara(l,560)===null;pasar(.4);const y=z.y;return{ok:va&&no&&y>810,y,x:z.x}},
   clon_recibe_tiros(){applyPowerup('clon');const c=g.clones[0];c.inv=0;g.eproj.push({k:'bala',x:c.x-5,y:c.y,vx:1,vy:0,dmg:8,go:0,max:600,c:'#ffe066',r:3});pasar(1/60);return{ok:Math.abs(c.hp-92)<.2&&!g.eproj.length,hp:c.hp}},
   clon_boomerang_no_te_lo_da(){Math.random=()=>.5;dar('boomerang');applyPowerup('clon');const c=g.clones[0];g.bar[0]=null;zombi('grandote',1480,800,{hp:1e6,sp:0});let vio=false,volvio=false;pasar(5,()=>{if(!c.bar.includes('boomerang'))vio=true;else if(vio)volvio=true});return{ok:vio&&volvio&&!g.bar.includes('boomerang')}},
-  // el clon con cada arma: la usa, lastima, no te toca la barra ni te hace daño ni te mueve
-  ...Object.fromEntries(Object.keys(ITEMS).filter(k=>ITEMS[k].w>0&&!ITEMS[k].soloCoop).map(k=>['clon_con_'+k,()=>{
+  // el clon con cada arma: la usa, lastima, no te toca la barra ni te hace daño ni te mueve (el suero y los analgésicos te los guarda: están en curas.js)
+  ...Object.fromEntries(Object.keys(ITEMS).filter(k=>ITEMS[k].w>0&&!ITEMS[k].soloCoop&&!['suero','analgesicos'].includes(k)).map(k=>['clon_con_'+k,()=>{
     if(k!=='boomerang')Math.random=azar;dar('zanahoria');g.bar[1]='minas';g.uses[1]=2;applyPowerup('clon');const c=g.clones[0];c.bar.fill(null);c.uses.fill(0);c.sel=0;c.t=99;darleAlClon(c,k);if(k==='banana'||k==='botiquin')c.hp=50;
     const x0=g.p.x,z=zombi('grandote',k==='minas'?1380:1450,800,{hp:4000,max:4000}),z2=zombi('comun',1440,860,{hp:3000,max:3000});let uso=0;const u0=c.uses[0];
     if(k==='necronomicon')for(const y of [700,900])killZ(zombi('comun',1380,y)); // necesita alguien a quien levantar

@@ -48,7 +48,7 @@ var CASOS={
   ayuda_armas_por_grupo(){ // cada objeto una sola vez, bajo su título, y nada sin agrupar
     const ver=()=>{ayudaTab='armas';showHelp(()=>{});const r={};let t='(sin título)';for(const e of document.querySelector('.cards').children){if(e.tagName==='H3'){if(r[t=e.textContent])throw Error('título repetido: '+t);r[t]=[]}else(r[t]??=[]).push(e.querySelector('b').textContent)}return r};
     const nombres=ks=>ks.map(k=>ITEMS[k].name).sort().join(),mal=[];
-    for(const n of [1,2]){jugando(n===1?[null]:['teclado',0]);const r=ver(),arriba=$('ov').scrollTop,ts=Object.keys(r),curan=['botiquin','zanahoria','banana',...n>1?['crucifijo']:[]];
+    for(const n of [1,2]){jugando(n===1?[null]:['teclado',0]);const r=ver(),arriba=$('ov').scrollTop,ts=Object.keys(r),curan=['botiquin','suero','analgesicos','whisky','zanahoria','banana',...n>1?['crucifijo']:[]];
       if(nombres(objetosDeAhora().filter(k=>!ITEMS[k].oculto))!==Object.values(r).flat().sort().join())mal.push(n+': faltan o se repiten');
       if([...r[ts[0]]].sort().join()!==nombres(curan))mal.push(n+': primero no va lo que cura: '+r[ts[0]]);
       if(arriba)mal.push(n+': no se abre arriba de todo: '+arriba);
