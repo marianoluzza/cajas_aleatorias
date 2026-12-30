@@ -117,3 +117,9 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .puntajes td,.puntajes th{padding:5px 12px;border-bottom:1px solid #ffffff22}
 .puntajes .num{text-align:right;font-variant-numeric:tabular-nums}
 .puntajes tr.yo{background:#ff7a1a40;font-weight:800}
+/* para comparar los diseños del menú (js/menus.js) */
+#menuSel{position:absolute;left:8px;bottom:8px;display:flex;gap:3px;z-index:70;opacity:.6}
+#menuSel:hover{opacity:1}
+#menuSel a{font:600 12px Rubik,sans-serif;color:#fff;background:#000a;text-decoration:none;border-radius:6px;padding:3px 8px}
+#menuSel a.on{background:#ffd23f;color:#1b1d22}
+html:not([data-pantalla=menu]) #menuSel{display:none}

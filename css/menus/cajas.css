@@ -1,0 +1,110 @@
+/* Menú 3, "Cajas que se abren". Los botones son transparentes: la caja se dibuja encima, en #cjLienzo (js/menus/cajas.js) */
+html[data-menu="3"]{--u:min(100vw/1366,100vh/625);--tinta:#3b1f4a;--crema:#fff4dc;--coral:#ff5a4e;--titulo:"Titan One","Arial Black",sans-serif;--letra:"Baloo 2","Trebuchet MS",Rubik,sans-serif}
+html[data-menu="3"]:not([data-pantalla=pausa],[data-pantalla=fin],[data-pantalla=prueba]) #ov:not([hidden]){background:#12a69c;padding:0;overflow:hidden;display:block;color:var(--tinta);font-family:var(--letra)}
+/* #ovf sin capa propia: los rayos van atrás del menú y el canvas adelante */
+html[data-menu="3"] #ovf{position:static;overflow:visible}
+/* 156vmax alcanza para tapar las esquinas al girar. steps: 30 pasos por segundo; en cada cuadro del monitor era lo más caro de todo el menú */
+#cjRayos{position:fixed;left:50%;top:42%;width:156vmax;height:156vmax;margin:-78vmax;background:repeating-conic-gradient(#1bb5a9 0 9deg,#12a69c 9deg 18deg);animation:cjGira 90s steps(2700) infinite;z-index:0}
+#cjLienzo{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+@keyframes cjGira{to{transform:rotate(1turn)}}
+html[data-menu="3"]:not([data-pantalla=pausa],[data-pantalla=fin],[data-pantalla=prueba]) #ovc{z-index:1;padding:0;font-family:var(--letra)}
+.cjOculto{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+/* ---------- el menú ---------- */
+html[data-menu="3"][data-pantalla=menu] #ovc{position:absolute;inset:0;display:grid;grid-template-rows:minmax(0,1fr) auto minmax(calc(94*var(--u)),.3fr) auto calc(46*var(--u));grid-template-columns:100%;justify-items:center}
+html[data-menu="3"][data-pantalla=menu] #ovc button{margin:0;padding:0;min-height:0;background:none;box-shadow:none;color:transparent;font-size:calc(14*var(--u));border-radius:calc(12*var(--u));overflow:hidden;opacity:1;transform:none}
+html[data-menu="3"][data-pantalla=menu] #ovc button:focus-visible{outline:calc(5*var(--u)) solid #fff;outline-offset:calc(5*var(--u))}
+.cjLogo{grid-area:1/1;place-self:center;width:calc(420*var(--u));height:min(100%,calc(170*var(--u)))}
+#ovc:has(.cjNota) .cjLogo{place-self:start center;margin-top:calc(8*var(--u));height:calc(100% - 58*var(--u));max-height:calc(170*var(--u))}
+#ov p.cjNota{grid-area:1/1;align-self:end;margin:0 0 calc(12*var(--u));max-width:none;padding:calc(3*var(--u)) calc(16*var(--u));background:var(--crema);border-radius:99px;font:600 calc(16*var(--u))/1.4 var(--letra);color:var(--tinta)}
+.cjEstante{grid-row:2;position:relative;display:flex;justify-content:space-between;align-items:end;width:calc(1280*var(--u));height:calc(138*var(--u))}
+.cjEstante::after{content:"";position:absolute;z-index:-1;left:calc(-20*var(--u));right:calc(-20*var(--u));top:calc(100% - 9*var(--u));height:calc(25*var(--u));border-radius:calc(6*var(--u));background:linear-gradient(#ff8479 0 42%,#e2463b 42%)}
+/* sin publicar no hay puntajes ni sugerencias: lo que queda va al medio */
+.cjEstante:not(:has(#puntajes)){justify-content:center;gap:calc(34*var(--u))}
+html[data-menu="3"] #jugadores{display:flex;align-items:end;gap:calc(18*var(--u));margin:0}
+#j1{width:calc(126*var(--u));height:calc(126*var(--u))}#j2{width:calc(158*var(--u));height:calc(132*var(--u))}#enred{width:calc(146*var(--u));height:calc(122*var(--u))}
+.cjControles{display:flex;gap:calc(16*var(--u));margin-left:calc(16*var(--u))}
+.cjControles button{width:calc(166*var(--u));height:calc(106*var(--u))}
+.cjOtras{display:flex;align-items:end;gap:calc(16*var(--u))}
+html[data-menu="3"] .cjOtras button{width:calc(122*var(--u));height:calc(118*var(--u))}html[data-menu="3"] .cjOtras #sugerir{width:calc(130*var(--u));height:calc(110*var(--u))}
+.cjTeclas{display:flex;flex-wrap:wrap;gap:calc(3*var(--u)) calc(12*var(--u));align-content:center;justify-content:center;width:calc(376*var(--u));height:calc(110*var(--u));margin-left:calc(4*var(--u));padding:calc(6*var(--u));background:var(--crema);border-radius:calc(10*var(--u));font:600 calc(16.5*var(--u))/1.2 var(--letra);box-shadow:inset 0 calc(-5*var(--u)) 0 #e6d3a8;transform:rotate(-.8deg)}
+.cjTeclas em{font-style:normal;font-size:calc(13*var(--u));line-height:1.35}.cjTeclas.mando{font-size:calc(13.5*var(--u));row-gap:0}
+html[data-menu="3"] .cjTeclas kbd{min-width:calc(19*var(--u));padding:0 calc(5*var(--u));margin-right:1px;font:800 calc(14*var(--u))/1.45 var(--letra);background:var(--tinta);color:#fff;border:0;border-radius:calc(5*var(--u))}
+.cjTeclas.mando kbd{font-size:calc(11*var(--u))}
+.cjMapas{grid-row:4;position:relative;width:100%;display:flex;justify-content:center;gap:calc(26*var(--u));align-items:end}
+.cjMapas::before{content:"";position:absolute;z-index:-1;inset:calc(100% - 44*var(--u)) 0 calc(-46*var(--u));background:linear-gradient(#ffd45c 0 calc(7*var(--u)),#ffc22e calc(7*var(--u)))}
+.cjMapas button{width:calc(230*var(--u));height:calc(162*var(--u))}
+.cjMapas [data-map=fabrica]{height:calc(170*var(--u))}.cjMapas [data-map=trinchera]{height:calc(154*var(--u))}.cjMapas [data-map=bosque]{height:calc(158*var(--u))}
+
+html[data-menu="3"] #menuSel{opacity:.8}html[data-menu="3"] #menuSel a.on{background:#fff}
+html[data-menu="3"][data-pantalla=menu] #dbgBtn{z-index:3;background:#0007;color:#fff;opacity:.6}
+
+/* ---------- los anexos: una hoja que sale de una caja gigante ---------- */
+#cjCajon{position:fixed;left:50%;bottom:0;width:min(98vw,calc(1290*var(--u)));height:calc(74*var(--u));transform:translate(-50%,320%);transition:transform .35s cubic-bezier(.3,1.5,.5,1);--c:#4457d6;z-index:0}
+html[data-pantalla=ayuda] #cjCajon{--c:#e8374a}html[data-pantalla=puntajes] #cjCajon{--c:#e99a16}html[data-pantalla=sugerencias] #cjCajon{--c:#9a68e0}
+html:is([data-pantalla=ayuda],[data-pantalla=puntajes],[data-pantalla=sugerencias],[data-pantalla=red],[data-pantalla=sala]) #cjCajon{transform:translate(-50%,0)}
+#cjCajon b{position:absolute;left:3%;right:3%;bottom:100%;height:calc(26*var(--u));background:#241130;clip-path:polygon(3% 0,97% 0,103% 100%,-3% 100%)}
+#cjCajon u{position:absolute;inset:0;border-radius:4px 4px 0 0;background:linear-gradient(#fff5 0 calc(5*var(--u)),#0000 calc(5*var(--u))),repeating-linear-gradient(115deg,#fff1 0 calc(26*var(--u)),#0000 calc(26*var(--u)) calc(52*var(--u))),var(--c)}
+/* sin filter y de a pasos: con filter y recorte a la vez, estas dos aletas costaban más que todo el resto */
+#cjCajon i{position:absolute;bottom:100%;width:13%;height:calc(120*var(--u));background:linear-gradient(90deg,#0002,#0000),color-mix(in srgb,var(--c) 72%,#000);clip-path:polygon(0 0,62% 6%,100% 100%,28% 100%);left:-3.6%;transform-origin:70% 100%;animation:cjAleta 3.4s steps(34) infinite alternate}
+#cjCajon i+i{left:auto;right:-3.6%;scale:-1 1;animation-delay:-1.4s}
+@keyframes cjAleta{from{transform:rotate(-5deg)}50%{transform:rotate(-.5deg)}to{transform:rotate(4deg)}}
+
+html[data-menu="3"]:is([data-pantalla=ayuda],[data-pantalla=puntajes],[data-pantalla=sugerencias],[data-pantalla=red],[data-pantalla=sala]){
+& #ovc{position:absolute;left:50%;top:calc(14*var(--u));bottom:0;width:min(96vw,calc(920*var(--u)));transform:translate(-50%,0);display:flex;flex-direction:column;align-items:center;padding:calc(14*var(--u)) calc(26*var(--u)) calc(84*var(--u));font-size:calc(17*var(--u));line-height:1.35}
+& #ovc::before{content:"";position:absolute;z-index:-1;inset:0 0 calc(74*var(--u));background:var(--crema);border-radius:calc(20*var(--u)) calc(20*var(--u)) 0 0;box-shadow:inset 0 calc(8*var(--u)) 0 #fff,inset 0 calc(-26*var(--u)) calc(20*var(--u)) calc(-14*var(--u)) #3b1f4a40}
+& #ovc h2{font:400 calc(40*var(--u))/1.1 var(--titulo);color:var(--coral);margin:0 0 calc(8*var(--u))}
+& #ovc p{margin:calc(4*var(--u)) auto;max-width:70ch}
+& #ovc .nota{font-size:calc(14.5*var(--u));opacity:.85}
+& #ovc .error{color:#c2182b}
+& #ovc .dir{color:#2b48c9;font-size:1.1em}
+& #ovc button{margin:0;min-height:0;padding:calc(9*var(--u)) calc(22*var(--u));font:400 calc(18*var(--u))/1.2 var(--titulo);color:#fff;background:var(--coral);border-radius:calc(12*var(--u));box-shadow:0 calc(5*var(--u)) 0 #b8322a}
+& #ovc button:hover,& #ovc button:focus-visible{background:#ff7467}
+& #ovc button:active{translate:0 calc(3*var(--u));transform:none;box-shadow:0 calc(2*var(--u)) 0 #b8322a}
+& #ovc button:focus-visible,& #ovc :is(input,textarea):focus-visible{outline:calc(4*var(--u)) solid #2b6df0;outline-offset:calc(3*var(--u))}
+& #ovc .tabs{gap:calc(8*var(--u));margin:calc(16*var(--u)) 0 calc(8*var(--u));flex:none}
+& #ovc .tabs+.tabs{margin-top:0}
+& #ovc .tabs button{font-size:calc(16*var(--u));padding:calc(7*var(--u)) calc(14*var(--u));background:#8a5fb0;box-shadow:0 calc(4*var(--u)) 0 #5f3c82}
+& #ovc .tabs button:is(:hover,:focus-visible){background:#a077c6}
+& #ovc .tabs button.on{background:#ffc22e;color:var(--tinta);box-shadow:0 calc(4*var(--u)) 0 #cf8f0c}
+/* Volver es la cinta de la caja gigante */
+& #volver{position:absolute!important;left:50%;bottom:calc(15*var(--u));translate:-50% 0;white-space:nowrap;padding-inline:calc(40*var(--u))!important;background:var(--crema)!important;color:var(--tinta)!important;box-shadow:0 calc(5*var(--u)) 0 #0004!important}
+& #volver:active{translate:-50% calc(3*var(--u))!important}
+& #volver:is(:hover,:focus-visible){background:#ffd23f!important}
+/* lo largo baja adentro de su caja */
+& .cards,& #tabla{flex:1 1 0;min-height:0;width:100%;overflow-y:auto;scrollbar-color:#8a5fb0 #0000;scrollbar-width:thin}
+& .cards{grid-template-columns:repeat(auto-fill,minmax(calc(262*var(--u)),1fr));align-content:start;gap:calc(10*var(--u));max-width:none;margin:0;padding:calc(4*var(--u)) calc(10*var(--u)) calc(14*var(--u))}
+& .cards h3{font:400 calc(21*var(--u))/1.2 var(--titulo);color:#8a5fb0;margin:calc(8*var(--u)) 0 0}
+& .card{background:#fff;border-radius:calc(14*var(--u));padding:calc(9*var(--u));gap:calc(10*var(--u));box-shadow:0 calc(4*var(--u)) 0 #ecdab0}
+& .card canvas{width:calc(70*var(--u));height:calc(70*var(--u));background:#d9f3ef;border-radius:calc(12*var(--u))}
+& .card:hover canvas{animation:cjSalta .5s cubic-bezier(.3,1.6,.5,1)}
+& .card b{font:400 calc(16*var(--u))/1.15 var(--titulo);color:var(--tinta)}
+& .card p{font-size:calc(13.5*var(--u));line-height:1.25;margin:2px 0}
+& .card small{font-weight:800;font-size:calc(13*var(--u));color:#0d7d75}
+& .puntajes{width:min(94%,calc(620*var(--u)));margin:calc(6*var(--u)) auto;border-collapse:separate;border-spacing:0 calc(5*var(--u));font-size:calc(19*var(--u));font-weight:600}
+& .puntajes th{font-size:calc(14*var(--u));color:#8a5fb0}
+& .puntajes td,& .puntajes th{border:0;padding:calc(5*var(--u)) calc(14*var(--u))}
+& .puntajes td{background:#fff}& .puntajes td:first-child{border-radius:calc(10*var(--u)) 0 0 calc(10*var(--u));font-family:var(--titulo);color:#8a5fb0}& .puntajes td:last-child{border-radius:0 calc(10*var(--u)) calc(10*var(--u)) 0}
+& .puntajes tr:nth-child(2) td{background:#ffd447}& .puntajes tr:nth-child(3) td{background:#dfe6ee}& .puntajes tr:nth-child(4) td{background:#f3bd8d}
+& .puntajes tr.yo td{box-shadow:inset 0 0 0 2px var(--coral)}
+& #ovc .sugerir{width:100%;max-width:calc(680*var(--u));margin:0}
+& #ovc .sugerir textarea{font:600 calc(19*var(--u))/1.4 var(--letra);background:#fff repeating-linear-gradient(#0000 0 calc(1.4em - 2px),#d8cdf0 calc(1.4em - 2px) 1.4em) local 0 calc(10*var(--u));color:var(--tinta);border:calc(3*var(--u)) solid #a677e8;border-radius:calc(12*var(--u));padding:calc(10*var(--u)) calc(14*var(--u));resize:none}
+& #ovc .entrar{gap:calc(12*var(--u));margin:calc(56*var(--u)) 0 0;font-weight:800;font-size:calc(24*var(--u))}
+& #ovc .entrar input{font:400 calc(28*var(--u)) var(--titulo);background:#fff;color:var(--tinta);border:calc(3*var(--u)) solid #4457d6;border-radius:calc(12*var(--u));padding:calc(6*var(--u))}
+& #crear{margin-top:calc(70*var(--u))!important;font-size:calc(30*var(--u))!important;padding:calc(18*var(--u)) calc(44*var(--u))!important}
+& #ovc:has(#crear){justify-content:center;font-size:calc(20*var(--u))}& #ovc:has(#crear) h2{font-size:calc(52*var(--u))}
+& #ovc:has(#texto){justify-content:space-evenly}
+& .lugares{gap:calc(12*var(--u));margin:calc(66*var(--u)) 0 calc(6*var(--u));width:100%;flex-wrap:nowrap}
+& .lugares span{flex:1 1 0;background:#fff;border:0;border-bottom:calc(6*var(--u)) solid var(--col);border-radius:calc(10*var(--u));padding:calc(5*var(--u));font-size:calc(15*var(--u));font-weight:800}
+& .lugares .libre{--col:#d9c9a4;opacity:1;color:#8d7b6a;background:#f6e8c6}
+& .maps{display:flex;gap:calc(14*var(--u));max-width:none;margin:auto 0 0;align-items:end}
+& #ovc .maps button{width:calc(160*var(--u));height:calc(112*var(--u));padding:0;background:none!important;box-shadow:none;color:transparent;overflow:hidden;opacity:1;font-size:calc(14*var(--u));display:block;transform:none;translate:none}
+& #ovc .maps button *{font-size:calc(11*var(--u));line-height:1}
+}
+@keyframes cjSalta{0%{transform:none}35%{transform:translateY(-10px) rotate(-9deg) scale(1.15)}70%{transform:translateY(2px) rotate(4deg) scale(.96)}100%{transform:none}}
+
+/* al empezar: las hojas de la caja se abren sobre la partida */
+#cjTelon{position:fixed;inset:0;z-index:80;pointer-events:none;overflow:hidden}
+#cjTelon i{position:absolute;top:-12%;bottom:-12%;left:-10%;width:60.2%;background:linear-gradient(90deg,#0000 88%,#0003),repeating-linear-gradient(90deg,#0000000d 0 3px,#0000 3px 16px),var(--col);transform-origin:0 100%;border-right:22px solid #ffe9b8}
+#cjTelon i+i{left:auto;right:-10%;border-right:0;border-left:22px solid #ffe9b8;transform-origin:100% 100%}
+@media (prefers-reduced-motion:reduce){#cjRayos,#cjCajon i,html[data-menu="3"] .card:hover canvas{animation:none!important}#cjCajon{transition:none}}

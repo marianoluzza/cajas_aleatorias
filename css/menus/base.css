@@ -1,0 +1,10 @@
+/* Lo común a todos los diseños del menú (?menu=1…6): el menú y sus anexos ocupan toda la ventana. La pausa, el final y el modo prueba quedan como estaban. */
+html[data-menu]:not([data-pantalla=pausa],[data-pantalla=fin],[data-pantalla=prueba]) #ov:not([hidden]){position:fixed;inset:0;z-index:50}
+html[data-menu]:not([data-pantalla=pausa],[data-pantalla=fin],[data-pantalla=prueba]):has(#ov:not([hidden])) body{overflow:hidden}
+html[data-menu] :is(#msg,#banner){z-index:60}
+/* #ovf: el fondo de cada diseño. No se borra al cambiar de pantalla, así lo que se mueve no vuelve a empezar */
+#ovf{position:fixed;inset:0;overflow:hidden}
+html:is([data-pantalla=pausa],[data-pantalla=fin],[data-pantalla=prueba]) #ovf{display:none}
+html[data-menu] #ovc{position:relative}
+/* que el display de un diseño no deje el menú encima de la partida */
+html[data-menu] #ov[hidden]{display:none!important}

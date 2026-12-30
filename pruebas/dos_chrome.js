@@ -2,7 +2,7 @@
 // LAN (si esta PC tiene red), como lo haría otra PC. La corre correr.js; los detalles finos de la red están en casos/red.js.
 const dormir=ms=>new Promise(r=>setTimeout(r,ms));
 // Hace correr el juego sin dibujar: más liviano que dos Chrome dibujando por software
-const ANDAR=`escena.game.loop.sleep();window.reloj??=setInterval(()=>escena.update(performance.now(),16),16);1`;
+const ANDAR=`escena.game.loop.sleep();typeof menuQuieto==='undefined'||(menuQuieto=true);window.reloj??=setInterval(()=>escena.update(performance.now(),16),16);1`;
 module.exports=async function dosChrome({abrir,anfitrion,invitado}){
   let t0=Date.now();const rs=[],anota=(k,ok,mas)=>{rs.push([k,{ok:!!ok,...mas,ms:Date.now()-t0}]);t0=Date.now()};
   const esperar=async(h,e,ms=8000)=>{const t=Date.now();let v;while(Date.now()-t<ms){v=await h.ev(e);if(v)return v;await dormir(60)}throw Error('no pasó: '+e+' · en pantalla: '+await h.ev("$('ovc').textContent.slice(0,300)"))};

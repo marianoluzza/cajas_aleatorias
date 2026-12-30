@@ -118,7 +118,7 @@ function abrirPanelPrueba(){
       <fieldset><legend>Powerups</legend><div class="grilla">${marcas('powerups',Object.entries(POWERUPS).map(([k,p])=>[k,p.name]),D.powerups)}</div></fieldset>
       <fieldset><legend>Zombies al empezar</legend><div class="grilla">${Object.entries(ZT).map(([k,z])=>`<label><input type="number" name="z_${k}" min="0" max="30" value="${cant[k]||''}" placeholder="0"> ${esc(z.name)}</label>`).join('')}</div></fieldset>
       <button type="submit">Probar</button> <button type="button" id="dbgSacar" class="sec">Sacar modo prueba</button> <button type="button" id="dbgVolver" class="sec">Volver</button>
-    </form>`);
+    </form>`,'prueba');
   const f=$('dbgForm');
   // no más de 10 armas
   f.addEventListener('change',e=>{if(e.target.name==='armas'&&f.querySelectorAll('[name=armas]:checked').length>10){e.target.checked=false;say('La barra tiene 10 lugares')}});
@@ -133,10 +133,11 @@ function abrirPanelPrueba(){
     const zs=Object.keys(ZT).map(k=>[k,+v('z_'+k)||0]).filter(([,n])=>n>0);
     if(zs.length)q.set('zombies',zs.map(([k,n])=>k+':'+n).join(','));
     for(const n of ['dios','infinito','sinzombies'])if(f.elements[n].checked)q.set(n,'');
+    if(MENU_PEDIDO!==null)q.set('menu',MENU_PEDIDO);
     const s=q.toString().replace(/=(?=&|$)/g,'').replace(/%3A/g,':').replace(/%2C/g,','); // ?dios en vez de ?dios=
     location.href=location.pathname+(s?'?'+s:'');
   };
-  $('dbgSacar').onclick=()=>{location.href=location.pathname};
+  $('dbgSacar').onclick=()=>{location.href=location.pathname+(MENU_PEDIDO!==null?'?menu='+encodeURIComponent(MENU_PEDIDO):'')};
   $('dbgVolver').onclick=volver;
   f.querySelector('select').focus();
 }

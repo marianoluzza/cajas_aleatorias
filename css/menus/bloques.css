@@ -1,0 +1,153 @@
+/* Menú 6, "Mundo de bloques". El mundo lo dibuja js/menus/bloques.js en #mundo; acá están los carteles, los paneles y dónde va cada zona que se toca.
+   Todo se mide en --u: 1/1366 del ancho o 1/625 del alto de la ventana, lo que quede más chico. --s es el alto que sobra y --m el margen de cada costado. */
+html[data-menu="6"]{--u:min(calc(100vw/1366),calc(100vh/625));--s:calc(100vh - 625*var(--u));--m:calc((100vw - 1366*var(--u))/2);--letra:'Russo One','Trebuchet MS',system-ui,sans-serif;--texto:Nunito,'Trebuchet MS',system-ui,sans-serif;--tinta:#1d2b57;--amar:#ffd23f}
+html[data-menu="6"]:not([data-pantalla=pausa],[data-pantalla=fin],[data-pantalla=prueba]) #ov:not([hidden]){background:linear-gradient(#2186ec,#66c5fc 45%,#ccf2ff);padding:0;display:block;overflow:hidden;color:var(--tinta);font-family:var(--texto)}
+#mundo{position:absolute;inset:0;width:100%;height:100%;display:block}
+
+/* ---------- el menú ---------- */
+html[data-menu="6"][data-pantalla=menu] #ovc{position:absolute;inset:0;padding:0}
+[data-menu="6"][data-pantalla=menu] #ovc>*{position:absolute;margin:0}
+[data-menu="6"] #titulo{left:calc(var(--m) + 26*var(--u));top:calc(29*var(--u) + .06*var(--s));width:calc(505*var(--u));height:calc(134*var(--u))}
+[data-menu="6"] #titulo span{position:absolute;opacity:0}
+[data-menu="6"][data-pantalla=menu] #ovc button{background:none;box-shadow:none;border:0;border-radius:0;padding:0;margin:0;min-height:0;color:var(--tinta);position:absolute;outline:0;transform:none;opacity:1}
+[data-menu="6"] .isla{width:calc(300*var(--u));height:calc(265*var(--u));left:calc(var(--m) + var(--c)*var(--u) - 150*var(--u));clip-path:polygon(18% 0,82% 0,100% 48%,86% 78%,86% 100%,14% 100%,14% 78%,0 48%)}
+[data-menu="6"] .i0{--c:170}[data-menu="6"] .i1{--c:427}[data-menu="6"] .i2{--c:683}[data-menu="6"] .i3{--c:939}[data-menu="6"] .i4{--c:1196}
+[data-menu="6"] :is(.i0,.i2,.i4){top:calc(140*var(--u) + .3*var(--s))}
+[data-menu="6"] :is(.i1,.i3){top:calc(278*var(--u) + .62*var(--s))}
+[data-menu="6"] .chica{width:calc(160*var(--u));height:calc(176*var(--u));top:calc(408*var(--u) + .92*var(--s));left:calc(var(--m) + var(--c)*var(--u) - 80*var(--u))}
+[data-menu="6"] .chica#ayuda{--c:170}[data-menu="6"] .chica#puntajes{--c:683}[data-menu="6"] .chica#sugerir{--c:1196}
+[data-menu="6"][data-pantalla=menu] #jugadores{position:static}
+[data-menu="6"] .modo{top:calc(4*var(--u) + .05*var(--s));height:calc(146*var(--u))}
+[data-menu="6"] #j1{left:calc(var(--m) + 648*var(--u));width:calc(160*var(--u))}
+[data-menu="6"] #j2{left:calc(var(--m) + 840*var(--u));width:calc(198*var(--u))}
+[data-menu="6"] #enred{left:calc(var(--m) + 1078*var(--u));width:calc(262*var(--u))}
+
+/* los carteles: tablitas con canto */
+[data-menu="6"] .cartel{position:absolute;left:50%;bottom:calc(5*var(--u));translate:-50% 0;white-space:nowrap;display:flex;flex-direction:column;align-items:center;font:400 calc(19*var(--u))/1.1 var(--letra);background:#fff;padding:calc(4*var(--u)) calc(13*var(--u)) calc(5*var(--u));border-radius:calc(5*var(--u));box-shadow:0 calc(5*var(--u)) 0 #a9bede,0 calc(9*var(--u)) calc(8*var(--u)) #0b2a5c40;transition:transform .12s,background-color .12s,box-shadow .12s}
+[data-menu="6"] .isla .cartel{font-size:calc(23*var(--u));padding-inline:calc(18*var(--u))}
+[data-menu="6"] .isla .cartel b{font-weight:700}
+[data-menu="6"] .isla small{font:900 max(12px,calc(13.5*var(--u)))/1.2 var(--texto);color:#4d6293}
+[data-menu="6"] .on .cartel{background:#62e04a;box-shadow:0 calc(5*var(--u)) 0 #2f9a2a,0 calc(9*var(--u)) calc(8*var(--u)) #0b2a5c40}
+[data-menu="6"] .vivo .cartel{background:var(--amar);box-shadow:0 calc(5*var(--u)) 0 #d18a00,0 0 0 calc(3*var(--u)) #fff;transform:translateY(calc(-3*var(--u))) scale(1.08)}
+[data-menu="6"] button:focus-visible:not(.vivo) .cartel{outline:calc(3*var(--u)) solid var(--amar)}
+[data-menu="6"] .vivo .cartel small{color:#6b4a00}
+[data-menu="6"] button:active .cartel{transform:translateY(calc(4*var(--u))) scale(1.03);transition-duration:.03s}
+[data-menu="6"] button:disabled .cartel{background:#dbe6f3;color:#7086ab;box-shadow:0 calc(4*var(--u)) 0 #a9bede}
+[data-menu="6"] button:disabled .cartel small{color:#8a9dbd}
+
+/* quién juega con qué, abajo de "2 en esta PC" */
+[data-menu="6"] .controles{position:absolute;left:calc(var(--m) + 820*var(--u));top:calc(156*var(--u) + .12*var(--s));width:calc(238*var(--u));display:grid;gap:calc(7*var(--u))}
+[data-menu="6"][data-pantalla=menu] #ovc .control{position:relative;display:flex;align-items:center;gap:calc(8*var(--u));width:100%;height:calc(36*var(--u));padding:0 calc(8*var(--u));background:#fff;border-left:calc(8*var(--u)) solid var(--col);border-radius:calc(5*var(--u));box-shadow:0 calc(4*var(--u)) 0 #a9bede;font:900 max(11.5px,calc(12.3*var(--u)))/1.05 var(--texto);text-align:left;white-space:nowrap}
+[data-menu="6"][data-pantalla=menu] #ovc .control.vivo{background:var(--amar);box-shadow:0 calc(4*var(--u)) 0 #d18a00,0 0 0 calc(3*var(--u)) #fff}
+[data-menu="6"][data-pantalla=menu] #ovc .control:disabled{background:#ffe0dc;color:#a3271b;box-shadow:0 calc(4*var(--u)) 0 #d99a92}
+[data-menu="6"] .aviso{margin:0;padding:calc(4*var(--u)) calc(8*var(--u));font:900 max(11.5px,calc(12.5*var(--u)))/1.15 var(--texto);background:var(--tinta);color:#fff;border-radius:calc(5*var(--u));text-align:center}
+[data-menu="6"] .ico{position:relative;flex:none;width:calc(36*var(--u));height:calc(26*var(--u))}
+[data-menu="6"] .ico b{position:absolute;box-sizing:border-box}
+[data-menu="6"] .tec b{width:calc(11*var(--u));height:calc(11*var(--u));background:var(--tinta);color:#fff;font:700 calc(8*var(--u))/calc(10*var(--u)) var(--texto);text-align:center;border-radius:calc(2*var(--u));box-shadow:0 calc(2*var(--u)) 0 #7e90bb;top:calc(13*var(--u));left:calc(1*var(--u))}
+[data-menu="6"] .tec b:nth-child(1){top:0;left:calc(13*var(--u))}[data-menu="6"] .tec b:nth-child(3){left:calc(13*var(--u))}[data-menu="6"] .tec b:nth-child(4){left:calc(25*var(--u))}
+[data-menu="6"] :is(.joy,.falta){background:var(--tinta);border-radius:calc(5*var(--u));height:calc(18*var(--u));margin-top:calc(8*var(--u))}
+[data-menu="6"] :is(.joy,.falta) b:nth-child(1){width:calc(5*var(--u));height:calc(15*var(--u));left:calc(8*var(--u));top:calc(-9*var(--u));background:#ff5a4a;border-radius:calc(3*var(--u));transform-origin:50% 100%}
+[data-menu="6"] :is(.joy,.falta) b:nth-child(n+2){width:calc(6*var(--u));height:calc(6*var(--u));top:calc(6*var(--u));left:calc(20*var(--u));background:#62e04a}
+[data-menu="6"] :is(.joy,.falta) b:nth-child(3){left:calc(28*var(--u));background:var(--amar)}
+@keyframes b6-tecla{0%,60%,100%{translate:0 0;background:var(--tinta)}25%{translate:0 calc(2*var(--u));background:#e8453a}}
+@keyframes b6-palanca{0%,100%{rotate:-32deg}50%{rotate:32deg}}
+@keyframes b6-boton{0%,100%{scale:1}40%{scale:1.6}}
+@keyframes b6-cambia{0%,100%{transform:none}45%{transform:translateY(calc(-7*var(--u))) rotate(-9deg) scale(1.2)}}
+[data-menu="6"] .vivo .ico{animation:b6-cambia .5s ease-out}
+[data-menu="6"] .vivo .tec b{animation:b6-tecla .55s infinite}
+[data-menu="6"] .vivo .tec b:nth-child(2){animation-delay:.14s}[data-menu="6"] .vivo .tec b:nth-child(3){animation-delay:.28s}[data-menu="6"] .vivo .tec b:nth-child(4){animation-delay:.42s}
+[data-menu="6"] .vivo .joy b:nth-child(1){animation:b6-palanca .42s ease-in-out infinite}
+[data-menu="6"] .vivo .joy b:nth-child(n+2){animation:b6-boton .4s infinite}[data-menu="6"] .vivo .joy b:nth-child(3){animation-delay:.2s}
+
+/* las teclas, abajo de la segunda isla, entre Ayuda y Puntajes */
+[data-menu="6"] :is(.teclas,.controles-ayuda) kbd{background:#fff;color:var(--tinta);border:0;border-radius:4px;box-shadow:0 3px 0 #a9bede;font:900 13px/1.5 var(--texto);padding:0 7px;min-width:0}
+[data-menu="6"] .teclas{left:calc(var(--m) + 258*var(--u));top:calc(551*var(--u) + .9*var(--s));width:calc(336*var(--u));display:flex;justify-content:space-evenly;pointer-events:none;background:#12408a70;border-radius:calc(6*var(--u));padding:calc(6*var(--u)) 0 calc(8*var(--u))}
+[data-menu="6"] #ovc .teclas p{margin:0;display:flex;align-items:center;gap:calc(7*var(--u));font:900 max(11.5px,calc(12.5*var(--u)))/1 var(--texto);color:#fff;text-shadow:0 1px 2px #0b3a7c}
+[data-menu="6"] .teclas kbd{display:grid;place-items:center;height:calc(22*var(--u));min-width:calc(22*var(--u));padding:0 calc(5*var(--u));font-size:calc(13*var(--u));line-height:1;text-shadow:none;animation:b6-tecla2 3.2s infinite}
+[data-menu="6"] .cruz{display:grid;grid-template-columns:repeat(3,calc(22*var(--u)));gap:calc(5*var(--u)) calc(3*var(--u))}
+[data-menu="6"] .cruz .w{grid-column:2}[data-menu="6"] .cruz .a{grid-column:1;animation-delay:.4s}[data-menu="6"] .cruz .s{animation-delay:.8s}[data-menu="6"] .cruz .d{animation-delay:1.2s}
+[data-menu="6"] .teclas .clic{animation-delay:1.7s}[data-menu="6"] .teclas p:nth-child(3) kbd{animation-delay:2.2s}
+@keyframes b6-tecla2{0%,14%,100%{transform:none;box-shadow:0 3px 0 #a9bede;background:#fff}7%{transform:translateY(3px);box-shadow:0 0 0 #a9bede;background:var(--amar)}}
+
+/* ---------- los anexos: un panel a la derecha, y a la izquierda la isla en grande ---------- */
+html[data-menu="6"]:is([data-pantalla=ayuda],[data-pantalla=puntajes],[data-pantalla=sugerencias],[data-pantalla=red]) #ovc{position:absolute;left:32vw;right:3vw;top:50%;translate:0 -50%;max-height:94vh;display:flex;flex-direction:column;align-items:center;gap:10px;padding:18px 26px 22px;background:#f3f8ff;border-radius:10px;box-shadow:inset 0 0 0 4px #fff,0 10px 0 #8fb0de,0 20px 30px #0b2a5c50;animation:b6-panel .45s cubic-bezier(.2,1.3,.4,1)}
+@keyframes b6-panel{from{transform:translateX(60vw)}}
+html[data-menu="6"][data-pantalla=ayuda] #ovc{height:94vh}
+html[data-menu="6"]:is([data-pantalla=ayuda],[data-pantalla=puntajes],[data-pantalla=sugerencias],[data-pantalla=red],[data-pantalla=sala]) #ov :is(h2,p){margin:0}
+html[data-menu="6"]:is([data-pantalla=ayuda],[data-pantalla=puntajes],[data-pantalla=sugerencias],[data-pantalla=red],[data-pantalla=sala]) #ov h2{font:400 clamp(28px,5.6vh,46px)/1 var(--letra);color:var(--tinta);letter-spacing:.5px}
+html[data-menu="6"]:is([data-pantalla=ayuda],[data-pantalla=puntajes],[data-pantalla=sugerencias],[data-pantalla=red],[data-pantalla=sala]) #ovc button{font:400 20px/1.1 var(--letra);color:var(--tinta);background:var(--amar);border-radius:6px;box-shadow:0 5px 0 #d18a00;margin:0;min-height:44px;padding:8px 24px;transition:transform .1s,background-color .1s}
+html[data-menu="6"]:is([data-pantalla=ayuda],[data-pantalla=puntajes],[data-pantalla=sugerencias],[data-pantalla=red],[data-pantalla=sala]) #ovc :is(button.sec,.tab){background:#fff;box-shadow:0 5px 0 #a9bede}
+html[data-menu="6"]:is([data-pantalla=ayuda],[data-pantalla=puntajes],[data-pantalla=sugerencias],[data-pantalla=red],[data-pantalla=sala]) #ovc .tab{min-height:36px;padding:5px 13px;font-size:17px}
+html[data-menu="6"]:is([data-pantalla=ayuda],[data-pantalla=puntajes],[data-pantalla=sugerencias],[data-pantalla=red],[data-pantalla=sala]) #ovc .tab.on{background:#62e04a;box-shadow:0 5px 0 #2f9a2a}
+html[data-menu="6"]:is([data-pantalla=ayuda],[data-pantalla=puntajes],[data-pantalla=sugerencias],[data-pantalla=red],[data-pantalla=sala]) #ovc button:not([data-map]):is(:hover,:focus-visible):enabled{transform:translateY(-4px);outline:3px solid #fff;outline-offset:0;background-color:#ffe27a}
+html[data-menu="6"]:is([data-pantalla=ayuda],[data-pantalla=puntajes],[data-pantalla=sugerencias],[data-pantalla=red],[data-pantalla=sala]) #ovc button:not([data-map]):active:enabled{transform:translateY(4px)}
+[data-menu="6"] #ovc #volver::before{content:'';display:inline-block;width:.62em;height:.62em;margin-right:.5em;border:solid currentColor;border-width:0 0 .2em .2em;rotate:45deg}
+[data-menu="6"] #ovc #volver:is(:hover,:focus-visible)::before{animation:b6-vuelve .5s infinite}
+@keyframes b6-vuelve{50%{translate:-.35em 0}}
+html[data-menu="6"]:not([data-pantalla=pausa],[data-pantalla=fin],[data-pantalla=prueba]) #ovc .tabs{margin:0;gap:8px}
+html[data-menu="6"]:not([data-pantalla=pausa],[data-pantalla=fin],[data-pantalla=prueba]) #ovc .nota{opacity:.8}
+html[data-menu="6"]:not([data-pantalla=pausa],[data-pantalla=fin],[data-pantalla=prueba]) #ovc p.error{color:#c22a1a;font-weight:900}
+
+/* ayuda */
+[data-menu="6"][data-pantalla=ayuda] .cards{flex:1 1 0;min-height:0;overflow-y:auto;width:100%;max-width:none;margin:0;padding:4px 8px 8px;grid-template-columns:repeat(auto-fill,minmax(min(270px,100%),1fr));align-content:start;scrollbar-color:#8fb0de #dfeafa;scroll-behavior:smooth}
+[data-menu="6"][data-pantalla=ayuda] .cards h3{font:400 22px/1 var(--letra);color:#2673ee;margin:10px 0 0}
+[data-menu="6"][data-pantalla=ayuda] .card{background:#fff;border-radius:8px;box-shadow:0 4px 0 #c5d6ee;color:var(--tinta);transition:transform .12s}
+[data-menu="6"][data-pantalla=ayuda] .card canvas{background:#9adcff;border-radius:6px;box-shadow:inset 0 -6px 0 #76cf4a}
+[data-menu="6"][data-pantalla=ayuda] .card b{font:400 18px/1.1 var(--letra);color:var(--tinta)}
+[data-menu="6"][data-pantalla=ayuda] .card p{margin:2px 0 4px}
+[data-menu="6"][data-pantalla=ayuda] .card small{color:#1c7f3c;font-weight:900}
+@keyframes b6-salto{0%,100%{transform:none}40%{transform:translateY(-9px) rotate(-6deg) scale(1.12)}70%{transform:translateY(0) scale(1.08,.92)}}
+[data-menu="6"][data-pantalla=ayuda] .card:hover{transform:translateY(-3px)}
+[data-menu="6"][data-pantalla=ayuda] .card:hover canvas{animation:b6-salto .55s infinite}
+[data-menu="6"] .controles-ayuda{width:100%;font-size:14px;font-weight:700}
+[data-menu="6"] .controles-ayuda summary{cursor:pointer;font:400 16px/1.2 var(--letra);color:#2673ee}
+[data-menu="6"] #ov .controles-ayuda p{max-width:none;display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;margin:6px 0 0}
+[data-menu="6"] .controles-ayuda kbd{box-shadow:0 2px 0 #a9bede}
+
+/* puntajes */
+[data-menu="6"] #tabla{flex:0 1 auto;min-height:0;overflow-y:auto;width:min(520px,100%);scrollbar-color:#8fb0de #dfeafa}
+[data-menu="6"] #tabla:has(table){min-height:120px}
+[data-menu="6"] .puntajes{margin:0 auto;width:100%;border-collapse:separate;border-spacing:0 5px;font-weight:700}
+[data-menu="6"] .puntajes th{color:#4d6293;padding-block:0;border:0}
+[data-menu="6"] .puntajes td{background:#fff;border:0;font-size:18px}
+[data-menu="6"] .puntajes td:first-child{font:400 20px/1 var(--letra);text-align:center;border-radius:6px 0 0 6px;width:52px}
+[data-menu="6"] .puntajes td:last-child{border-radius:0 6px 6px 0}
+[data-menu="6"] .puntajes tr:nth-child(2) td:first-child{background:#ffd23f}[data-menu="6"] .puntajes tr:nth-child(3) td:first-child{background:#cfdaeb}[data-menu="6"] .puntajes tr:nth-child(4) td:first-child{background:#e9a368}
+[data-menu="6"] .puntajes tr.yo{background:none}[data-menu="6"] .puntajes tr.yo td{background:#c8f7bd}
+
+/* sugerencias y red */
+[data-menu="6"] #ov .sugerir{width:min(600px,100%);max-width:none;display:flex;flex-wrap:wrap;gap:10px 14px;justify-content:center}
+[data-menu="6"] #ov .sugerir>p{width:100%}
+[data-menu="6"] #ov .sugerir>p[hidden]{display:none}
+[data-menu="6"] #ov .sugerir textarea{font:700 18px/1.4 var(--texto);background:#fff;color:var(--tinta);border-radius:6px;box-shadow:inset 0 0 0 3px #a9bede;height:clamp(90px,24vh,190px);resize:none}
+[data-menu="6"] #ov .sugerir textarea:focus{outline:4px solid var(--amar)}
+[data-menu="6"][data-pantalla=red] #ovc{gap:18px;padding-block:30px;font-size:18px;font-weight:700}
+[data-menu="6"][data-pantalla=red] #ovc #crear{font-size:28px;padding:14px 34px}
+[data-menu="6"] #ov .entrar{margin:0;font:400 20px/1 var(--letra)}
+[data-menu="6"] #ov .entrar input{font:400 30px/1 var(--letra);background:#fff;color:var(--tinta);border-radius:6px;box-shadow:inset 0 0 0 3px #a9bede}
+[data-menu="6"] #ov .entrar input:focus{outline:4px solid var(--amar)}
+
+/* la sala: las mismas islas, y un muñeco por cada lugar */
+html[data-menu="6"][data-pantalla=sala] #ovc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;padding:2.2vh 3vw 2.6vh;gap:calc(6*var(--u))}
+[data-menu="6"][data-pantalla=sala] #ovc>h2,[data-menu="6"][data-pantalla=sala] #ovc>p{color:#fff!important;text-shadow:0 2px 0 #1558a8,0 0 10px #1558a8a0;font-weight:900;max-width:94vw}
+[data-menu="6"][data-pantalla=sala] .lugares{margin:calc(76*var(--u)) 0 calc(46*var(--u));gap:calc(24*var(--u));flex-wrap:nowrap}
+[data-menu="6"][data-pantalla=sala] .lugares span{position:relative;width:calc(196*var(--u));text-align:center;white-space:nowrap;background:#fff;border:0;border-bottom:calc(5*var(--u)) solid var(--col);border-radius:5px;padding:calc(4*var(--u)) 6px;font:900 max(12.5px,calc(14*var(--u)))/1.2 var(--texto)}
+[data-menu="6"][data-pantalla=sala] .lugares .libre{--col:#a9bede;opacity:1;background:#ffffffb0;color:#4d6293}
+[data-menu="6"][data-pantalla=sala] .maps{display:flex;flex-wrap:nowrap;justify-content:center;gap:0;max-width:none;width:100%;margin:auto 0}
+html[data-menu="6"][data-pantalla=sala] #ovc .maps button{position:relative;flex:0 1 calc(262*var(--u));height:calc(232*var(--u));background:none;box-shadow:none;outline:0;padding:0;display:block;opacity:1}
+[data-menu="6"][data-pantalla=sala] #ovc .maps span{position:absolute;left:50%;bottom:calc(4*var(--u));translate:-50% 0;white-space:nowrap;font:400 calc(21*var(--u))/1.1 var(--letra);background:#fff;padding:calc(5*var(--u)) calc(14*var(--u));border-radius:5px;box-shadow:0 calc(5*var(--u)) 0 #a9bede;transition:transform .12s}
+[data-menu="6"][data-pantalla=sala] #ovc .maps small{display:none}
+[data-menu="6"][data-pantalla=sala] #ovc .maps .vivo span{background:var(--amar);box-shadow:0 calc(5*var(--u)) 0 #d18a00,0 0 0 3px #fff;transform:translateY(-3px) scale(1.08)}
+[data-menu="6"][data-pantalla=sala] #ovc .maps :disabled span{background:#dbe6f3;color:#7086ab}
+
+/* al empezar, el mundo se rompe en bloques */
+.rompe{position:fixed;inset:0;z-index:90;pointer-events:none;overflow:hidden}
+.rompe canvas{position:absolute;animation:b6-rompe .34s ease-in both}
+@keyframes b6-rompe{20%{transform:scale(.92)}to{transform:translate(var(--x),70px) rotate(var(--g)) scale(0)}}
+
+/* sin 3D en la placa: cada zona es una tarjeta de color */
+.sin3d #titulo span{opacity:1!important;font:400 calc(58*var(--u))/1 var(--letra);color:#fff;text-shadow:0 4px 0 var(--tinta)}
+html.sin3d[data-pantalla=menu] #ovc :is(.isla,.chica,.modo){background:linear-gradient(#fff0,#76cf4a 60%)}
+html.sin3d[data-pantalla=menu] #ovc .vivo{background:linear-gradient(#fff6,#ffd23f 60%)}
+
+@media (prefers-reduced-motion:reduce){[data-menu="6"] #ovf~*,[data-menu="6"] #ovc,[data-menu="6"] #ovc *,[data-menu="6"] #ovc *::before{animation:none!important;transition:none!important}}

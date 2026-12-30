@@ -60,7 +60,7 @@ function showPuntajes(volver,mapa,jugadores,mio){
     <div class="tabs">${Object.entries(MAPAS).map(([id,m])=>boton('pmapa',id,m.nombre,id===mapa)).join('')}</div>
     <div class="tabs">${[1,2,3,4].map(n=>boton('pcuantos',n,n===1?'1 jugador':'De a '+n,n===jugadores)).join('')}</div>
     <div id="tabla"><p>Buscando…</p></div>
-    <button id="volver">Volver</button>`);
+    <button id="volver">Volver</button>`,'puntajes');
   const otra=(q,m,n)=>{showPuntajes(volver,m,n,mio);document.querySelector(q)?.focus()};
   document.querySelectorAll('[data-pmapa]').forEach(b=>b.onclick=()=>otra(`[data-pmapa="${b.dataset.pmapa}"]`,b.dataset.pmapa,jugadores));
   document.querySelectorAll('[data-pcuantos]').forEach(b=>b.onclick=()=>otra(`[data-pcuantos="${b.dataset.pcuantos}"]`,mapa,+b.dataset.pcuantos));
@@ -82,7 +82,7 @@ function showSugerencias(volver){
     <form class="sugerir"><textarea id="texto" rows="5" maxlength="1000" aria-label="Tu sugerencia"></textarea>
       <p class="nota">${donde.mapa?'Va también en qué mapa y oleada estabas. ':''}Si querés que te contesten, dejá cómo encontrarte.</p>
       <p class="error" hidden></p><button type="submit">Mandar</button> <button type="button" id="volver" class="sec">Volver</button></form>
-    <p class="nota">El juego también anota cada partida (mapa, cuántos juegan, oleada, puntos, duración y cuántas van en este navegador) para saber cuánto se usa, sin nada que diga quién sos.</p>`);
+    <p class="nota">El juego también anota cada partida (mapa, cuántos juegan, oleada, puntos, duración y cuántas van en este navegador) para saber cuánto se usa, sin nada que diga quién sos.</p>`,'sugerencias');
   const f=document.querySelector('form.sugerir'),t=$('texto'),b=f.querySelector('[type=submit]'),salir=()=>{ayudaAbierta=false;volver()};
   t.value=borrador;t.oninput=()=>borrador=t.value;$('volver').onclick=salir;
   f.onsubmit=async e=>{
@@ -90,7 +90,7 @@ function showSugerencias(volver){
     b.disabled=true;
     try{
       await pedirLibro('sugerencias',{texto:t.value,...donde});borrador='';if(!f.isConnected)return;
-      showOv('<h2>¡Gracias!</h2><p>Ya quedó anotada.</p><button id="volver">Volver</button>');$('volver').onclick=salir;$('volver').focus();
+      showOv('<h2>¡Gracias!</h2><p>Ya quedó anotada.</p><button id="volver">Volver</button>','sugerencias');$('volver').onclick=salir;$('volver').focus();
     }catch(x){b.disabled=false;const p=f.querySelector('.error');p.hidden=false;p.textContent=x.message}
   };
   t.focus();

@@ -156,7 +156,7 @@ function showRed(codigo='',error=''){
     ${error?`<p class="error">${escapar(error)}</p>`:''}
     <button id="crear">Crear una sala</button>
     <form id="entrar" class="entrar"><label>Código <input id="codigo" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${codigo}"></label> <button type="submit">Entrar</button></form>
-    <button id="volver" class="sec">Volver</button>`);
+    <button id="volver" class="sec">Volver</button>`,'red');
   const hacerlo=(texto,fn)=>{
     $('ovc').innerHTML=`<h2>Jugar en red</h2><p>${texto}</p>`;
     fn().catch(e=>{if(!red.rol||red.rol==='anfitrion'){Object.assign(red,{rol:null,sala:null});showRed(codigo,e.message)}});
@@ -181,7 +181,7 @@ function showSala(){
     ${anfi?`<p><b>${total>red.mios.length?'Elegí el mapa para empezar:':'Esperando a que entre alguien…'}</b></p>
       <div class="maps">${Object.entries(MAPAS).map(([id,m])=>`<button data-map="${id}"${total>red.mios.length?'':' disabled'}><span>${m.nombre}</span><small>${m.desc}</small></button>`).join('')}</div>`
       :S.jugando?'<p>Están jugando. Entrás en la próxima partida.</p>':'<p>Esperando a que el anfitrión elija el mapa…</p>'}
-    <button id="volver" class="sec">${anfi?'Cerrar la sala':'Salir de la sala'}</button>`);
+    <button id="volver" class="sec">${anfi?'Cerrar la sala':'Salir de la sala'}</button>`,'sala');
   document.querySelectorAll('[data-map]').forEach(b=>b.onclick=()=>start(b.dataset.map));
   $('volver').onclick=()=>salirDeRed();
   (document.querySelector(`[data-map="${foco||mapaId}"]:not(:disabled)`)||$('volver')).focus();

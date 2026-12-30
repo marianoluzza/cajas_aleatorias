@@ -3,12 +3,14 @@
 /* ---------- pantallas ---------- */
 const volverDeAca=()=>g.state==='play'?renderPause:g.state==='over'?renderFin:showMenu; // la pantalla que está abierta ahora
 const botonSugerir=()=>enNube()?' <button id="sugerir" class="sec">Sugerencias</button>':'';
-function showOv(html){
-  $('ovc').innerHTML=html;$('ov').hidden=false;
+// pantalla: cuál es, para los diseños de js/menus.js
+function showOv(html,pantalla){
+  $('ovc').innerHTML=html;$('ov').hidden=false;ponerPantalla(pantalla);
   const b=$('go');if(b){b.onclick=()=>start(mapaId);b.focus()}
   const m=$('menu');if(m)m.onclick=()=>{if(esInvitado())salirDeRed();else showMenu()};
   const h=$('ayuda');if(h)h.onclick=()=>showHelp(volverDeAca());
   const s=$('sugerir');if(s)s.onclick=()=>showSugerencias(volverDeAca());
+  avisarDisenio(pantalla);
 }
 function showMenu(foco){
   terminoPartida('salida');
@@ -17,7 +19,8 @@ function showMenu(foco){
   ayudaAbierta=false;arreglarControles();
   const dos=cuantosJuegan>1,falta=faltaControl();
   if(typeof foco!=='string')foco=document.activeElement?.closest('#jugadores')&&document.activeElement.id; // si se rearma solo, seguís en el mismo botón
-  showOv(`<h2>Cajas Aleatorias</h2>
+  const D=datosMenu(document.documentElement.dataset.pantalla==='menu'&&!$('ov').hidden);
+  showOv(disenio?disenio.html(D):`<h2>Cajas Aleatorias</h2>
     ${dos?'<p class="nota"><b>Teclado:</b> <kbd>WASD</kbd> moverse, mouse apuntar, clic usar, <kbd>F</kbd> lanzar / soltar, <kbd>E</kbd> abrir caja, <kbd>1</kbd>…<kbd>0</kbd> elegir espacio, <kbd>P</kbd> pausa</p>':`<p>Los zombies invadieron todo. Agarrá las cajas sorpresa y sobreviví con lo que te toque. ¡Ojo, no podés saltar!</p>
     <div class="keys">
       <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> moverse</span>
@@ -37,7 +40,7 @@ function showMenu(foco){
     </div>
     <p><b>Elegí el mapa:</b></p>
     <div class="maps">${Object.entries(MAPAS).map(([id,m])=>`<button data-map="${id}"${falta?' disabled':''}><span>${m.nombre}</span><small>${m.desc}</small><small>Récord${dos?' de a '+cuantosJuegan:''}: ${bestOf(claveRecord(id))}</small></button>`).join('')}</div>
-    <button id="ayuda" class="sec">Ayuda: armas, powerups y enemigos</button>${enNube()?' <button id="puntajes" class="sec">Mejores puntajes</button>':''}${botonSugerir()}`);
+    <button id="ayuda" class="sec">Ayuda: armas, powerups y enemigos</button>${enNube()?' <button id="puntajes" class="sec">Mejores puntajes</button>':''}${botonSugerir()}`,'menu');
   if($('puntajes'))$('puntajes').onclick=()=>showPuntajes(showMenu,mapaId,cuantosJuegan);
   const btns=document.querySelectorAll('[data-map]');
   btns.forEach(b=>b.onclick=()=>start(b.dataset.map));
@@ -45,6 +48,7 @@ function showMenu(foco){
   $('j2').onclick=()=>{cuantosJuegan=2;showMenu('j2')};
   $('enred').onclick=()=>showRed();
   if(dos)controles.forEach((_,n)=>$('control'+n).onclick=()=>{cambiarControl(n);showMenu('control'+n)});
+  disenio?.alMontar?.($('ovc'),D);
   ((foco&&$(foco))||(falta?$('j2'):document.querySelector(`[data-map="${mapaId}"]`)||btns[0]))?.focus();
 }
 function gameOver(){
@@ -58,7 +62,7 @@ function renderFin(){
   showOv(`<h2>${varios?'¡Los atraparon!':'¡Te atraparon!'}</h2><p>${MAPAS[mapaId].nombre}: ${varios?'llegaron':'llegaste'} a la oleada <b>${g.wave}</b> con <b>${g.score}</b> puntos.</p>
     <p>${g.record?'¡Nuevo récord!':'Récord: <b>'+bestOf(claveRecord(mapaId))+'</b>'}</p>
     <div id="top"></div>
-    ${inv?'<p>Esperando a que el anfitrión empiece otra…</p>':'<button id="go">Jugar de nuevo</button>'} <button id="menu" class="sec">${inv?'Salir de la sala':red.rol?'Volver a la sala':'Elegir mapa'}</button>${botonSugerir()}`);
+    ${inv?'<p>Esperando a que el anfitrión empiece otra…</p>':'<button id="go">Jugar de nuevo</button>'} <button id="menu" class="sec">${inv?'Salir de la sala':red.rol?'Volver a la sala':'Elegir mapa'}</button>${botonSugerir()}`,'fin');
   pedirNombre();
   if(!red.rol&&g.jugadores.some(j=>j.sinMando)&&!DEBUG)$('go').onclick=showMenu; // falta un joystick: que lo vea en el menú
 }
@@ -73,7 +77,7 @@ function start(id){
 function renderPause(){
   ayudaAbierta=false;
   const tapada=esInvitado()&&g.tapada;
-  showOv('<h2>Pausa</h2>'+(tapada?'<p>El anfitrión tapó o minimizó la ventana del juego. Sigue cuando vuelva.</p>':g.pauso&&g.jugadores.length>1?`<p>Pausó el jugador ${g.pauso.n+1}.</p>`:'')+`${tapada?'':'<p>Apretá <kbd>P</kbd> para seguir jugando.</p>'}<button id="go"${tapada?' disabled':''}>Seguir</button> <button id="ayuda" class="sec">Ayuda</button> <button id="menu" class="sec">${esInvitado()?'Salir de la sala':red.rol?'Volver a la sala':'Salir al menú'}</button>${botonSugerir()}`);
+  showOv('<h2>Pausa</h2>'+(tapada?'<p>El anfitrión tapó o minimizó la ventana del juego. Sigue cuando vuelva.</p>':g.pauso&&g.jugadores.length>1?`<p>Pausó el jugador ${g.pauso.n+1}.</p>`:'')+`${tapada?'':'<p>Apretá <kbd>P</kbd> para seguir jugando.</p>'}<button id="go"${tapada?' disabled':''}>Seguir</button> <button id="ayuda" class="sec">Ayuda</button> <button id="menu" class="sec">${esInvitado()?'Salir de la sala':red.rol?'Volver a la sala':'Salir al menú'}</button>${botonSugerir()}`,'pausa');
   $('go').onclick=()=>togglePause(red.rol?locales()[0]:null);
 }
 function ponerPausa(si,quien=null){
@@ -108,7 +112,7 @@ function renderHelp(){
     ${ayudaTab==='jefes'?`<p class="nota">Cada ${AJUSTES.jefeCada} oleadas aparece un jefe. Al derrotarlo suelta 3 cajas y un powerup.</p>`:''}
     <div class="cards">${cards.map((c,i)=>`${c.grupo&&c.grupo!==cards[i-1]?.grupo?`<h3>${c.grupo}</h3>`:''}<div class="card"><canvas width="144" height="144" data-i="${i}"></canvas><div><b>${c.name}</b><p>${c.desc}</p><small>${c.extra}</small></div></div>`).join('')}</div>
     <button id="volver">Volver</button>`;
-  $('ov').hidden=false;
+  $('ov').hidden=false;ponerPantalla('ayuda');
   document.querySelectorAll('.card canvas').forEach(cvs=>{
     const c=cvs.getContext('2d'),it=cards[+cvs.dataset.i];
     c.scale(2,2);c.translate(36,36);
@@ -118,6 +122,7 @@ function renderHelp(){
   document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{ayudaTab=b.dataset.tab;renderHelp();document.querySelector(`[data-tab="${ayudaTab}"]`)?.focus()});
   $('volver').onclick=()=>{ayudaAbierta=false;ayudaVolver()};
   $('ov').scrollTop=0; // el botón Volver está abajo de todo: que el foco no lleve la pantalla hasta ahí
+  avisarDisenio('ayuda');
   $('volver').focus({preventScroll:true});
 }
 function toggleHelp(){if(!g)return;
