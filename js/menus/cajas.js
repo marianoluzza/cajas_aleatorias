@@ -20,24 +20,32 @@ function bola(c,col,px,py,r){c.fillStyle=col;circ(c,px,py,r)}
 function linea(c,col,g,...ps){c.strokeStyle=col;c.lineWidth=g;c.lineCap=c.lineJoin='round';c.beginPath();for(const [px,py] of ps)c.lineTo(px,py);c.stroke()}
 function texto(c,t,px,py,n,col,max=1e3,p){c.font=FUENTE(n,p);const m=c.measureText(t).width;c.save();c.translate(px,py);if(m>max)c.scale(max/m,max/m);c.fillStyle=col;c.textAlign='center';c.textBaseline='middle';c.fillText(t,0,0);c.restore()}
 function oscuro(col,k){const n=parseInt(col.slice(1),16),f=v=>Math.round(k<0?v*(1+k):v+(255-v)*k);return`rgb(${f(n>>16)},${f(n>>8&255)},${f(n&255)})`} // k<0 oscurece, k>0 aclara
-// Muñeco de frente, parado en (0,0) y de unos 66 de alto. o.z = zombie; brazos en radianes (0 = para abajo, 3 = para arriba)
+// Muñeco de frente, parado en (0,0) y de unos 75 de alto. o.z = zombie; si no, un adulto: cabeza chica, espalda ancha y barba; brazos en radianes (0 = para abajo, 3 = para arriba)
 function persona(c,o){
-  const {ropa='#ff8a3d',z,paso=0,brazos=[.3,.3],mira=[0,0],susto,contento}=o,piel=o.piel||(z?'#96c95e':'#f6c39a'),p=Math.sin(paso)*7,cab=Math.sin(paso*2)*1.5;
-  caja(c,'#3c4468',-11,-14+Math.min(0,p),9,14,4);caja(c,'#3c4468',2,-14+Math.min(0,-p),9,14,4);
+  const {ropa='#ff8a3d',z,paso=0,brazos=[.3,.3],mira=[0,0],susto,contento}=o,piel=o.piel||(z?'#96c95e':'#efb585'),pelo=o.pelo||'#5b3423',p=Math.sin(paso)*7,cab=Math.sin(paso*2)*1.5;
+  const pierna=z?14:27;caja(c,'#3c4468',-11,-pierna+Math.min(0,p),9,pierna,4);caja(c,'#3c4468',2,-pierna+Math.min(0,-p),9,pierna,4);
   caja(c,'#2a2f49',-13,-4+Math.min(0,p),12,5,2.5);caja(c,'#2a2f49',1,-4+Math.min(0,-p),12,5,2.5);
-  for(const s of [-1,1]){const a=brazos[s<0?0:1],hx=s*13,hy=-30+cab,mx=hx+s*Math.sin(a)*17,my=hy+Math.cos(a)*17;linea(c,ropa,8,[hx,hy],[mezcla(hx,mx,.45),mezcla(hy,my,.45)]);linea(c,piel,7,[mezcla(hx,mx,.5),mezcla(hy,my,.5)],[mx,my])}
+  for(const s of [-1,1]){const a=brazos[s<0?0:1],hx=s*(z?13:15.5),hy=(z?-30:-47)+cab,L=z?17:21,mx=hx+s*Math.sin(a)*L,my=hy+Math.cos(a)*L;linea(c,ropa,z?8:9,[hx,hy],[mezcla(hx,mx,.45),mezcla(hy,my,.45)]);linea(c,piel,7,[mezcla(hx,mx,.5),mezcla(hy,my,.5)],[mx,my])}
   c.save();c.translate(0,cab);
+  if(!z){adulto(c,o,ropa,piel,pelo);c.restore();return}
   caja(c,ropa,-14,-36,28,25,8);caja(c,'#0000001c',-14,-17,28,6,3);
-  if(z)poli(c,piel,[-8,-11],[-3,-18],[1,-11]);
+  poli(c,piel,[-8,-11],[-3,-18],[1,-11]);
   caja(c,piel,-18,-68,36,34,13);
-  if(z){caja(c,'#4d6b34',-15,-70,14,7,3);linea(c,'#4d6b34',3,[4,-67],[7,-73]);linea(c,'#4d6b34',3,[10,-66],[15,-70])}
-  else{c.fillStyle=o.pelo||'#5b3423';c.beginPath();c.moveTo(-19,-50);c.quadraticCurveTo(-21,-73,0,-73);c.quadraticCurveTo(21,-73,19,-50);c.quadraticCurveTo(14,-60,4,-59);c.quadraticCurveTo(-10,-58,-19,-50);c.fill()}
-  const ojos=z?[[-7,-52,8],[8,-51,5.5]]:[[-7,-50,5.8],[7,-50,5.8]];
-  for(const [ox,oy,r] of ojos){bola(c,'#fff',ox,oy,susto?r*1.25:r);bola(c,'#2a1a30',ox+mira[0]*r*.4,oy+mira[1]*r*.4,susto?r*.35:r*.5)}
-  if(z){caja(c,'#4a2b3e',-9,-43,17,6,3);caja(c,'#fff',-5,-43,5,4,1)}
-  else if(contento||susto){c.fillStyle='#7d2f3c';c.beginPath();c.arc(0,-43,susto?4.5:6,0,susto?7:Math.PI);c.fill()}
-  else linea(c,'#7d3f35',2.4,[-4,-41],[0,-40],[5,-42]);
+  caja(c,'#4d6b34',-15,-70,14,7,3);linea(c,'#4d6b34',3,[4,-67],[7,-73]);linea(c,'#4d6b34',3,[10,-66],[15,-70]);
+  for(const s of [-1,1]){const ox=s*7,oy=-51,r=6.2;bola(c,'#ffe45c',ox,oy,susto?r*1.25:r);bola(c,'#2a1a30',ox+mira[0]*r*.4,oy+Math.max(-.1,mira[1])*r*.4,r*.38);poli(c,'#4d6b34',[s*1.5,-51.5],[s*15.5,-57.5],[s*15,-62],[s*1.5,-56.5])}
+  caja(c,'#3d2036',-11,-44,22,8.5,3);poli(c,'#fff',[-9.5,-44],[-7,-39.5],[-4.5,-44],[-2.3,-40.5],[0,-44],[2.3,-40.5],[4.5,-44],[7,-39.5],[9.5,-44]);for(const s of [-1,1])poli(c,'#fff',[s*2.5,-35.5],[s*4.7,-39.5],[s*7,-35.5]);
   c.restore();
+}
+function adulto(c,{mira=[0,0],susto,contento},ropa,piel,pelo){ // del cinturón para arriba
+  poli(c,ropa,[-13,-54],[13,-54],[18,-50],[17,-42],[12,-25],[-12,-25],[-17,-42],[-18,-50]);poli(c,'#0000001c',[-14,-34],[14,-34],[12,-25],[-12,-25]);caja(c,'#3a2a22',-12.5,-28,25,5,1.5);caja(c,'#ffd23f',-3.5,-28.5,7,6,1.5);
+  caja(c,oscuro(piel,-.14),-5,-58,10,8,3);
+  c.fillStyle=piel;c.beginPath();c.moveTo(-13.5,-76);c.lineTo(13.5,-76);c.lineTo(13.5,-60);c.lineTo(8,-52);c.quadraticCurveTo(0,-50.5,-8,-52);c.lineTo(-13.5,-60);c.fill();
+  c.save();c.globalAlpha*=.45;poli(c,pelo,[-13.5,-66],[-10,-62],[-6,-61],[0,-62.5],[6,-61],[10,-62],[13.5,-66],[13.5,-60],[8,-52],[0,-51],[-8,-52],[-13.5,-60]);c.restore();
+  poli(c,pelo,[-15,-64],[-17,-76],[-12,-77],[-11,-84],[-4,-80],[2,-86],[6,-80],[13,-83],[13,-77],[17,-75],[15,-64],[12,-71],[2,-73],[-8,-71],[-12,-71]);
+  for(const s of [-1,1]){const ox=s*5.6;bola(c,'#fff',ox,-66,susto?4.2:3.6);bola(c,'#2a1a30',ox+mira[0]*1.4,-65.6+mira[1]*1.2,susto?1.6:1.9);if(susto)linea(c,pelo,2.6,[s*2.2,-72],[s*10,-71]);else poli(c,pelo,[s*1.4,-66.4],[s*11,-69.6],[s*11,-73],[s*1.4,-69.8])}
+  if(susto){caja(c,'#7d2f3c',-4.5,-59.5,9,5,2);caja(c,'#fff',-3.8,-59,7.6,1.8,.8)}
+  else if(contento){c.fillStyle='#7d2f3c';c.beginPath();c.moveTo(-5.5,-59.5);c.quadraticCurveTo(0,-58,6,-60.5);c.quadraticCurveTo(4.5,-54,0,-54);c.quadraticCurveTo(-4.5,-54,-5.5,-59.5);c.fill();poli(c,'#fff',[-4.8,-59.2],[0,-58.4],[5.2,-60],[4.5,-57.6],[-4,-57.4])}
+  else linea(c,'#5e2a22',2.2,[-4,-57.5],[1,-57],[5.5,-59]);
 }
 function muelle(c,x0,y0,x1,y1,w=11){ // resorte de (x0,y0) a (x1,y1)
   const n=7,ps=[];for(let i=0;i<=n*2;i++)ps.push([mezcla(x0,x1,i/n/2)+(i%2?w:-w),mezcla(y0,y1,i/n/2)]);
@@ -469,16 +477,16 @@ function titulo(c,dt,t){
 const hojasLetra=new Map();
 function hojaLetra(l,n,col){const k=[l,n,col,E,letras].join();let h=hojasLetra.get(k);if(!h){if(hojasLetra.size>80)hojasLetra.clear();h=hoja(n*1.2,n*1.5,q=>{q.translate(n*.6,n*.7);q.lineJoin='round';q.font=FUENTE(n);q.textAlign='center';q.textBaseline='middle';q.lineWidth=n*.2;q.strokeStyle=TINTA;for(let i=8;i>=0;i-=2)q.strokeText(l,0,i);q.fillStyle='#ff5a4e';q.fillText(l,0,4);q.fillStyle=col;q.fillText(l,0,0)});hojasLetra.set(k,h)}return h}
 
-/* ---------- un zombie curioso que pasea por atrás de las cajas ---------- */
-const curioso={x:300,v:42,pausa:0,s:0,vs:0};
+/* ---------- un zombie que ronda por atrás de las cajas y se tira encima de la que se abre ---------- */
+const acecha={x:300,v:42,pausa:0,s:0,vs:0};
 function pasear(c,dt,t){
-  const fila=botones.filter(b=>b.mapa);if(!fila.length||pantalla!=='menu')return;const Z=curioso,ab=fila.find(b=>b.abre),base=fila[0].base-34*U,px=Z.x*U;
+  const fila=botones.filter(b=>b.mapa);if(!fila.length||pantalla!=='menu')return;const Z=acecha,ab=fila.find(b=>b.abre),base=fila[0].base-34*U,px=Z.x*U;
   if(!reduceMotion){
-    const cerca=ab&&Math.abs(ab.cx-px)<190*U;if(cerca&&!Z.susto){Z.susto=true;Z.vs=-420;Z.v=(px<ab.cx?-1:1)*150}if(!cerca&&Z.susto){Z.susto=false;Z.v=Math.sign(Z.v)*42}
-    Z.pausa-=dt;if(Z.pausa<-5&&!Z.susto)Z.pausa=azar(1,2.4);const anda=Z.pausa<=0||Z.susto;if(anda)Z.x+=Z.v*dt;if(Z.x>W/U+90)Z.v=-Math.abs(Z.v);if(Z.x<-90)Z.v=Math.abs(Z.v);
+    const cerca=ab&&Math.abs(ab.cx-px)<190*U;if(cerca&&!Z.salta){Z.salta=true;Z.vs=-420;Z.v=(px<ab.cx?1:-1)*150}if(!cerca&&Z.salta){Z.salta=false;Z.v=Math.sign(Z.v)*42}
+    Z.pausa-=dt;if(Z.pausa<-5&&!Z.salta)Z.pausa=azar(1,2.4);const anda=Z.pausa<=0||Z.salta;if(anda)Z.x+=Z.v*dt;if(Z.x>W/U+90)Z.v=-Math.abs(Z.v);if(Z.x<-90)Z.v=Math.abs(Z.v);
     Z.vs+=1500*dt;Z.s=Math.min(0,Z.s+Z.vs*dt);if(Z.s===0)Z.vs=0;Z.anda=anda;
   }
-  c.save();c.translate(px,base+Z.s*U);c.scale(U*2.9,U*2.9);const a=Math.atan2(raton.y-base+130*U,raton.x-px);persona(c,{z:true,ropa:'#8d6bb5',paso:Z.anda&&!reduceMotion?t*(Z.susto?22:7):0,susto:Z.susto,brazos:Z.susto?[2.6,2.6]:[.5+Math.sin(t*3)*.2,1.4],mira:Z.susto?[-Math.sign(Z.v),0]:[Math.cos(a),Math.sin(a)*.6]});c.restore();
+  c.save();c.translate(px,base+Z.s*U);c.scale(U*2.9,U*2.9);const a=Math.atan2(raton.y-base+130*U,raton.x-px);persona(c,{z:true,ropa:'#8d6bb5',paso:Z.anda&&!reduceMotion?t*(Z.salta?22:7):0,susto:Z.salta,brazos:Z.salta?[2.6,2.6]:[.5+Math.sin(t*3)*.2,1.4],mira:Z.salta?[Math.sign(Z.v),0]:[Math.cos(a),Math.sin(a)*.6]});c.restore();
 }
 
 /* ---------- los anexos: salen de una caja gigante, con algo en un resorte a cada lado ---------- */

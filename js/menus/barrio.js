@@ -73,17 +73,20 @@ function engranaje(c,x,y,r,a,col){c.save();c.translate(x,y);c.rotate(a);c.fillSt
 /* ---------- personajes ---------- */
 const heroes=[0,1].map(n=>({n,x:600+n*50,y:380,a:PI/2,z:0,ph:0,esc:1,llego:false,arma:n?'guitarra':'bate',gol:0,cd:0,vis:!n,vx:0,vy:0,sube:0}));
 const PIEL=['#f1c27d','#c98d5a','#f1c27d','#8d5a36'],PELO=['#4a2c17','#1b1d22','#c8553d','#1b1d22'];
-function ojos(c,x,s,r,bizco=0){for(const l of [-1,1]){c.fillStyle='#fff';circ(c,x,l*s,r*(bizco&&l>0?1.3:1));c.fillStyle='#17181d';circ(c,x+r*.4,l*s+bizco*l,r*.52)}}
+// Los de la gente: chicos y con la ceja recta y gruesa encima
+function ojos(c,x,s,r,pelo){for(const l of [-1,1]){c.fillStyle='#fff';circ(c,x,l*s,r);c.fillStyle='#17181d';circ(c,x+r*.35,l*s,r*.6);c.strokeStyle=pelo;c.lineWidth=1.7;c.lineCap='round';c.beginPath();c.moveTo(x-r*.1,l*(s-r*1.1));c.lineTo(x-r*.7,l*(s+r*1.1));c.stroke();c.lineCap='butt'}}
+// Los de los zombies: amarillos y con el ceño fruncido (la punta de adentro, hacia la nariz)
+function ojosMalos(c,x,s,r){for(const l of [-1,1]){c.fillStyle='#ffe14a';circ(c,x,l*s,r);c.fillStyle='#17181d';circ(c,x+r*.45,l*(s-r*.1),r*.45);c.strokeStyle='#22381c';c.lineWidth=r*.8;c.lineCap='round';c.beginPath();c.moveTo(x+r*.35,l*(s-r*1.05));c.lineTo(x-r*.95,l*(s+r*1.05));c.stroke();c.lineCap='butt'}}
 function dibHeroe(c,h,n=h.n){
   const e=1.5*(h.esc??1);if(e<.05)return;const z=h.z||0;
   ovalo(c,h.x+3,h.y+7,21*e/1.5*(1-lim(z/160,0,.6)),15*e/1.5*(1-lim(z/160,0,.6)),'#0004');
   c.save();c.translate(h.x,h.y-z);c.rotate(h.a);c.scale(e*(1+(h.est||0)),e*(1-(h.est||0)));
-  person(c,0,0,0,COLOR_J[n],PIEL[n],14,h.ph,null,null,0,false);
-  if(h.alza){c.fillStyle=PIEL[n];const q=Math.sin(T*18)*2;circ(c,15,-9+q,4.4);circ(c,15,9-q,4.4)}
-  c.fillStyle='#0002';c.fillRect(-8,-12,3,24);
-  c.fillStyle=PELO[n];c.beginPath();c.arc(0,0,8.4,PI*.42,PI*1.58);c.fill();
-  if(n%2){c.fillStyle='#e63946';circ(c,-.5,0,7);c.beginPath();c.ellipse(5.5,0,4,6.5,0,0,7);c.fill();c.fillStyle='#fff';circ(c,-.5,0,2)} // gorra
-  ojos(c,n%2?8:5.4,3.4,2.7);
+  c.save();c.scale(1.04,1.16);person(c,0,0,0,COLOR_J[n],PIEL[n],14,h.ph,null,null,0,false);c.restore(); // espalda ancha
+  if(h.alza){c.fillStyle=PIEL[n];const q=Math.sin(T*18)*2;circ(c,15,-10.5+q,4.6);circ(c,15,10.5-q,4.6)}
+  c.fillStyle='#0002';c.fillRect(-8,-13,3,26);
+  c.fillStyle=PELO[n];c.beginPath();for(let i=0;i<=8;i++){const a=PI*(.4+i*.15);c.lineTo(Math.cos(a)*8.2,Math.sin(a)*8.2);if(i<8)c.lineTo(Math.cos(a+PI*.075)*10.4,Math.sin(a+PI*.075)*10.4)}c.fill(); // pelo en puntas
+  if(n%2){c.strokeStyle='#e63946';c.lineWidth=2.6;c.beginPath();c.moveTo(2,-7.8);c.quadraticCurveTo(4.2,0,2,7.8);c.moveTo(-7,0);c.lineTo(-14,-3+Math.sin(T*8)*1.5);c.moveTo(-7,0);c.lineTo(-14,3+Math.sin(T*8+1)*1.5);c.stroke()} // vincha
+  ojos(c,5.6,3.1,2,PELO[n]);
   if(h.arma&&!h.alza){c.translate(8,11);c.rotate(h.gol>0?-1.9+3.8*suave(1-h.gol/.26):-.55+Math.sin(h.ph)*.12);pintarTextura(c,h.arma+'_mano',h.arma==='katana'?96:108)}
   c.restore();
 }
@@ -95,7 +98,7 @@ function dibZombi(c,z,o={}){
   c.rotate(z.a);c.scale(e*(1+(z.est||0)),e*(1-(z.est||0)));
   if(ASSETS.imagenes['z_'+z.t])pintarTextura(c,'z_'+z.t,r*5);
   else{ // ocho pasos de caminata por tipo, dibujados una sola vez
-    const paso=((z.ph/DOBLE%1+1)%1*8|0)%8,L=r*5;copia(c,'z'+z.t+paso,-L/2,-L/2,L,L,q=>{q.translate(L/2,L/2);zombieSprite(q,{t:z.t,d,r,ph:paso/8*DOBLE},0,0,0,{preview:true,sinSombra:true});if('comun corredor grandote'.includes(z.t))ojos(q,r*.42,r*.25,r*.21,z.t==='grandote'?.8:.5)},2.2)}
+    const paso=((z.ph/DOBLE%1+1)%1*8|0)%8,L=r*5;copia(c,'z'+z.t+paso,-L/2,-L/2,L,L,q=>{q.translate(L/2,L/2);zombieSprite(q,{t:z.t,d,r,ph:paso/8*DOBLE},0,0,0,{preview:true,sinSombra:true});if('comun corredor grandote'.includes(z.t))ojosMalos(q,r*.33,r*.27,r*.2)},2.2)}
   if(o.casco){c.fillStyle='#4f6b2c';circ(c,-1,0,r*.62);c.fillStyle='#6d8f3f';circ(c,-3,-2,r*.36)}
   c.restore();
   if(z.mareo>0)for(let i=0;i<3;i++){const a=T*7+i*2.1;estrella(c,z.x+Math.cos(a)*20,z.y-alto-16+Math.sin(a)*7,5,'#ffd93b')}

@@ -9,10 +9,13 @@
 - **R1. No hay que bajar.** "hoy incluso hay que escrolear para ver los botones". En 1366×625 (una notebook con las barras del navegador), 1280×720 y 1920×1080 entran todos los botones a la vez, con 1 jugador, con 2 y con el cartel de "falta el joystick". En los anexos, los botones y **Volver** también están siempre a la vista: lo largo (las tarjetas de la ayuda, la tabla) baja adentro de su caja.
 - **R2. Cada botón cuenta lo que hace.** "cuando pases el mouse por los botones haga una animación como de lo que hace el boton". No alcanza con que crezca o brille: es una escenita de lo que va a pasar si lo apretás, distinta para cada uno. Se tiene que entender sin leer. Por ejemplo, en La Trinchera pasa el helicóptero y tira una caja; en "2 en esta PC" entra corriendo el segundo.
 - **R3. "Le falta animación".** La pantalla está viva aunque no toques nada, y responde al instante cuando apuntás (algo se mueve antes de 100 ms) y cuando apretás.
-- **R4. Para un chico de 9 años** que "juega cosas de internet, roblox, etc.": grande, claro, con gracia, poca lectura. Zombies de humor absurdo, nada de sangre ni terror.
+- **R4. Para un chico de 9 años** que "juega cosas de internet, roblox, etc.": grande, claro, con gracia, poca lectura. Nada de sangre ni terror.
 - **R5. "versiones completamente nuevas"** (2 a 6): otra composición, otra tipografía, otro mundo. Si al sacarle los colores se parece al menú de ahora o al de otra versión, no sirve.
 - **R6. Anexos:** ayuda, mejores puntajes, sugerencias, jugar en red y la sala se ven del mismo diseño. La partida, la pausa y el final quedan como están ("luego vemos la partida").
 - **R7. Todo lo que anda hoy sigue andando:** joystick, teclado, 2 jugadores, red, récords.
+- **R8. Zombies sin cara de tontos.** "De las otras no le gustó que los zombies tengan cara de tontos." La 1 usa los del juego, vistos desde arriba y sin cara. Vale también para lo que venga (partida, pausa, final): nada de ojos bizcos, párpados caídos, lengua afuera ni cara de bobo. En las otras: "Que sigan siendo los malos y que lo parezcan, no hace falta exagerar pero que no se vean como bobos". Ceño fruncido, ojos amarillos parejos y dientes en punta; sin sangre.
+- **R9. La 1 es la titular.** "Vamos a dejar la 1 como titular, pero no quites las otras aun, dejalas que sigan saliendo cuando no estamos en PRODUCCION." En la PC, los numeritos están siempre; en la versión publicada sale la 1 y `?menu` no hace nada.
+- **R10. El protagonista es un adulto.** "no tomar al protagonista como niño, hay un whisky y armas de fuego. Lo juegan niños pero simulan ser personas grandes como cuando ves dragon ball o similar." Los cuatro jugadores: cabeza chica, espalda ancha, piernas largas, ceño marcado y barba (la segunda jugadora, sin barba). Nada de ojos redondos enormes, cachetes colorados, lengua afuera ni textos de nene ("¡Yo solito!", "¿Y el nene?"). Vale también para la partida, la pausa y el final. R4 sigue: el que juega tiene 9 años.
 
 ## Las versiones (`?menu=N`)
 
@@ -27,7 +30,7 @@
 
 ## Cómo se hace una versión
 
-Dos archivos y nada más: `js/menus/<archivo>.js` y `css/menus/<archivo>.css`. Los carga `js/menus.js` cuando la dirección dice `?menu=N`; `css/menus/base.css` ya hace que el menú y los anexos ocupen toda la ventana.
+Dos archivos y nada más: `js/menus/<archivo>.js` y `css/menus/<archivo>.css`. Los carga `js/menus.js` (la 1 si la dirección no dice nada, u otra con `?menu=N`); `css/menus/base.css` ya hace que el menú y los anexos ocupen toda la ventana.
 
 ```js
 registrarMenu({
@@ -70,7 +73,8 @@ registrarMenu({
 - [x] 5 historieta
 - [x] 6 bloques
 - [x] Batería completa con cada diseño
-- [ ] Elegir (con el hijo). Dejar el elegido como menú y borrar los demás, `js/menus.js` y este documento
+- [x] Elegir (con el hijo): la 1, titular también en la versión publicada
+- [ ] Cuando se pida: borrar las otras, el menú de antes (`?menu=0`) y los numeritos
 - [ ] Después: la partida, la pausa y el final
 
 ## Registro
@@ -85,3 +89,6 @@ registrarMenu({
 - 2026-12-30. Sin probar en ninguna: cómo suenan, un joystick de verdad, una notebook común, sin internet.
 - 2026-12-30. Figuritas redibujaba las 11 figuritas quietas juntas: sin placa de video pasó de 12 a 166 cuadros por segundo en el menú. En esa misma medición, la 1 da 82, la 2 da 48, la 3 da 75, la 5 da 115 y la 6 da 33.
 - 2026-12-30. Batería completa final, de a una: 465 bien, 0 mal con cada uno de los seis, con `?menu=0` y sin parámetro. La versión publicada, en local (antes de los últimos retoques de dibujo): 25 bien, 0 mal.
+- 2026-12-30. La 1 quedó como titular. Batería completa sin parámetro: 466 bien, 0 mal; como publicada, en local: 25 bien, 0 mal, y ahí `?menu=6` muestra la 1, sin numeritos.
+- 2026-12-31. Caras nuevas de los zombies en la 2 a la 6 (R8), miradas de cerca en fotos. En la 3, el que ronda atrás de las cajas ya no se asusta cuando se abre una: se tira encima. `--solo=menus`: 8 bien, 0 mal en cada una.
+- 2026-12-31. El protagonista pasó a ser un adulto en la 2 a la 6 (R10), mirado de cerca en fotos. En la 1 se ve desde arriba y sin cara, como en la partida: ahí solo cambió el cartel "¡SOLITO!" por "¡YO SOLO!". `--solo=menus`: 8 bien, 0 mal en cada una de las seis; `--solo=pantalla`: 40 bien, 0 mal.

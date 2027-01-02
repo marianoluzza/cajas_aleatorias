@@ -250,7 +250,7 @@ const ESCENAS={
       if(gira){c.save();c.translate(x,y);c.rotate(vuelta);for(let i=0;i<9;i++){c.strokeStyle=`rgba(255,255,255,${.75-i*.08})`;c.lineWidth=15-i;c.beginPath();c.arc(0,0,42,-i*.24-.26,-i*.24);c.stroke()}c.restore()}
       const g=gira||r<1.6?vuelta:-Math.PI/2;
       fig(c,'jugador_normal',x,y+salta,s*(1-salta*.006),g);c.save();c.translate(x,y+salta);c.rotate(g+(gira?0:-.2));c.translate(0,11);pintarTextura(c,'katana_mano',104);c.restore();
-      if(r>1.6)S.afuera(()=>letra(c,'¡SOLITO!',x,y-50,22,'#ffd23f',-.06,rebote(tramo(r,1.65,1.9))*lim((T-r)*8)));
+      if(r>1.6)S.afuera(()=>letra(c,'¡YO SOLO!',x,y-50,22,'#ffd23f',-.06,rebote(tramo(r,1.65,1.9))*lim((T-r)*8)));
       c.restore()}
   },
   j2(c,w,h,q,a,t,mira,S){ // entra corriendo el segundo, chocan los cinco y espalda con espalda
