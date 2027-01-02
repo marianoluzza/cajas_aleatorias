@@ -31,7 +31,7 @@ async function terminar(codigo){
   for(const c of abiertos)try{fs.rmSync(c.perfil,{recursive:true,force:true,maxRetries:5,retryDelay:200})}catch(e){} // si Chrome todavía lo tiene tomado, queda en la carpeta temporal
   process.exit(codigo);
 }
-setTimeout(()=>{console.log('TIEMPO AGOTADO: el juego no arrancó o un caso quedó trabado.',JSON.stringify(AHORA));terminar(2)},SOLO==='menus'?300000:SOLO==='nube'?150000:MENU?120000:60000); // nube espera a que una sala se duerma varias veces
+setTimeout(()=>{console.log('TIEMPO AGOTADO: el juego no arrancó o un caso quedó trabado.',JSON.stringify(AHORA));terminar(2)},SOLO==='menus'?300000:SOLO==='nube'?150000:120000); // nube espera a que una sala se duerma varias veces
 
 async function abrir(url,cuando="typeof g!=='undefined'&&!!g&&g.state==='play'"){
   const perfil=fs.mkdtempSync(path.join(os.tmpdir(),'cajas-pruebas-'));

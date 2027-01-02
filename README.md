@@ -132,6 +132,7 @@ Nombres: jefes `carnicero`, `reina`, `brujo`, `helicoptero`, `super`, `gusano`, 
   - `npm run ver`: lo que se anotó en la web: partidas por día y por mapa, nombres de los puntajes y sugerencias.
   - `npm run borrar -- puntaje 34` (o `sugerencia 12`): saca un nombre feo o una sugerencia. El número sale en `npm run ver`.
 - `js/interfaz.js`: menú, pausa, ayuda, barra rápida, teclado y mouse.
+- `js/menus.js`: el diseño del menú. El titular es `js/menus/arreglado.js` con `css/menus/arreglado.css`. Jugando en tu PC, los numeritos de abajo a la izquierda (o `?menu=2` a `6` en la dirección) muestran los otros que se probaron, y el `0` el de antes; en la versión publicada sale siempre el titular.
 - `js/debug.js`: modo prueba (parámetros en la dirección, ver arriba).
 - `pruebas/`: pruebas automáticas (ver abajo).
 
@@ -143,6 +144,7 @@ Nombres: jefes `carnicero`, `reina`, `brujo`, `helicoptero`, `super`, `gusano`, 
 - `npm run probar -- --solo=danio`: solo un archivo de `pruebas/casos/` (o `servidor`, o `dos_chrome`).
 - `npm run probar -- --solo=publicado`: una partida entre dos Chrome en la dirección publicada.
 - `npm run probar -- --solo=nube`: el juego como queda en Cloudflare, corriendo en tu PC. Pide `npm install` en `nube/` e internet.
+- `npm run probar -- --solo=menus --menu=1`: el menú titular (o el número que sea): que entre todo sin bajar y que cada botón se pueda tocar. Con `--fotos` guarda qué pasa al apuntar a cada uno.
 - `npm run probar -- --semilla=7`: lo mismo con otro azar.
 - `npm run probar -- --fotos`: además guarda capturas en `pruebas/fotos/`.
 

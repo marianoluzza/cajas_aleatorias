@@ -1,8 +1,9 @@
-// Diseños del menú para comparar: ?menu=1 … ?menu=6 en la dirección. Sin el parámetro (o con ?menu=0) queda el de siempre.
+// Diseños del menú. Sin nada en la dirección sale el titular; ?menu=2 … ?menu=6 muestra los otros y ?menu=0 el de antes.
+// Los otros son para mirarlos en esta PC: en la versión publicada sale siempre el titular y no están los numeritos.
 // Cada diseño son dos archivos, js/menus/<nombre>.js y css/menus/<nombre>.css, y llama a registrarMenu({html, alMontar, alMostrar}).
 // Las reglas que tiene que cumplir están en docs/tareas/rediseno-menu.md.
 const MENUS={1:['arreglado','El de siempre, arreglado'],2:['barrio','Barrio vivo'],3:['cajas','Cajas que se abren'],4:['figuritas','Figuritas'],5:['historieta','Historieta'],6:['bloques','Mundo de bloques']};
-const MENU_PEDIDO=new URLSearchParams(location.search).get('menu'),MENU=MENUS[MENU_PEDIDO]?MENU_PEDIDO:null;
+const MENU_TITULAR='1',MENU_PEDIDO=enNube()?null:new URLSearchParams(location.search).get('menu'),MENU=MENU_PEDIDO==='0'?null:MENUS[MENU_PEDIDO]?MENU_PEDIDO:MENU_TITULAR;
 let disenio=null; // lo que registró el diseño elegido
 const registrarMenu=d=>{disenio=d};
 
@@ -46,9 +47,9 @@ if(MENU){
   const [archivo]=MENUS[MENU];
   document.write(`<link rel="stylesheet" href="css/menus/base.css"><link rel="stylesheet" href="css/menus/${archivo}.css"><script src="js/menus/${archivo}.js"><\/script>`);
 }
-// Para pasar de un diseño a otro sin tocar la dirección. Solo aparece si se entró con ?menu
-if(MENU_PEDIDO!==null){
+// Para pasar de un diseño a otro sin tocar la dirección
+if(!enNube()){
   const n=document.createElement('nav');n.id='menuSel';n.setAttribute('aria-label','Diseños del menú');
-  n.innerHTML=[['0',['','El de ahora']],...Object.entries(MENUS)].map(([k,[,t]])=>`<a href="?menu=${k}" title="${t}" tabindex="-1"${k===(MENU||'0')?' class="on"':''}>${k}</a>`).join('');
+  n.innerHTML=[['0',['','El de antes']],...Object.entries(MENUS)].map(([k,[,t]])=>`<a href="?menu=${k}" title="${t}" tabindex="-1"${k===(MENU||'0')?' class="on"':''}>${k}</a>`).join('');
   $('ov').appendChild(n);
 }

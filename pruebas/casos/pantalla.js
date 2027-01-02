@@ -5,6 +5,8 @@ function cuadro(n=1){for(let i=0;i<n;i++)render(escena,1/60)}
 function enPantalla(cam,o){const v=cam.worldView;cam.preRender();return{x:cam.x+(o.x-v.x)*cam.zoom,y:cam.y+(o.y-v.y)*cam.zoom}}
 const seVe=(cam,o,m=0)=>{const q=enPantalla(cam,o);return q.x>=cam.x+m&&q.x<=cam.x+cam.width-m&&q.y>=cam.y+m&&q.y<=cam.y+cam.height-m};
 var CASOS={
+  // Sin ?menu sale el titular, y en esta PC siempre están los numeritos para ver los otros (publicado no: pruebas/nube.js)
+  menu_titular(){showMenu();const pide=new URLSearchParams(location.search).get('menu')||'1',r=[MENU===(pide==='0'?null:pide),!!disenio===(pide!=='0'),$('menuSel')?.checkVisibility(),$('menuSel')?.querySelector('.on')?.textContent===pide];return{ok:r.every(Boolean),r}},
   juntos_una_camara(){const [a,b]=dos(),c=escena.cameras.main;return{ok:!pantalla.dividida&&!escena.cam2.visible&&c.width===escena.scale.width&&seVe(c,a,40)&&seVe(c,b,40)&&c.zoom===1}},
   se_divide_y_se_une_una_vez(){
     const [a,b]=dos(),c=escena.cameras.main,cambios=[];let antes=false,fuera=0;
